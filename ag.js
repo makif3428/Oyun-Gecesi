@@ -66,6 +66,9 @@ export async function baglan(kod, ben, { degisim, cevrimici, baglanti }) {
   kanal = sb.channel('oda:' + kod, { config: { presence: { key: ben.id } } })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'odalar', filter: 'kod=eq.' + kod },
       (p) => yeniDurum(p.new))
+    .on('broadcast', { event: 'oyun' }, ({ payload }) => {
+      for (const fn of yayinDinleyicileri) { try { fn(payload); } catch (e) { console.error(e); } }
+    })
     .on('presence', { event: 'sync' }, () => {
       if (kanal) dinleyiciler.cevrimici(Object.keys(kanal.presenceState()));
     })
@@ -79,6 +82,16 @@ export async function baglan(kod, ben, { degisim, cevrimici, baglanti }) {
 
   dinleyiciler.degisim(oda);
   return oda;
+}
+
+// Veritabanına yazmadan anlık mesaj (ör. çizim çizgileri). Sadece o an odada olanlara gider.
+const yayinDinleyicileri = new Set();
+export function yayinla(veri) {
+  if (kanal) kanal.send({ type: 'broadcast', event: 'oyun', payload: veri });
+}
+export function dinle(fn) {
+  yayinDinleyicileri.add(fn);
+  return () => yayinDinleyicileri.delete(fn);
 }
 
 export async function ayril() {

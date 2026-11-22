@@ -2,19 +2,22 @@
 
 import { h, toast, serit, avatar, dugme, onayla } from './ui.js?v=2';
 import { depo } from './yardim.js';
-import * as ag from './ag.js';
-import { OYUNLAR, oyunBul } from './oyunlar.js?v=2';
+import * as ag from './ag.js?v=3';
+import { OYUNLAR, oyunBul } from './oyunlar.js?v=4';
 import { ses } from './ses.js';
 
 const RENKLER = ['#ff6b6b', '#ffd166', '#06d6a0', '#4cc9f0', '#b388ff', '#ff8fab', '#f4a261', '#90be6d'];
 const EN_COK_OYUNCU = 8;
 const app = document.getElementById('app');
 
-const ben = { id: kimlikAl(), ad: depo.al('og_ad', '') };
+let testAdi = null;
+try { testAdi = sessionStorage.getItem('og_test_ad'); } catch { /* yok say */ }
+const ben = { id: kimlikAl(), ad: testAdi || depo.al('og_ad', '') };
 let oda = null;               // { kod, durum, surum }
 let cevrimici = new Set();
 let mesgul = false;
 let katildim = false;        // odaya kaydımız yazıldı mı
+let sirali = Promise.resolve(); // hamleSirali kuyruğu
 let davetKodu = (new URLSearchParams(location.search).get('oda') || '').toUpperCase().slice(0, 4);
 
 function kimlikAl() {
@@ -32,7 +35,15 @@ function kimlikAl() {
 function ciz() {
   const kaydirma = window.scrollY;
   const ayniEkran = app.dataset.ekran === ekranAnahtari();
+  // Yazı yazarken ekran yenilenirse odak ve imleç kaybolmasın
+  const odak = document.activeElement;
+  const odakId = odak && odak.id && app.contains(odak) ? odak.id : null;
+  const imlec = odakId && 'selectionStart' in odak ? [odak.selectionStart, odak.selectionEnd] : null;
   app.replaceChildren(oda ? odaEkrani() : girisEkrani());
+  if (odakId) {
+    const yeni = document.getElementById(odakId);
+    if (yeni) { yeni.focus({ preventScroll: true }); if (imlec) { try { yeni.setSelectionRange(...imlec); } catch { /* yok say */ } } }
+  }
   app.dataset.ekran = ekranAnahtari();
   if (ayniEkran) window.scrollTo(0, kaydirma); else window.scrollTo(0, 0);
 }
@@ -58,7 +69,7 @@ async function mesgulIken(fn) {
 function adKontrol() {
   ben.ad = (ben.ad || '').trim().slice(0, 14);
   if (!ben.ad) { toast('Önce adını yaz 🙂'); document.querySelector('#ad-girdi')?.focus(); return false; }
-  depo.koy('og_ad', ben.ad);
+  if (!testAdi) depo.koy('og_ad', ben.ad);
   return true;
 }
 
@@ -212,6 +223,9 @@ function ustCubuk() {
     h('button', { type: 'button', class: 'oda-kodu', onclick: paylas, title: 'Davet et' },
       h('small', {}, 'ODA'), h('b', {}, oda.kod), h('span', { class: 'paylas-simge' }, '↗')),
     h('div', { class: 'esnek' }),
+    oda.durum.oyun
+      ? h('button', { type: 'button', class: 'simge-dugme', title: 'Oyunlara dön', onclick: lobiyeDon }, '🏠')
+      : null,
     h('button', {
       type: 'button', class: 'simge-dugme', title: 'Ses',
       onclick: () => { ses.degistir(); ciz(); },
@@ -255,6 +269,18 @@ function baglam(oyun) {
       return fn(taslak.oyunDurumu, taslak) === false ? false : undefined;
     })),
     lobiyeDon,
+    yenidenCiz: ciz,
+    toast,
+    // Sıralı, engellemeyen hamle: hızlı art arda gelen hamleler (çizgiler, tahminler) kaybolmasın
+    hamleSirali: (fn) => {
+      sirali = sirali.then(() => ag.guncelle((taslak) => {
+        if (taslak.oyun !== oyun.id || !taslak.oyunDurumu) return false;
+        return fn(taslak.oyunDurumu, taslak) === false ? false : undefined;
+      })).catch((e) => toast(e.message || 'Bir sorun oldu.'));
+      return sirali;
+    },
+    yayinla: ag.yayinla,
+    dinle: ag.dinle,
   };
 }
 

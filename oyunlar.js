@@ -4,9 +4,24 @@
 
 import * as tanis from './oyunlar/tanis.js';
 import * as tanisEkran from './oyunlar/tanis-ekran.js?v=2';
+import * as casus from './oyunlar/casus.js';
+import * as casusEkran from './oyunlar/casus-ekran.js?v=3';
+import * as refleks from './oyunlar/refleks.js';
+import * as refleksEkran from './oyunlar/refleks-ekran.js?v=3';
+import * as aynikafa from './oyunlar/aynikafa.js';
+import * as aynikafaEkran from './oyunlar/aynikafa-ekran.js?v=3';
+import * as hangisi from './oyunlar/hangisi.js';
+import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=3';
+import * as cizbil from './oyunlar/cizbil.js';
+import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=4';
 
 export const OYUNLAR = [
   { ...tanis.BILGI, motor: tanis, ekran: tanisEkran },
+  { ...cizbil.BILGI, motor: cizbil, ekran: cizbilEkran },
+  { ...casus.BILGI, motor: casus, ekran: casusEkran },
+  { ...aynikafa.BILGI, motor: aynikafa, ekran: aynikafaEkran },
+  { ...refleks.BILGI, motor: refleks, ekran: refleksEkran },
+  { ...hangisi.BILGI, motor: hangisi, ekran: hangisiEkran },
 ];
 
 export function oyunBul(id) {

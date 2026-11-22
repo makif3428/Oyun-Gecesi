@@ -4,6 +4,11 @@ Telefonlar elde, oyun masada. Arkadaşlarla ve sevgiliyle, herkesin kendi telefo
 
 ## Oyunlar
 - 💞 **Beni Ne Kadar Tanıyorsun?** (2–8 kişi): Sırayla biri kendini anlatır, diğerleri tahmin eder. Sonunda uyum yüzdesi çıkar.
+- 🎨 **Çiz Bil** (2–8 kişi): Biri çizer, diğerleri canlı izleyip tahmin eder.
+- 🕵️ **Casus Kim?** (3–8 kişi): Herkes gizli kelimeyi bilir, casus hariç. Soru sorup casusu bulun.
+- 🧠 **Aynı Kafa** (2–8 kişi): Herkes gizlice yazar; aynı cevabı verenler puan alır.
+- ⚡ **Refleks Düellosu** (2–8 kişi): Yeşil olunca ilk dokunan kazanır; tuzaklar ve hedefler var.
+- 🤔 **Hangisi Daha Olası?** (2–8 kişi): "Kim … ?" ve "Ya da" sorularında masa oylar, sonunda unvanlar çıkar.
 
 ## Bilgisayarda denemek
 1. Bu klasörü VS Code'da aç (Dosya → Klasör Aç).
@@ -30,7 +35,7 @@ Güncellemelerde dosyaları yeniden yükle; telefonlar eski sürümü gösterirs
 | `app.js` | Giriş, oda, lobi ekranları |
 | `ag.js` | Supabase bağlantısı, oda kur/katıl, güvenli güncelleme |
 | `oyunlar.js` | Oyun listesi |
-| `oyunlar/tanis*.js` | Tanış oyunu: kurallar, ekran, sorular |
+| `oyunlar/*.js` | Her oyunun kuralları (`oyun.js`) ve ekranı (`oyun-ekran.js`) |
 | `ui.js`, `ses.js`, `yardim.js` | Ekran, ses ve küçük yardımcılar |
 | `config.js` | Supabase adresi ve (paylaşılabilir) anahtar |
 
