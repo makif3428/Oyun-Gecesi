@@ -6,7 +6,7 @@
 // diğerleri onun ne seçtiğini tahmin eder. Doğru tahmin = +1 puan.
 
 import { karistir } from '../yardim.js';
-import { SORULAR } from './tanis-sorular.js';
+import { SORULAR } from './tanis-sorular.js?v=2';
 
 export const BILGI = {
   id: 'tanis',

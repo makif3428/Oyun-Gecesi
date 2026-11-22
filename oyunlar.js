@@ -2,8 +2,8 @@
 //   motor: BILGI { id, ad, simge, renk, enAz, enCok, aciklama } ve yeniOyun() içermeli
 //   ekran: ciz(baglam, oyunDurumu) içermeli
 
-import * as tanis from './oyunlar/tanis.js';
-import * as tanisEkran from './oyunlar/tanis-ekran.js?v=2';
+import * as tanis from './oyunlar/tanis.js?v=2';
+import * as tanisEkran from './oyunlar/tanis-ekran.js?v=3';
 import * as casus from './oyunlar/casus.js';
 import * as casusEkran from './oyunlar/casus-ekran.js?v=3';
 import * as refleks from './oyunlar/refleks.js';
