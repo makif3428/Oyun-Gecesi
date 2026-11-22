@@ -44,3 +44,24 @@ export function avatar(kisi, { kucuk = false, cevrimici } = {}) {
 export function dugme(yazi, onclick, sinif = '') {
   return h('button', { class: 'dugme ' + sinif, type: 'button', onclick }, yazi);
 }
+
+// Tarayıcının kendi confirm() penceresi bazı yerlerde (uygulama içi tarayıcılar vb.) hiç açılmıyor.
+// Bu yüzden sayfanın içinde kendi onay kutumuzu gösteriyoruz. Promise<boolean> döner.
+export function onayla(mesaj, { evet = 'Evet', hayir = 'Vazgeç' } = {}) {
+  return new Promise((coz) => {
+    const kapat = (sonuc) => { perde.remove(); document.removeEventListener('keydown', tus); coz(sonuc); };
+    const tus = (e) => { if (e.key === 'Escape') kapat(false); };
+    const perde = h('div', { class: 'perde', onclick: (e) => { if (e.target === perde) kapat(false); } },
+      h('div', { class: 'onay', role: 'dialog', 'aria-modal': 'true' },
+        h('p', {}, mesaj),
+        h('div', { class: 'satir' },
+          h('button', { type: 'button', class: 'dugme hayalet esnek', onclick: () => kapat(false) }, hayir),
+          h('button', { type: 'button', class: 'dugme birincil esnek', onclick: () => kapat(true) }, evet),
+        ),
+      ),
+    );
+    document.addEventListener('keydown', tus);
+    document.body.append(perde);
+    perde.querySelector('.birincil').focus();
+  });
+}

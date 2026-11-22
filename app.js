@@ -1,9 +1,9 @@
 // Uygulamanın ana dosyası: giriş ekranı, oda, lobi ve oyun ekranları arasında geçiş.
 
-import { h, toast, serit, avatar, dugme } from './ui.js';
+import { h, toast, serit, avatar, dugme, onayla } from './ui.js?v=2';
 import { depo } from './yardim.js';
 import * as ag from './ag.js';
-import { OYUNLAR, oyunBul } from './oyunlar.js';
+import { OYUNLAR, oyunBul } from './oyunlar.js?v=2';
 import { ses } from './ses.js';
 
 const RENKLER = ['#ff6b6b', '#ffd166', '#06d6a0', '#4cc9f0', '#b388ff', '#ff8fab', '#f4a261', '#90be6d'];
@@ -173,6 +173,7 @@ function kontrolEt() {
 
 async function cik(kendimSil = true) {
   const k = oda;
+  katildim = false; // kendi çıkışımızı "atıldın" sanmayalım
   if (kendimSil && k) {
     try {
       await ag.guncelle((d) => {
@@ -217,7 +218,7 @@ function ustCubuk() {
     }, ses.acik ? '🔊' : '🔇'),
     h('button', {
       type: 'button', class: 'simge-dugme', title: 'Odadan çık',
-      onclick: () => { if (confirm('Odadan çıkmak istediğine emin misin?')) mesgulIken(() => cik()); },
+      onclick: async () => { if (await onayla('Odadan çıkmak istediğine emin misin?', { evet: 'Çık' })) mesgulIken(() => cik()); },
     }, '🚪'),
   );
 }
@@ -257,10 +258,10 @@ function baglam(oyun) {
   };
 }
 
-function lobiyeDon() {
+async function lobiyeDon() {
   const s = oda?.durum?.oyunDurumu;
   const ortada = s && s.faz !== 'ayar' && s.faz !== 'bitti';
-  if (ortada && !confirm('Oyun herkes için bitecek. Oyunlara dönelim mi?')) return;
+  if (ortada && !(await onayla('Oyun herkes için bitecek. Oyunlara dönelim mi?', { evet: 'Dönelim' }))) return;
   mesgulIken(() => ag.guncelle((d) => { d.oyun = null; d.oyunDurumu = null; }));
 }
 
@@ -275,8 +276,8 @@ function lobi() {
     kurucuyum && o.id !== ben.id
       ? h('button', {
         type: 'button', class: 'kucuk-x', title: 'Odadan çıkar',
-        onclick: () => {
-          if (!confirm(`${o.ad} odadan çıkarılsın mı?`)) return;
+        onclick: async () => {
+          if (!(await onayla(`${o.ad} odadan çıkarılsın mı?`, { evet: 'Çıkar' }))) return;
           mesgulIken(() => ag.guncelle((t) => { t.oyuncular = t.oyuncular.filter((x) => x.id !== o.id); }));
         },
       }, '×')

@@ -3,7 +3,7 @@
 //   ekran: ciz(baglam, oyunDurumu) içermeli
 
 import * as tanis from './oyunlar/tanis.js';
-import * as tanisEkran from './oyunlar/tanis-ekran.js';
+import * as tanisEkran from './oyunlar/tanis-ekran.js?v=2';
 
 export const OYUNLAR = [
   { ...tanis.BILGI, motor: tanis, ekran: tanisEkran },

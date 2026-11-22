@@ -323,3 +323,20 @@ button.secenek:active { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- onay kutusu ---------- */
+.perde {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(10, 5, 20, 0.6);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  animation: girisAnim 0.2s ease-out both;
+}
+.onay {
+  width: 100%; max-width: 360px;
+  background: #2b1650; border: 1px solid var(--kart-sinir);
+  border-radius: var(--yaricap); padding: 20px;
+  box-shadow: var(--golge);
+}
+.onay p { margin: 0 0 16px; font-size: 1.1rem; font-weight: 700; text-align: center; line-height: 1.4; }

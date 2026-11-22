@@ -1,7 +1,7 @@
 // "Beni Ne Kadar Tanıyorsun?" ekranları.
 // c (bağlam): { ben, oyuncular, cevrimici, kisi(id), hamle(fn), lobiyeDon(), ses }
 
-import { h, avatar, dugme } from '../ui.js';
+import { h, avatar, dugme, onayla } from '../ui.js?v=2';
 import { bulunma } from '../yardim.js';
 import * as m from './tanis.js';
 import { SORU, KATEGORILER } from './tanis-sorular.js';
@@ -115,7 +115,7 @@ function cevapEkrani(c, s) {
         'Seçimini değiştirebilirsin. ',
         h('button', {
           type: 'button', class: 'bag',
-          onclick: () => { if (confirm('Cevap vermeyenleri beklemeden açalım mı?')) c.hamle((s2) => m.ortayaKoy(s2)); },
+          onclick: async () => { if (await onayla('Cevap vermeyenleri beklemeden açalım mı?', { evet: 'Aç' })) c.hamle((s2) => m.ortayaKoy(s2)); },
         }, 'Beklemeden aç'))
       : null,
   );
