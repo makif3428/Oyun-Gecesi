@@ -12,8 +12,8 @@ import * as aynikafa from './oyunlar/aynikafa.js';
 import * as aynikafaEkran from './oyunlar/aynikafa-ekran.js?v=3';
 import * as hangisi from './oyunlar/hangisi.js';
 import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=3';
-import * as cizbil from './oyunlar/cizbil.js';
-import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=4';
+import * as cizbil from './oyunlar/cizbil.js?v=2';
+import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=5';
 
 export const OYUNLAR = [
   { ...tanis.BILGI, motor: tanis, ekran: tanisEkran },

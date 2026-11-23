@@ -3,7 +3,7 @@
 // İç çözünürlük 1000×1000; koordinatlar bu ölçekte saklanır, her ekran boyutunda aynı görünür.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=2';
-import * as m from './cizbil.js';
+import * as m from './cizbil.js?v=2';
 
 const RENKLER = ['#1d1d1f', '#e63946', '#1d6fe0', '#2a9d4b', '#f4b400', '#8b5a2b', '#ff7eb6'];
 const KALINLIK = [['İnce', 6], ['Orta', 14], ['Kalın', 30]];
@@ -16,7 +16,11 @@ let canli = new Map();      // id -> çizgi (henüz odaya kaydı gelmemiş, canl
 let cizerken = null;        // şu an çizdiğim çizgi
 let yayinBas = 0;           // çizerken yayınlanmamış noktaların başlangıcı
 let yayinZamanlayici = null;
-let kalem = { r: RENKLER[0], k: 14 };
+let kalem = { r: RENKLER[0], k: 14, mod: 'kalem' }; // mod: kalem | silgi | kova
+let benimCizgiler = [];
+const geriAlinanlar = new Set(); // onay gelene kadar çizilmeyecek çizgiler      // geri al için bu turda çizdiğim çizgilerin id'leri
+const galeri = new Map();   // turAnahtar -> { resim, kelime, cizen, zor } (bu telefonda tutulur)
+let galeriOyunu = null;
 let taslak = '';
 let calinan = '';
 let otoBitir = '';
@@ -30,7 +34,53 @@ tuval.height = 1000;
 tuval.className = 'tuval';
 const ctx = tuval.getContext('2d');
 
+function renkRgb(hex) {
+  const n = parseInt(String(hex).slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+// Dokunulan noktadaki renge benzeyen bölgeyi doldurur (satır satır tarama).
+function doldur(x, y, renk) {
+  if (x < 0 || y < 0 || x > 999 || y > 999) return;
+  const resim = ctx.getImageData(0, 0, 1000, 1000);
+  const d = resim.data;
+  const [r, g, b] = renkRgb(renk);
+  const i0 = (y * 1000 + x) * 4;
+  const hr = d[i0], hg = d[i0 + 1], hb = d[i0 + 2];
+  if (Math.abs(hr - r) + Math.abs(hg - g) + Math.abs(hb - b) < 12) return;
+  const TOLERANS = 110; // kenarlardaki yumuşak pikseller de dolsun
+  const goruldu = new Uint8Array(1000 * 1000);
+  const uygun = (px, py) => {
+    const k = py * 1000 + px;
+    if (goruldu[k]) return false;
+    const i = k * 4;
+    return Math.abs(d[i] - hr) + Math.abs(d[i + 1] - hg) + Math.abs(d[i + 2] - hb) <= TOLERANS;
+  };
+  const yigin = [[x, y]];
+  while (yigin.length) {
+    const [sx, sy] = yigin.pop();
+    if (!uygun(sx, sy)) continue;
+    let sol = sx, sag = sx;
+    while (sol > 0 && uygun(sol - 1, sy)) sol--;
+    while (sag < 999 && uygun(sag + 1, sy)) sag++;
+    for (let px = sol; px <= sag; px++) {
+      const k = sy * 1000 + px;
+      goruldu[k] = 1;
+      d[k * 4] = r; d[k * 4 + 1] = g; d[k * 4 + 2] = b; d[k * 4 + 3] = 255;
+    }
+    for (const ny of [sy - 1, sy + 1]) {
+      if (ny < 0 || ny > 999) continue;
+      let iceride = false;
+      for (let px = sol; px <= sag; px++) {
+        if (uygun(px, ny)) { if (!iceride) { yigin.push([px, ny]); iceride = true; } } else iceride = false;
+      }
+    }
+  }
+  ctx.putImageData(resim, 0, 0);
+}
+
 function cizgiCiz(c, bas = 0) {
+  if (c.t === 'f') { doldur(c.x, c.y, c.r); return; }
   const p = c.p;
   ctx.strokeStyle = c.r;
   ctx.lineWidth = c.k;
@@ -53,7 +103,7 @@ function hepsiniCiz() {
   ctx.fillRect(0, 0, 1000, 1000);
   if (!sonDurum) return;
   const kayitli = new Set();
-  for (const c of sonDurum.cizim || []) { cizgiCiz(c); kayitli.add(c.id); }
+  for (const c of sonDurum.cizim || []) { if (geriAlinanlar.has(c.id)) continue; cizgiCiz(c); kayitli.add(c.id); }
   for (const [id, c] of canli) {
     if (kayitli.has(id) && c !== cizerken) canli.delete(id);
     else cizgiCiz(c);
@@ -81,7 +131,17 @@ tuval.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   try { tuval.setPointerCapture(e.pointerId); } catch { /* yok say */ }
   const [x, y] = konum(e);
-  cizerken = { id: rid(), r: kalem.r, k: kalem.k, p: [x, y] };
+  if (kalem.mod === 'kova') {
+    const dolgu = { id: rid(), t: 'f', r: kalem.r, x: Math.min(999, x), y: Math.min(999, y) };
+    canli.set(dolgu.id, dolgu);
+    benimCizgiler.push(dolgu.id);
+    cizgiCiz(dolgu);
+    sonBaglam.yayinla({ tur: sonDurum.turAnahtar, tip: 'f', id: dolgu.id, r: dolgu.r, x: dolgu.x, y: dolgu.y });
+    sonBaglam.hamleSirali((s2) => m.cizgiEkle(s2, sonBaglam.ben.id, dolgu));
+    return;
+  }
+  cizerken = { id: rid(), r: kalem.mod === 'silgi' ? SILGI : kalem.r, k: kalem.mod === 'silgi' ? 50 : kalem.k, p: [x, y] };
+  benimCizgiler.push(cizerken.id);
   canli.set(cizerken.id, cizerken);
   cizgiCiz(cizerken);
   yayinBas = 0;
@@ -120,6 +180,14 @@ function yayinGeldi(v) {
   const s = sonDurum;
   if (!s || !v || v.tur !== s.turAnahtar || s.cizen === sonBaglam?.ben.id) return;
   if (v.tip === 'sil') { canli.clear(); hepsiniCiz(); return; }
+  if (v.tip === 'geri') { canli.delete(v.id); geriAlinanlar.add(v.id); hepsiniCiz(); return; }
+  if (v.tip === 'f') {
+    if (canli.has(v.id) || (s.cizim || []).some((x) => x.id === v.id)) return;
+    const dolgu = { id: v.id, t: 'f', r: v.r, x: v.x, y: v.y };
+    canli.set(v.id, dolgu);
+    cizgiCiz(dolgu);
+    return;
+  }
   if (v.tip !== 'n') return;
   let c = canli.get(v.id);
   if (!c) {
@@ -130,6 +198,18 @@ function yayinGeldi(v) {
   const bas = c.p.length;
   c.p.push(...v.p);
   cizgiCiz(c, bas);
+}
+
+// ---------------------------------------------------------------- galeri
+// Her turun bitmiş çizimini küçük bir resim olarak bu telefonda saklar.
+function galeriyeEkle(s) {
+  if (galeri.has(s.turAnahtar) || !(s.cizim || []).length) return;
+  const kucuk = document.createElement('canvas');
+  kucuk.width = 320;
+  kucuk.height = 320;
+  kucuk.getContext('2d').drawImage(tuval, 0, 0, 320, 320);
+  const g = s.gecmis[s.gecmis.length - 1] || {};
+  galeri.set(s.turAnahtar, { resim: kucuk.toDataURL('image/jpeg', 0.8), kelime: g.kelime || s.kelime, cizen: s.cizen, zor: !!s.zor });
 }
 
 // ---------------------------------------------------------------- süre ve ipucu
@@ -158,9 +238,11 @@ export function ciz(c, s) {
   sonBaglam = c;
   sonDurum = s;
   if (!dinlemeKapat) dinlemeKapat = c.dinle(yayinGeldi);
-  if (s.turAnahtar !== aktifTur) { aktifTur = s.turAnahtar; canli.clear(); cizerken = null; taslak = ''; }
+  if (s.turAnahtar !== aktifTur) { aktifTur = s.turAnahtar; canli.clear(); cizerken = null; taslak = ''; benimCizgiler = []; geriAlinanlar.clear(); }
+  if (s.faz === 'ayar' || (s.tur === 0 && s.faz === 'sec' && galeriOyunu !== s.turAnahtar)) { galeri.clear(); galeriOyunu = s.turAnahtar; }
   if (s.faz === 'ayar') return ayarEkrani(c, s);
   hepsiniCiz();
+  if (s.faz === 'sonuc') galeriyeEkle(s);
   if (s.faz === 'sec') return secEkrani(c, s);
   if (s.faz === 'ciz') return cizEkrani(c, s);
   if (s.faz === 'sonuc') return sonucEkrani(c, s);
@@ -192,6 +274,9 @@ function ayarEkrani(c, s) {
     h('div', { class: 'kutu' },
       h('h3', {}, 'Çizim süresi'),
       h('div', { class: 'cipler' }, m.SURELER.map((n) => cip(s.ayar.sure === n, `${n} sn`, () => c.hamle((s2) => m.ayarla(s2, { sure: n }))))),
+      h('h3', {}, 'Kelimeler'),
+      h('div', { class: 'cipler' }, m.ZORLUKLAR.map(([id, yazi]) => cip((s.ayar.zorluk || 'karisik') === id, yazi, () => c.hamle((s2) => m.ayarla(s2, { zorluk: id }))))),
+      h('p', { class: 'ipucu' }, '🔥 Zor kelimeyi bilen ve çizen 1 puan fazla alır.'),
       h('h3', {}, 'Herkes kaç kez çizsin?'),
       h('div', { class: 'cipler' }, m.TURLAR.map((n) => cip(s.ayar.tur === n, `${n} kez`, () => c.hamle((s2) => m.ayarla(s2, { tur: n }))))),
     ),
@@ -208,10 +293,10 @@ function secEkrani(c, s) {
     ust(s, null),
     benim
       ? [h('div', { class: 'sonuc-baslik giris-anim' }, 'Sıra sende! Ne çizmek istersin? ✏️'),
-        h('div', { class: 'secenekler' }, s.secenekler.map((k) => h('button', {
-          type: 'button', class: 'secenek buyuk-secenek',
-          onclick: () => { c.ses.tik(); c.hamle((s2) => m.kelimeSec(s2, c.ben.id, k, Date.now())); },
-        }, k)))]
+        h('div', { class: 'secenekler' }, m.secenekler(s).map((o) => h('button', {
+          type: 'button', class: 'secenek buyuk-secenek' + (o.z ? ' zor' : ''),
+          onclick: () => { c.ses.tik(); c.hamle((s2) => m.kelimeSec(s2, c.ben.id, o.k, Date.now())); },
+        }, o.k, o.z ? h('span', { class: 'zor-etiket' }, '🔥 Zor · +1') : null)))]
       : h('div', { class: 'ortali' },
         avatar(c.kisi(s.cizen)),
         h('div', { class: 'sonuc-baslik' }, `${c.kisi(s.cizen).ad} kelime seçiyor…`),
@@ -222,32 +307,44 @@ function secEkrani(c, s) {
 
 // ---------------------------------------------------------------- çizim
 function araclar(c) {
+  const modSec = (mod) => { kalem.mod = mod; c.yenidenCiz(); };
   return h('div', { class: 'araclar' },
     h('div', { class: 'renkler' },
       RENKLER.map((r) => h('button', {
-        type: 'button', class: 'renk' + (kalem.r === r ? ' secili' : ''), style: { background: r }, title: 'Renk',
-        onclick: () => { kalem.r = r; if (kalem.k > 40) kalem.k = 14; c.yenidenCiz(); },
+        type: 'button', class: 'renk' + (kalem.r === r && kalem.mod !== 'silgi' ? ' secili' : ''), style: { background: r }, title: 'Renk',
+        onclick: () => { kalem.r = r; if (kalem.mod === 'silgi') kalem.mod = 'kalem'; c.yenidenCiz(); },
       })),
-      h('button', {
-        type: 'button', class: 'renk silgi' + (kalem.r === SILGI ? ' secili' : ''), title: 'Silgi',
-        onclick: () => { kalem.r = SILGI; kalem.k = 50; c.yenidenCiz(); },
-      }, '🧽'),
     ),
-    h('div', { class: 'satir' },
-      kalem.r !== SILGI
-        ? KALINLIK.map(([yazi, k]) => cip(kalem.k === k, yazi, () => { kalem.k = k; c.yenidenCiz(); }))
-        : h('span', { class: 'ipucu' }, 'Silgi seçili'),
-      h('div', { class: 'esnek' }),
+    h('div', { class: 'arac-satir' },
+      h('button', { type: 'button', class: 'arac' + (kalem.mod === 'kalem' ? ' secili' : ''), onclick: () => modSec('kalem') }, '✏️', h('small', {}, 'Kalem')),
+      h('button', { type: 'button', class: 'arac' + (kalem.mod === 'kova' ? ' secili' : ''), onclick: () => modSec('kova') }, '🪣', h('small', {}, 'Boya')),
+      h('button', { type: 'button', class: 'arac' + (kalem.mod === 'silgi' ? ' secili' : ''), onclick: () => modSec('silgi') }, '🧽', h('small', {}, 'Silgi')),
       h('button', {
-        type: 'button', class: 'cip', onclick: async () => {
+        type: 'button', class: 'arac', disabled: !benimCizgiler.length,
+        onclick: () => {
+          const id = benimCizgiler.pop();
+          if (!id) return;
+          canli.delete(id);
+          geriAlinanlar.add(id);
+          c.yayinla({ tur: sonDurum.turAnahtar, tip: 'geri', id });
+          c.hamleSirali((s2) => m.geriAl(s2, c.ben.id, id));
+          c.yenidenCiz();
+        },
+      }, '↩️', h('small', {}, 'Geri al')),
+      h('button', {
+        type: 'button', class: 'arac', onclick: async () => {
           if (!(await onayla('Tüm çizim silinsin mi?', { evet: 'Temizle' }))) return;
           canli.clear();
+          benimCizgiler = [];
           c.yayinla({ tur: sonDurum.turAnahtar, tip: 'sil' });
           hepsiniCiz();
           c.hamleSirali((s2) => m.temizle(s2, c.ben.id));
         },
-      }, '🗑️ Temizle'),
+      }, '🗑️', h('small', {}, 'Temizle')),
     ),
+    kalem.mod === 'kalem'
+      ? h('div', { class: 'cipler' }, KALINLIK.map(([yazi, k]) => cip(kalem.k === k, yazi, () => { kalem.k = k; c.yenidenCiz(); })))
+      : h('p', { class: 'ipucu ortali sifir' }, kalem.mod === 'kova' ? 'Boyamak istediğin alana dokun.' : 'Silmek istediğin yerin üstünden geç.'),
   );
 }
 
@@ -276,9 +373,9 @@ function cizEkrani(c, s) {
   };
 
   let ustBilgi;
-  if (benim) ustBilgi = h('div', { class: 'cizen-serit' }, 'Çiz: ', h('b', {}, s.kelime));
+  if (benim) ustBilgi = h('div', { class: 'cizen-serit' }, 'Çiz: ', h('b', {}, s.kelime), s.zor ? h('span', { class: 'zor-etiket' }, '🔥 Zor') : null);
   else if (bildim) ustBilgi = h('div', { class: 'cizen-serit iyi' }, 'Bildin! Kelime: ', h('b', {}, s.kelime));
-  else ustBilgi = h('div', { class: 'cizen-serit' }, avatar(c.kisi(s.cizen), { kucuk: true }), ` ${c.kisi(s.cizen).ad} çiziyor`, maske(s.kelime, harfAc));
+  else ustBilgi = h('div', { class: 'cizen-serit' }, avatar(c.kisi(s.cizen), { kucuk: true }), ` ${c.kisi(s.cizen).ad} çiziyor`, maske(s.kelime, harfAc), s.zor ? h('span', { class: 'zor-etiket' }, '🔥') : null);
 
   return h('div', { class: 'sayfa cizim-sayfa' },
     ust(s, h('span', { id: 'cb-sure', class: 'sayac' }, sureYazi(s.bitis - Date.now()))),
@@ -323,7 +420,7 @@ function sonucEkrani(c, s) {
   const sonMu = s.tur + 1 >= s.sira.length;
   return h('div', { class: 'sayfa giris-anim' },
     ust(s, null),
-    h('div', { class: 'sonuc-baslik' }, g.kelime ? `Kelime: ${g.kelime}` : 'Tur geçildi'),
+    h('div', { class: 'sonuc-baslik' }, g.kelime ? `Kelime: ${g.kelime}${g.zor ? ' 🔥' : ''}` : 'Tur geçildi'),
     h('div', { class: 'tuval-cerceve kucuk' }, tuval),
     h('p', { class: 'ortali' }, bilenYazisi(c, g.bilenler)),
     puanlar(c, s),
@@ -340,9 +437,16 @@ function bitisEkrani(c, s) {
     h('div', { class: 'ortali' }, h('div', { class: 'kupa' }, '🏆'), h('p', { class: 'ipucu' }, 'Çiz Bil şampiyonu'),
       h('h1', {}, kazananlar.map((id) => ad(c, id)).join(', '))),
     puanlar(c, s),
+    galeri.size
+      ? h('div', { class: 'kutu' }, h('h3', {}, '🖼️ Çizim galerisi'),
+        h('div', { class: 'galeri' }, [...galeri.values()].map((g) => h('figure', { class: 'galeri-oge' },
+          h('img', { src: g.resim, alt: g.kelime }),
+          h('figcaption', {}, avatar(c.kisi(g.cizen), { kucuk: true }), h('span', {}, g.kelime), g.zor ? ' 🔥' : '')))),
+        h('p', { class: 'ipucu ortali' }, 'Resmi kaydetmek için üstüne basılı tut.'))
+      : null,
     h('div', { class: 'kutu' }, h('h3', {}, 'Çizilenler'),
       s.gecmis.map((g) => h('div', { class: 'cift' }, avatar(c.kisi(g.cizen), { kucuk: true }),
-        h('span', { class: 'esnek' }, g.kelime || '(geçildi)'), h('b', {}, `${g.bilenler.length} bilen`)))),
+        h('span', { class: 'esnek' }, g.kelime || '(geçildi)', g.zor ? ' 🔥' : ''), h('b', {}, `${g.bilenler.length} bilen`)))),
     dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
   );

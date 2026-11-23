@@ -470,3 +470,19 @@ button.secenek:active { transform: scale(0.98); }
 .akis-satir b { color: var(--yazi); }
 .akis-satir.dogru { color: var(--yesil); font-weight: 800; }
 .buyuk-secenek { justify-content: center; font-size: 1.3rem; padding: 18px; font-family: 'Fredoka', sans-serif; }
+
+/* ---------- Çiz Bil: araçlar, zorluk, galeri ---------- */
+.arac-satir { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.arac {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 2px; border-radius: 14px; border: 2px solid var(--kart-sinir); background: var(--kart); font-size: 1.2rem;
+}
+.arac small { font-size: 0.7rem; font-weight: 800; color: var(--soluk); }
+.arac.secili { border-color: var(--vurgu); background: rgba(76, 201, 240, 0.18); }
+.arac:disabled { opacity: 0.35; }
+.zor-etiket { margin-left: 8px; font-size: 0.75rem; font-family: 'Nunito', sans-serif; font-weight: 800; color: #ff9f43; background: rgba(255, 159, 67, 0.15); padding: 2px 8px; border-radius: 999px; }
+.secenek.zor { border-color: rgba(255, 159, 67, 0.6); }
+.galeri { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.galeri-oge { margin: 0; background: var(--kart); border-radius: 14px; overflow: hidden; }
+.galeri-oge img { width: 100%; display: block; aspect-ratio: 1 / 1; background: #fff; }
+.galeri-oge figcaption { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font-weight: 800; font-size: 0.85rem; }
