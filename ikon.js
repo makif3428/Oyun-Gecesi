@@ -14,6 +14,7 @@ const YOLLAR = {
   aynikafa: '<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
   refleks: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
   hangisi: '<path d="M12 4v16M7 20h10M4 8h16"/><path d="M4 8l-2.5 6h5zM20 8l-2.5 6h5z"/>',
+  tabu: '<path d="M4 4.5h16v11H10l-5 4.5v-4.5H4z"/><path d="M8.5 7.5l7 5M15.5 7.5l-7 5"/>',
   okey101: '<rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M10 8.5l2-1.5v6"/><circle cx="12" cy="17" r="1" fill="currentColor"/>',
 };
 

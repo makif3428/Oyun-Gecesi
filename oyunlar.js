@@ -3,19 +3,21 @@
 //   ekran: ciz(baglam, oyunDurumu) içermeli
 
 import * as tanis from './oyunlar/tanis.js?v=2';
-import * as tanisEkran from './oyunlar/tanis-ekran.js?v=4';
+import * as tanisEkran from './oyunlar/tanis-ekran.js?v=5';
 import * as casus from './oyunlar/casus.js';
-import * as casusEkran from './oyunlar/casus-ekran.js?v=4';
+import * as casusEkran from './oyunlar/casus-ekran.js?v=5';
 import * as refleks from './oyunlar/refleks.js';
-import * as refleksEkran from './oyunlar/refleks-ekran.js?v=4';
+import * as refleksEkran from './oyunlar/refleks-ekran.js?v=5';
 import * as aynikafa from './oyunlar/aynikafa.js';
-import * as aynikafaEkran from './oyunlar/aynikafa-ekran.js?v=4';
+import * as aynikafaEkran from './oyunlar/aynikafa-ekran.js?v=5';
 import * as hangisi from './oyunlar/hangisi.js';
-import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=4';
+import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=5';
 import * as cizbil from './oyunlar/cizbil.js?v=2';
-import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=6';
+import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=7';
+import * as tabu from './oyunlar/tabu.js?v=1';
+import * as tabuEkran from './oyunlar/tabu-ekran.js?v=2';
 import * as okey101 from './oyunlar/okey101.js?v=4';
-import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=5';
+import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=6';
 
 export const OYUNLAR = [
   { ...tanis.BILGI, renk: '#ec5a45', motor: tanis, ekran: tanisEkran },
@@ -24,6 +26,7 @@ export const OYUNLAR = [
   { ...aynikafa.BILGI, renk: '#5fc0a8', motor: aynikafa, ekran: aynikafaEkran },
   { ...refleks.BILGI, renk: '#ec5a45', motor: refleks, ekran: refleksEkran },
   { ...hangisi.BILGI, renk: '#5b9cf0', motor: hangisi, ekran: hangisiEkran },
+  { ...tabu.BILGI, renk: '#ec5a45', motor: tabu, ekran: tabuEkran },
   { ...okey101.BILGI, renk: '#f3b53a', motor: okey101, ekran: okey101Ekran },
 ];
 

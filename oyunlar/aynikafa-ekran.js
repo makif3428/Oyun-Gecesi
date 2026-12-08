@@ -1,7 +1,7 @@
 // "Aynı Kafa" ekranları.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=3';
-import { ikon } from '../ikon.js?v=1';
+import { ikon } from '../ikon.js?v=2';
 import * as m from './aynikafa.js';
 
 let taslak = { tur: -1, metin: '' };

@@ -9,6 +9,7 @@ Telefonlar elde, oyun masada. Arkadaşlarla ve sevgiliyle, herkesin kendi telefo
 - 🧠 **Aynı Kafa** (2–8 kişi): Herkes gizlice yazar; aynı cevabı verenler puan alır.
 - ⚡ **Refleks Düellosu** (2–8 kişi): Yeşil olunca ilk dokunan kazanır; tuzaklar ve hedefler var.
 - 🤔 **Hangisi Daha Olası?** (2–8 kişi): "Kim … ?" ve "Ya da" sorularında masa oylar, sonunda unvanlar çıkar.
+- 🚫 **Tabu** (4–8 kişi): İki takım; yasaklı kelimeleri kullanmadan anlat. Karşı takım kartı görür, Tabu'ya basınca onay sorulur ve süre durur.
 - 🀄 **101 Okey** (1–4 kişi): Tekli ya da eşli 101. Boş koltuklara bot oturur; botları masadaki ilk bağlı oyuncunun telefonu oynatır.
 
 ## Bilgisayarda denemek
@@ -41,3 +42,4 @@ Güncellemelerde dosyaları yeniden yükle; telefonlar eski sürümü gösterirs
 | `config.js` | Supabase adresi ve (paylaşılabilir) anahtar |
 
 Soru eklemek için `oyunlar/tanis-sorular.js` dosyasının sonuna yeni satır ekle.
+Tabu kartı eklemek için `oyunlar/tabu-kartlar.js` içine `Kelime|yasak1|yasak2|yasak3|yasak4|yasak5` biçiminde satır ekle.
