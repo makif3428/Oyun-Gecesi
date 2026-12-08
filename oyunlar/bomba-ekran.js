@@ -2,7 +2,7 @@
 
 import { h, avatar, dugme } from '../ui.js?v=3';
 import { bulunma } from '../yardim.js';
-import { ikon } from '../ikon.js?v=4';
+import { ikon } from '../ikon.js?v=5';
 import * as m from './bomba.js?v=3';
 import { KATEGORILER } from './bomba-kategoriler.js?v=2';
 

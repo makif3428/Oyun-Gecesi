@@ -12,6 +12,7 @@ Telefonlar elde, oyun masada. Arkadaşlarla ve sevgiliyle, herkesin kendi telefo
 - 🚫 **Tabu** (4–8 kişi): İki takım; yasaklı kelimeleri kullanmadan anlat. Karşı takım kartı görür, Tabu'ya basınca onay sorulur ve süre durur.
 - 🧛 **Vampir Köylü** (5–8 kişi): Gizli roller (vampir, köylü, doktor, gözcü, avcı, deli). Site yönetebilir ya da bir oyuncu anlatıcı olur.
 - 💣 **Bomba** (2–8 kişi): Kategoriye uyan bir şey söyle, bombayı at. Kategori oyun boyunca aynı kalır; bomba 10–120 sn arası rastgele patlar, canı biten elenir.
+- 🎬 **Sessiz Sinema** (4–8 kişi): İki takım; film, şarkı, atasözü ya da ünlü konuşmadan anlatılır. Eseri uygulama verir ya da karşı takım yazar. Ne kadar çabuk bilinirse o kadar puan.
 - 🀄 **101 Okey** (1–4 kişi): Tekli ya da eşli 101. Boş koltuklara bot oturur; botları masadaki ilk bağlı oyuncunun telefonu oynatır.
 
 ## Bilgisayarda denemek

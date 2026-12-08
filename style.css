@@ -884,3 +884,17 @@ body:has(.vk-gece)::before { filter: brightness(0.55) saturate(0.7); }
 @media (prefers-reduced-motion: reduce) { .bm-sayfa.elimde::before { animation: none; } }
 .bm-kategori.kucuk { padding: 10px; }
 .bm-kategori.kucuk b { font-size: 1.4rem; }
+
+/* ------------------------------------------------------------------ Sessiz Sinema */
+.ss-cubuk { position: relative; }
+.ss-dilim { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(0, 0, 0, 0.45); }
+.ss-dilim:nth-of-type(1) { left: 33.33%; }
+.ss-dilim:nth-of-type(2) { left: 66.66%; }
+.ss-sure[data-dilim="3"] .tb-sure-cubuk i { background: var(--yesil); }
+.ss-sure[data-dilim="2"] .tb-sure-cubuk i { background: var(--sari); }
+.ss-sure[data-dilim="1"] .tb-sure-cubuk i { background: var(--kirmizi); }
+.ss-puan { text-align: center; font-weight: 800; color: var(--sari); }
+.ss-tur { text-align: center; padding: 10px 12px 0; color: var(--murekkep-soluk); font-weight: 800; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.tb-kart .tb-kelime:last-child { border-bottom: none; }
+.ss-yazan { margin: 0; padding: 0 12px 12px; text-align: center; color: var(--murekkep-soluk); font-size: 0.85rem; font-weight: 700; }
+.ss-nokta { width: 8px; height: 8px; border-radius: 50%; background: var(--takim); flex: none; }
