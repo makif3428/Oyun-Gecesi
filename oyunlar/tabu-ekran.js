@@ -250,7 +250,7 @@ function turSonuEkrani(c, s) {
       son.kartlar.length
         ? son.kartlar.map((x) => h('div', { class: 'tb-gecmis ' + x.sonuc },
           h('span', { class: 'esnek' }, KARTLAR[x.kart].kelime),
-          h('b', {}, SONUC_YAZI[x.sonuc], x.kim ? h('small', {}, ` (${ad(c, x.kim)})`) : null)))
+          h('b', {}, SONUC_YAZI[x.sonuc], x.kim ? h('small', {}, x.kim === c.ben.id ? ' (sen bastın)' : ` (${c.kisi(x.kim).ad} bastı)`) : null)))
         : h('p', { class: 'ipucu' }, 'Bu tur hiç kart geçmedi.'),
     ),
     h('p', { class: 'ipucu ortali' }, `Sırada ${m.TAKIM_ADLARI[sonraki]} takım: ${sonrakiAnlatan ? ad(c, sonrakiAnlatan) : '?'} anlatacak.`),
@@ -274,7 +274,7 @@ function turDokumu(c, s) {
       tur.kartlar.length
         ? tur.kartlar.map((x) => h('div', { class: 'tb-gecmis ' + x.sonuc },
           h('span', { class: 'esnek' }, KARTLAR[x.kart].kelime),
-          h('b', {}, x.sonuc === 'dogru' ? '+1' : x.sonuc === 'tabu' ? 'Tabu' : 'Pas', x.kim ? h('small', {}, ` (${ad(c, x.kim)})`) : null)))
+          h('b', {}, x.sonuc === 'dogru' ? '+1' : x.sonuc === 'tabu' ? 'Tabu' : 'Pas', x.kim ? h('small', {}, x.kim === c.ben.id ? ' (sen bastın)' : ` (${c.kisi(x.kim).ad} bastı)`) : null)))
         : h('p', { class: 'ipucu' }, 'Kart geçmedi.'))),
   );
 }
