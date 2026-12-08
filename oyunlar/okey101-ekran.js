@@ -3,8 +3,8 @@
 import { h, avatar, dugme, onayla } from '../ui.js?v=3';
 import { ikon } from '../ikon.js?v=1';
 import { depo } from '../yardim.js';
-import * as m from './okey101.js?v=3';
-import * as bot from './okey101-bot.js?v=3';
+import * as m from './okey101.js?v=4';
+import * as bot from './okey101-bot.js?v=4';
 
 const SLOT = 28; // ıstaka: 2 sıra × 14
 const RENK_SINIF = ['k', 's', 'm', 'y'];
@@ -374,15 +374,11 @@ function ortaAlan(c, s, ben, benimSiram) {
   );
 }
 
-async function yandanAlOnay(c, s, ben, t) {
-  const a = s.acilis[ben];
-  const mesaj = a
-    ? 'Yandan alırsan bu taşı bu tur işlemen ya da indirmen gerekir. Kullanamazsan 101 ceza. Alalım mı?'
-    : 'Yandan alırsan bu tur bu taşla açman gerekir. Açamazsan 101 ceza. Alalım mı?';
-  if (!(await onayla(mesaj, { evet: 'Al' }))) return;
+function yandanAlOnay(c, s, ben, t) {
   c.ses.tik();
   c.hamle((s2) => m.yandanAl(s2, ben));
   secili = new Set([t]);
+  c.toast(s.acilis[ben] ? 'Taşı işle ya da indir. Olmazsa geri bırakıp desteden çek.' : 'Bu taşla açmayı dene. Olmazsa geri bırakıp desteden çek.');
 }
 
 function masaAlani(c, s, ben) {
@@ -440,15 +436,11 @@ function siraPaneli(c, s, ben) {
   const parcalar = [];
   if (s.yanTasi != null) {
     parcalar.push(h('div', { class: 'ok-uyari' },
-      h('span', {}, 'Yandan aldığın ', tas(s.yanTasi, s.okey, { kucuk: true }), a ? ' taşını işle ya da indir.' : ' taşıyla açmalısın.'),
+      h('span', {}, 'Yandan aldığın ', tas(s.yanTasi, s.okey, { kucuk: true }), a ? ' taşını işle ya da indir.' : ' taşıyla açabilirsin.'),
       h('button', {
         type: 'button', class: 'bag',
-        onclick: async () => {
-          if (await onayla('Taşı geri bırakıp 101 ceza yazılsın mı? Sonra desteden çekeceksin.', { evet: 'Geri bırak' })) {
-            c.hamle((s2) => m.yanGeriVer(s2, ben));
-          }
-        },
-      }, 'Kullanamıyorum (101 ceza)'),
+        onclick: () => { c.ses.tik(); c.hamle((s2) => m.yanGeriVer(s2, ben)); },
+      }, 'Geri bırak, desteden çekeyim'),
     ));
   }
   if (!a) parcalar.push(acisPaneli(c, s, ben));
@@ -624,7 +616,7 @@ function istakaDugmeleri(c, s, ben, el, benimSiram) {
 
 async function atOnay(c, s, ben, t, bitir) {
   if (bitir && !s.acilis[ben]) { c.toast('Açmadan bitemezsin.'); return; }
-  if (s.yanTasi != null) { c.toast('Önce yandan aldığın taşı kullan.'); return; }
+  if (s.yanTasi != null) { c.toast('Yandan aldığın taşı kullan ya da geri bırakıp desteden çek.'); return; }
   if (!bitir) {
     if (m.jokerMi(t, s.okey)) {
       if (!(await onayla('Okey atıyorsun! 101 ceza yazılacak. Emin misin?', { evet: 'At' }))) return;

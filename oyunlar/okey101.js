@@ -341,7 +341,7 @@ export function yandanAl(s, k) {
   s.hamleNo++;
 }
 
-// Yandan alınan taş kullanılamadı: geri konur, 101 ceza, desteden çekilir.
+// Yandan alınan taş geri bırakılır: ceza yok, oyuncu sanki hiç almamış gibi desteden çekerek devam eder.
 export function yanGeriVer(s, k) {
   siramMi(s, k);
   if (s.yanTasi == null) return false;
@@ -349,9 +349,8 @@ export function yanGeriVer(s, k) {
   s.atilan[solu(k)].push(s.yanTasi);
   s.yanTasi = null;
   s.cekti = false;
-  ceza(s, k, 101, 'Yandan aldığı taşı kullanamadı');
-  olay(s, `${ad(s, k)} yandan aldığı taşı kullanamadı: 101 ceza`, 'ceza');
-  cek(s, k);
+  s.sonCekilen = null;
+  s.hamleNo++;
 }
 
 function islemeKontrol(s, k) {
@@ -499,7 +498,7 @@ export function at(s, k, t, simdi = Date.now()) {
   siramMi(s, k);
   if (!s.cekti) throw new Error('Önce taş çek.');
   if (!s.eller[k].includes(t)) throw new Error('Bu taş elinde yok.');
-  if (s.yanTasi != null) throw new Error('Yandan aldığın taşı kullanmadan taş atamazsın.');
+  if (s.yanTasi != null) throw new Error('Yandan aldığın taşı kullanmadın: kullan ya da geri bırakıp desteden çek.');
   const bitiyor = s.eller[k].length === 1;
   if (bitiyor && !s.acilis[k]) throw new Error('Açmadan bitemezsin.');
   const okeyMi = jokerMi(t, s.okey);

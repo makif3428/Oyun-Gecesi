@@ -14,8 +14,8 @@ import * as hangisi from './oyunlar/hangisi.js';
 import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=4';
 import * as cizbil from './oyunlar/cizbil.js?v=2';
 import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=6';
-import * as okey101 from './oyunlar/okey101.js?v=3';
-import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=4';
+import * as okey101 from './oyunlar/okey101.js?v=4';
+import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=5';
 
 export const OYUNLAR = [
   { ...tanis.BILGI, renk: '#ec5a45', motor: tanis, ekran: tanisEkran },
