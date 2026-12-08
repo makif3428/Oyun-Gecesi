@@ -798,3 +798,40 @@ button.tb-uye:hover { background: rgba(0, 0, 0, 0.3); }
 .tb-gecmis.pas { color: var(--soluk); }
 .tb-gecmis small { color: var(--soluk); font-weight: 600; }
 .cip:disabled { opacity: 0.45; cursor: default; }
+
+/* ------------------------------------------------------------------ Vampir Köylü */
+.vk-roller { display: flex; flex-direction: column; gap: 8px; }
+.vk-rol-secim { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px 12px; border-radius: 10px; border: none; background: rgba(0, 0, 0, 0.18); color: var(--yazi); box-shadow: inset 0 0 0 1px rgba(236, 228, 210, 0.1); }
+.vk-rol-secim small { color: var(--soluk); line-height: 1.4; font-size: 0.82rem; }
+.vk-rol-secim.acik { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sari) 60%, transparent); }
+.vk-rol-secim:not(.acik) b { color: var(--soluk); }
+.vk-anahtar { font-size: 0.75rem; font-weight: 800; padding: 3px 10px; border-radius: 6px; background: rgba(236, 228, 210, 0.1); color: var(--soluk); }
+.vk-anahtar.acik { background: var(--tas); color: var(--murekkep); }
+.vk-kucuk-kart { min-height: 0; padding: 12px; }
+.vk-kucuk-kart b { font-size: 0.95rem; }
+.rol-kart .vk-aciklama { font-weight: 600; line-height: 1.4; max-width: 34ch; }
+.rol-kart.acik.vk-rol-vampir { background: #2a1416; color: #f6e3dc; box-shadow: 0 4px 0 #170a0b, var(--golge); border: 2px solid #c8352a; }
+.rol-kart.acik.vk-rol-vampir .rol-buyuk { color: #ff7a66; }
+.vk-gece { position: relative; }
+.oda:has(.vk-gece) { --gece: 1; }
+body:has(.vk-gece)::before { filter: brightness(0.55) saturate(0.7); }
+.vk-arkadas { color: #ff9a8a; font-weight: 800; }
+.vk-gozcu-sonuc { text-align: center; padding: 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.25); box-shadow: inset 0 0 0 2px var(--yesil); font-size: 1.1rem; }
+.vk-gozcu-sonuc.vampir { box-shadow: inset 0 0 0 2px var(--kirmizi); color: #ffb3a6; }
+.vk-duyuru { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 22px 16px; border-radius: 14px; background: rgba(0, 0, 0, 0.22); box-shadow: inset 0 0 0 2px rgba(236, 228, 210, 0.16); }
+.vk-duyuru.olum { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--kirmizi) 70%, transparent); }
+.vk-duyuru b { font-family: var(--f-baslik); font-variation-settings: 'wdth' 78; font-weight: 800; font-size: 1.45rem; }
+.vk-duyuru small { color: var(--soluk); font-weight: 700; }
+.vk-duyuru-simge { font-size: 2.4rem; }
+.vk-duyuru .avatar { width: 56px; height: 56px; font-size: 1.5rem; }
+.vk-gunluk { margin: 0; padding: 5px 0; color: var(--soluk); font-size: 0.9rem; }
+.vk-gunluk + .vk-gunluk { border-top: 1px solid rgba(236, 228, 210, 0.07); }
+.vk-anlatim { padding: 14px 16px; border-radius: 12px; background: var(--tas); color: var(--murekkep); font-weight: 700; line-height: 1.45; box-shadow: 0 3px 0 var(--tas-kenar); }
+.vk-rol-yazi { font-size: 0.85rem; }
+.cift .vk-r-vampir, .vk-r-vampir { color: #ff7a66; }
+.cift .vk-r-doktor, .vk-r-doktor { color: var(--yesil); }
+.cift .vk-r-gozcu, .vk-r-gozcu { color: var(--mavi); }
+.cift .vk-r-avci, .vk-r-avci { color: var(--sari); }
+.cift .vk-r-deli, .vk-r-deli { color: #e07a9a; }
+.cift .vk-r-koylu, .vk-r-koylu { color: var(--soluk); }
+.secenek:disabled { cursor: default; }

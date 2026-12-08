@@ -1,7 +1,7 @@
 // "Hangisi Daha Olası?" ekranları.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=3';
-import { ikon } from '../ikon.js?v=2';
+import { ikon } from '../ikon.js?v=3';
 import * as m from './hangisi.js';
 
 let calinan = '';
