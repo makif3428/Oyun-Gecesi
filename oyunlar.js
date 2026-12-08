@@ -3,23 +3,25 @@
 //   ekran: ciz(baglam, oyunDurumu) içermeli
 
 import * as tanis from './oyunlar/tanis.js?v=2';
-import * as tanisEkran from './oyunlar/tanis-ekran.js?v=6';
+import * as tanisEkran from './oyunlar/tanis-ekran.js?v=7';
 import * as casus from './oyunlar/casus.js';
-import * as casusEkran from './oyunlar/casus-ekran.js?v=6';
+import * as casusEkran from './oyunlar/casus-ekran.js?v=7';
 import * as refleks from './oyunlar/refleks.js';
-import * as refleksEkran from './oyunlar/refleks-ekran.js?v=6';
+import * as refleksEkran from './oyunlar/refleks-ekran.js?v=7';
 import * as aynikafa from './oyunlar/aynikafa.js';
-import * as aynikafaEkran from './oyunlar/aynikafa-ekran.js?v=6';
+import * as aynikafaEkran from './oyunlar/aynikafa-ekran.js?v=7';
 import * as hangisi from './oyunlar/hangisi.js';
-import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=6';
+import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=7';
 import * as cizbil from './oyunlar/cizbil.js?v=2';
-import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=8';
+import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=9';
 import * as tabu from './oyunlar/tabu.js?v=2';
-import * as tabuEkran from './oyunlar/tabu-ekran.js?v=6';
+import * as tabuEkran from './oyunlar/tabu-ekran.js?v=7';
 import * as vampir from './oyunlar/vampir.js?v=1';
-import * as vampirEkran from './oyunlar/vampir-ekran.js?v=1';
+import * as vampirEkran from './oyunlar/vampir-ekran.js?v=2';
+import * as bomba from './oyunlar/bomba.js?v=1';
+import * as bombaEkran from './oyunlar/bomba-ekran.js?v=1';
 import * as okey101 from './oyunlar/okey101.js?v=4';
-import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=7';
+import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=8';
 
 export const OYUNLAR = [
   { ...tanis.BILGI, renk: '#ec5a45', motor: tanis, ekran: tanisEkran },
@@ -30,6 +32,7 @@ export const OYUNLAR = [
   { ...hangisi.BILGI, renk: '#5b9cf0', motor: hangisi, ekran: hangisiEkran },
   { ...tabu.BILGI, renk: '#ec5a45', motor: tabu, ekran: tabuEkran },
   { ...vampir.BILGI, renk: '#e07a9a', motor: vampir, ekran: vampirEkran },
+  { ...bomba.BILGI, renk: '#f3b53a', motor: bomba, ekran: bombaEkran },
   { ...okey101.BILGI, renk: '#f3b53a', motor: okey101, ekran: okey101Ekran },
 ];
 

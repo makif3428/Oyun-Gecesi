@@ -1,0 +1,197 @@
+// "Bomba" ekranları.
+
+import { h, avatar, dugme } from '../ui.js?v=3';
+import { bulunma } from '../yardim.js';
+import { ikon } from '../ikon.js?v=4';
+import * as m from './bomba.js?v=1';
+import { KATEGORILER } from './bomba-kategoriler.js?v=1';
+
+let sonBaglam = null;
+let sonDurum = null;
+let patlatilan = -1;
+let sonTik = 0;
+let calinanSon = '';
+let sonElde = null;
+
+// ---------------------------------------------------------------- tik tak ve patlama
+// Tik takın hızı sadece geçen süreye bağlı; ne zaman patlayacağını ele vermez.
+setInterval(() => {
+  const c = sonBaglam;
+  const s = sonDurum;
+  if (!c || !s || s.faz !== 'tur') return;
+  const simdi = Date.now();
+  const geri = document.getElementById('bomba-geri');
+  if (geri) {
+    const kalan = s.baslangic - simdi;
+    if (kalan > 0) geri.textContent = Math.ceil(kalan / 1000);
+    else c.yenidenCiz();
+  }
+  if (simdi < s.baslangic) return;
+  const gecen = simdi - s.baslangic;
+  const aralik = Math.max(170, 950 - gecen / 1000 * 9);
+  if (simdi - sonTik >= aralik) {
+    sonTik = simdi;
+    c.ses.tik();
+    const bomba = document.querySelector('.bm-bomba');
+    if (bomba) { bomba.classList.remove('tik'); void bomba.offsetWidth; bomba.classList.add('tik'); }
+  }
+  if (simdi >= s.patlama && patlatilan !== s.turNo) {
+    patlatilan = s.turNo;
+    c.hamleSirali((s2) => m.patla(s2));
+  }
+}, 60);
+
+export function ciz(c, s) {
+  sonBaglam = c;
+  sonDurum = s;
+  if (s.faz === 'ayar') return ayarEkrani(c, s);
+  if (s.faz === 'tur') return turEkrani(c, s);
+  if (s.faz === 'patladi') return patladiEkrani(c, s);
+  return bitisEkrani(c, s);
+}
+
+const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
+const kurucuMu = (c) => c.kurucu === c.ben.id;
+
+function cipler(liste, aktif, sec, kilitli) {
+  return h('div', { class: 'cipler' }, liste.map(([id, yazi]) =>
+    h('button', {
+      type: 'button', class: 'cip' + (aktif === id ? ' aktif' : ''), disabled: kilitli && aktif !== id,
+      onclick: kilitli ? null : () => sec(id),
+    }, yazi)));
+}
+
+function bombaCizimi(elimde) {
+  const s = document.createElement('div');
+  s.className = 'bm-bomba' + (elimde ? ' elimde' : '');
+  s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = `<svg viewBox="0 0 120 120">
+    <path d="M78 30 C 86 18, 98 18, 104 10" fill="none" stroke="#c4b391" stroke-width="5" stroke-linecap="round"/>
+    <circle class="bm-kivilcim" cx="104" cy="10" r="7" fill="#f3b53a"/>
+    <rect x="66" y="26" width="20" height="16" rx="3" transform="rotate(40 76 34)" fill="#3a3f3b"/>
+    <circle cx="56" cy="68" r="40" fill="#1c211e"/>
+    <circle cx="42" cy="54" r="10" fill="#f4ecdb" opacity=".18"/>
+  </svg>`;
+  return s;
+}
+
+function durumSatiri(c, s) {
+  return h('div', { class: 'bm-oyuncular' }, s.sira.map((id) => {
+    const icinde = m.oyunda(s, id);
+    const can = s.ayar.mod === 'can'
+      ? h('span', { class: 'bm-can' }, '♥'.repeat(s.can[id]) + '♡'.repeat(Math.max(0, s.ayar.can - s.can[id])))
+      : h('span', { class: 'bm-ceza' }, `${s.ceza[id]} 💥`);
+    return h('div', { class: 'bm-oyuncu' + (s.faz === 'tur' && s.elde === id ? ' elde' : '') + (icinde ? '' : ' elendi') },
+      avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)), can);
+  }));
+}
+
+// ---------------------------------------------------------------- ayar
+function ayarEkrani(c, s) {
+  const kurucu = kurucuMu(c);
+  const ayarla = (deg) => c.hamle((s2) => m.ayarla(s2, deg));
+  return h('div', { class: 'sayfa giris-anim' },
+    h('div', { class: 'oyun-baslik' }, h('div', { class: 'buyuk-simge' }, ikon(m.BILGI.id)), h('h1', {}, m.BILGI.ad)),
+    h('div', { class: 'kutu' },
+      h('h3', {}, 'Nasıl oynanır?'),
+      h('ol', { class: 'kurallar' },
+        h('li', {}, 'Ekranda bir kategori çıkar, mesela ', h('b', {}, '"Bir meyve"'), '.'),
+        h('li', {}, 'Bomba elindeyken kategoriye uyan bir şeyi ', h('b', {}, 'yüksek sesle söyle'), ' ve "Söyledim" düğmesine bas. Bomba sıradakine geçer.'),
+        h('li', {}, 'Söylenmiş bir şeyi tekrarlamak yok! Bomba 10 ile 120 saniye arası ', h('b', {}, 'rastgele'), ' bir anda patlar.'),
+      ),
+    ),
+    h('div', { class: 'kutu' },
+      h('h3', {}, 'Elinde patlayana ne olsun?'),
+      cipler([['can', 'Can kaybetsin'], ['puan', 'Ceza puanı alsın']], s.ayar.mod, (v) => ayarla({ mod: v }), !kurucu),
+      s.ayar.mod === 'can'
+        ? [h('p', { class: 'ipucu' }, 'Canı biten elenir, son kalan kazanır.'),
+          cipler(m.CANLAR.map((n) => [n, `${n} can`]), s.ayar.can, (v) => ayarla({ can: v }), !kurucu)]
+        : [h('p', { class: 'ipucu' }, 'Kimse elenmez. Turlar bitince en az patlayan kazanır.'),
+          cipler(m.TURLAR.map((n) => [n, `${n} tur`]), s.ayar.tur, (v) => ayarla({ tur: v }), !kurucu)],
+      !kurucu ? h('p', { class: 'ipucu' }, 'Ayarları oda kurucusu seçiyor.') : null,
+    ),
+    kurucu
+      ? dugme('Başla 💣', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular)), 'birincil genis')
+      : h('p', { class: 'ipucu ortali' }, 'Oda kurucusunun başlatmasını bekliyoruz…'),
+    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+  );
+}
+
+// ---------------------------------------------------------------- tur
+function turEkrani(c, s) {
+  const simdi = Date.now();
+  const hazirlik = simdi < s.baslangic;
+  const elimde = s.elde === c.ben.id;
+  const oyuncuyum = m.oyunda(s, c.ben.id);
+  if (sonElde !== s.elde) {
+    if (elimde && sonElde !== null && !hazirlik) c.ses.bildirim();
+    sonElde = s.elde;
+  }
+  const ust = h('div', { class: 'ilerleme' },
+    h('span', {}, `💣 ${s.turNo}. tur${s.ayar.mod === 'puan' ? ` / ${s.ayar.tur}` : ''}`), h('div', { class: 'esnek' }),
+    h('span', {}, `${s.atis} atış`));
+  const kategori = h('div', { class: 'bm-kategori' }, h('small', {}, 'Kategori'), h('b', {}, KATEGORILER[s.kategori]));
+
+  if (hazirlik) {
+    return h('div', { class: 'sayfa bm-sayfa' }, ust, kategori,
+      h('div', { class: 'bm-hazirlik' }, h('small', {}, s.elde === c.ben.id ? 'İlk sen başlıyorsun, cevabını hazırla!' : `İlk ${c.kisi(s.elde).ad} başlıyor`), h('b', { id: 'bomba-geri' }, Math.ceil((s.baslangic - simdi) / 1000))),
+      durumSatiri(c, s));
+  }
+
+  return h('div', { class: 'sayfa bm-sayfa' + (elimde ? ' elimde' : '') },
+    ust,
+    kategori,
+    elimde
+      ? h('button', {
+        type: 'button', class: 'bm-at',
+        onclick: () => c.hamleSirali((s2) => m.at(s2, c.ben.id)),
+      }, bombaCizimi(true), h('b', {}, 'Söyledim, at!'), h('small', {}, 'Önce yüksek sesle söyle'))
+      : h('div', { class: 'bm-bekle' }, bombaCizimi(false),
+        h('div', { class: 'satir ortala' }, avatar(c.kisi(s.elde)), h('b', {}, `Bomba ${bulunma(c.kisi(s.elde).ad)}`)),
+        h('small', {}, oyuncuyum ? 'Sıradaki sen olabilirsin, cevabını hazırla!' : 'İzliyorsun.')),
+    durumSatiri(c, s),
+  );
+}
+
+// ---------------------------------------------------------------- patladı
+function patladiEkrani(c, s) {
+  const son = s.gecmis[s.gecmis.length - 1];
+  const benim = son.patlayan === c.ben.id;
+  const anahtar = 'bm-' + s.turNo;
+  if (calinanSon !== anahtar) { calinanSon = anahtar; benim ? c.ses.yanlis() : c.ses.bildirim(); if (benim && navigator.vibrate) { try { navigator.vibrate([200, 80, 300]); } catch { /* yok say */ } } }
+  const elendi = s.ayar.mod === 'can' && !m.oyunda(s, son.patlayan);
+  return h('div', { class: 'sayfa giris-anim bm-patladi' },
+    h('div', { class: 'bm-bum' }, 'BUM!'),
+    h('div', { class: 'satir ortala' }, avatar(c.kisi(son.patlayan)),
+      h('h2', { class: 'sifir' }, benim ? 'Bomba senin elinde patladı!' : `${c.kisi(son.patlayan).ad} patladı!`)),
+    h('p', { class: 'ortali ipucu' }, `"${KATEGORILER[son.kategori]}" · ${son.atis} atış · ${son.sure} saniye sürdü`),
+    elendi ? h('p', { class: 'ortali vurgu-yazi' }, `${benim ? 'Canın bitti, elendin' : `${c.kisi(son.patlayan).ad} elendi`} 💀`) : null,
+    durumSatiri(c, s),
+    dugme('Sonraki tur 💣', () => c.hamle((s2) => m.sonrakiTur(s2)), 'birincil genis'),
+    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+  );
+}
+
+// ---------------------------------------------------------------- bitiş
+function bitisEkrani(c, s) {
+  const k = s.kazananlar || [];
+  const kazandim = k.includes(c.ben.id);
+  const anahtar = 'bm-bitti-' + s.turNo;
+  if (calinanSon !== anahtar) { calinanSon = anahtar; if (s.sira.includes(c.ben.id)) (kazandim ? c.ses.kazandi() : c.ses.yanlis()); }
+  const sirali = [...s.sira].sort((a, b) => (s.ayar.mod === 'can' ? s.can[b] - s.can[a] : s.ceza[a] - s.ceza[b]));
+  return h('div', { class: 'sayfa giris-anim' },
+    h('div', { class: 'sonuc-baslik iyi' }, k.length === 1 ? `🏆 ${ad(c, k[0])} kazandı!` : `🏆 Kazananlar: ${k.map((id) => ad(c, id)).join(', ')}`),
+    h('div', { class: 'puanlar' }, sirali.map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
+      h('span', {}, `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
+      h('b', {}, s.ayar.mod === 'can' ? `${s.can[id]} can` : `${s.ceza[id]} 💥`)))),
+    h('div', { class: 'kutu' }, h('h3', {}, 'Turlar'),
+      s.gecmis.map((t) => h('div', { class: 'cift' },
+        h('span', { class: 'esnek' }, `${t.tur}. ${KATEGORILER[t.kategori]}`),
+        h('small', { class: 'soluk' }, `${t.sure} sn`),
+        h('b', {}, `💥 ${ad(c, t.patlayan)}`)))),
+    kurucuMu(c)
+      ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
+      : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
+    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+  );
+}

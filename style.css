@@ -841,3 +841,44 @@ body:has(.vk-gece)::before { filter: brightness(0.55) saturate(0.7); }
 .tb-tur-baslik > b:first-child { color: var(--takim); }
 .tb-tur-baslik small { color: var(--soluk); }
 .tb-tur-puan { color: var(--sari); }
+
+/* ------------------------------------------------------------------ Bomba */
+.bm-sayfa { gap: 12px; }
+.bm-kategori { text-align: center; padding: 16px; border-radius: 14px; background: var(--tas); color: var(--murekkep); box-shadow: 0 4px 0 var(--tas-kenar), var(--golge); }
+.bm-kategori small { display: block; color: var(--murekkep-soluk); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; }
+.bm-kategori b { font-family: var(--f-baslik); font-variation-settings: 'wdth' 75; font-weight: 900; font-size: clamp(1.6rem, 7vw, 2.2rem); line-height: 1.05; }
+.bm-hazirlik { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px; }
+.bm-hazirlik small { color: var(--soluk); font-weight: 700; }
+.bm-hazirlik b { font-family: var(--f-baslik); font-variation-settings: 'wdth' 70; font-weight: 900; font-size: 6rem; line-height: 1; color: var(--sari); }
+.bm-bomba { width: 150px; height: 150px; }
+.bm-bomba svg { width: 100%; height: 100%; overflow: visible; }
+.bm-bomba.tik { animation: bmTik 0.16s ease-out; }
+@keyframes bmTik { 40% { transform: scale(1.06) rotate(-3deg); } }
+.bm-kivilcim { animation: bmKivilcim 0.25s infinite alternate; transform-origin: 104px 10px; }
+@keyframes bmKivilcim { from { transform: scale(0.7); fill: #f3b53a; } to { transform: scale(1.25); fill: #ff7a45; } }
+.bm-at {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 18px 16px 22px;
+  border: none; border-radius: 18px; background: #c8352a; color: #fff6ea;
+  box-shadow: 0 6px 0 #7d1f17, 0 14px 26px rgba(0, 0, 0, 0.4); transition: transform 0.08s, box-shadow 0.08s;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.bm-at:active { transform: translateY(5px); box-shadow: 0 1px 0 #7d1f17, 0 5px 12px rgba(0, 0, 0, 0.35); }
+.bm-at b { font-family: var(--f-baslik); font-variation-settings: 'wdth' 72; font-weight: 900; font-size: 2.3rem; text-transform: uppercase; line-height: 1; }
+.bm-at small { font-weight: 700; opacity: 0.85; }
+.bm-at .bm-bomba { width: 120px; height: 120px; }
+.bm-bekle { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 10px 0; }
+.bm-bekle .bm-bomba { width: 110px; height: 110px; opacity: 0.9; }
+.bm-bekle > small { color: var(--soluk); font-weight: 700; }
+.bm-bekle b { font-size: 1.3rem; }
+.bm-sayfa.elimde::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(80% 60% at 50% 50%, transparent 40%, rgba(200, 53, 42, 0.35)); animation: bmNabiz 0.9s ease-in-out infinite; }
+@keyframes bmNabiz { 50% { opacity: 0.4; } }
+.bm-oyuncular { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.bm-oyuncu { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px; background: rgba(0, 0, 0, 0.2); font-weight: 700; min-width: 0; }
+.bm-oyuncu .esnek { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bm-oyuncu.elde { box-shadow: inset 0 0 0 2px #ff7a66; background: rgba(200, 53, 42, 0.22); }
+.bm-oyuncu.elendi { opacity: 0.4; text-decoration: line-through; }
+.bm-can { color: #ff7a66; letter-spacing: 1px; font-size: 0.85rem; }
+.bm-ceza { color: var(--sari); font-size: 0.85rem; }
+.bm-bum { text-align: center; font-family: var(--f-baslik); font-variation-settings: 'wdth' 62; font-weight: 900; font-size: 6rem; line-height: 1; color: #ff7a45; text-shadow: 0 6px 0 #7d1f17; animation: bmBum 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes bmBum { from { transform: scale(0.2) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bm-sayfa.elimde::before { animation: none; } }

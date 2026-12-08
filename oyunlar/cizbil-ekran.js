@@ -3,7 +3,7 @@
 // İç çözünürlük 1000×1000; koordinatlar bu ölçekte saklanır, her ekran boyutunda aynı görünür.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=3';
-import { ikon } from '../ikon.js?v=3';
+import { ikon } from '../ikon.js?v=4';
 import * as m from './cizbil.js?v=2';
 
 const RENKLER = ['#1d1d1f', '#e63946', '#1d6fe0', '#2a9d4b', '#f4b400', '#8b5a2b', '#ff7eb6'];
