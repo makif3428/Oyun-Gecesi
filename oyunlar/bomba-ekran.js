@@ -3,8 +3,8 @@
 import { h, avatar, dugme } from '../ui.js?v=3';
 import { bulunma } from '../yardim.js';
 import { ikon } from '../ikon.js?v=4';
-import * as m from './bomba.js?v=1';
-import { KATEGORILER } from './bomba-kategoriler.js?v=1';
+import * as m from './bomba.js?v=2';
+import { KATEGORILER } from './bomba-kategoriler.js?v=2';
 
 let sonBaglam = null;
 let sonDurum = null;
@@ -12,6 +12,7 @@ let patlatilan = -1;
 let sonTik = 0;
 let calinanSon = '';
 let sonElde = null;
+let katSecici = false; // kurucunun kategori değiştirme listesi açık mı
 
 // ---------------------------------------------------------------- tik tak ve patlama
 // Tik takın hızı sadece geçen süreye bağlı; ne zaman patlayacağını ele vermez.
@@ -35,8 +36,8 @@ setInterval(() => {
     const bomba = document.querySelector('.bm-bomba');
     if (bomba) { bomba.classList.remove('tik'); void bomba.offsetWidth; bomba.classList.add('tik'); }
   }
-  if (simdi >= s.patlama && patlatilan !== s.turNo) {
-    patlatilan = s.turNo;
+  if (simdi >= s.patlama && patlatilan !== s.patlama) {
+    patlatilan = s.patlama;
     c.hamleSirali((s2) => m.patla(s2));
   }
 }, 60);
@@ -78,12 +79,30 @@ function bombaCizimi(elimde) {
 function durumSatiri(c, s) {
   return h('div', { class: 'bm-oyuncular' }, s.sira.map((id) => {
     const icinde = m.oyunda(s, id);
-    const can = s.ayar.mod === 'can'
-      ? h('span', { class: 'bm-can' }, '♥'.repeat(s.can[id]) + '♡'.repeat(Math.max(0, s.ayar.can - s.can[id])))
-      : h('span', { class: 'bm-ceza' }, `${s.ceza[id]} 💥`);
+    const can = h('span', { class: 'bm-can' }, '♥'.repeat(s.can[id]) + '♡'.repeat(Math.max(0, s.ayar.can - s.can[id])));
     return h('div', { class: 'bm-oyuncu' + (s.faz === 'tur' && s.elde === id ? ' elde' : '') + (icinde ? '' : ' elendi') },
       avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)), can);
   }));
+}
+
+// Sadece kurucu görür: "kategori bitti" denirse yenisini seçer (bomba yeniden kurulur, kimse can kaybetmez)
+function kategoriDegistirici(c, s) {
+  if (!kurucuMu(c)) return null;
+  const degistir = (secim) => {
+    katSecici = false;
+    c.hamle((s2, d) => m.kategoriDegistir(s2, c.ben.id, d.kurucu, secim));
+  };
+  if (!katSecici) {
+    return h('div', { class: 'alt-not' }, h('button', { type: 'button', class: 'bag', onclick: () => { katSecici = true; c.yenidenCiz(); } }, 'Kategori bitti mi? Değiştir'));
+  }
+  return h('div', { class: 'kutu' },
+    h('div', { class: 'satir ortala-sol' }, h('h3', { class: 'esnek sifir' }, 'Yeni kategori'),
+      h('button', { type: 'button', class: 'bag', onclick: () => { katSecici = false; c.yenidenCiz(); } }, 'Vazgeç')),
+    h('p', { class: 'ipucu' }, 'Bomba yeniden kurulur, kimse can kaybetmez.'),
+    h('div', { class: 'cipler' },
+      h('button', { type: 'button', class: 'cip', onclick: () => degistir(m.RASTGELE) }, '🎲 Rastgele'),
+      KATEGORILER.map((k, i) => (i === s.kategori ? null : h('button', { type: 'button', class: 'cip', onclick: () => degistir(i) }, k)))),
+  );
 }
 
 // ---------------------------------------------------------------- ayar
@@ -95,19 +114,17 @@ function ayarEkrani(c, s) {
     h('div', { class: 'kutu' },
       h('h3', {}, 'Nasıl oynanır?'),
       h('ol', { class: 'kurallar' },
-        h('li', {}, 'Ekranda bir kategori çıkar, mesela ', h('b', {}, '"Bir meyve"'), '.'),
+        h('li', {}, 'Oyun başında bir kategori seçilir, mesela ', h('b', {}, 'Meyve'), '. Oyun boyunca aynı kalır.'),
         h('li', {}, 'Bomba elindeyken kategoriye uyan bir şeyi ', h('b', {}, 'yüksek sesle söyle'), ' ve "Söyledim" düğmesine bas. Bomba sıradakine geçer.'),
-        h('li', {}, 'Söylenmiş bir şeyi tekrarlamak yok! Bomba 10 ile 120 saniye arası ', h('b', {}, 'rastgele'), ' bir anda patlar.'),
+        h('li', {}, 'Söylenmiş bir şeyi tekrarlamak yok, iş giderek zorlaşır! Bomba 10 ile 120 saniye arası ', h('b', {}, 'rastgele'), ' bir anda patlar.'),
+        h('li', {}, 'Elinde patlayan bir can kaybeder. Canı biten elenir, ', h('b', {}, 'son kalan kazanır'), '.'),
       ),
     ),
     h('div', { class: 'kutu' },
-      h('h3', {}, 'Elinde patlayana ne olsun?'),
-      cipler([['can', 'Can kaybetsin'], ['puan', 'Ceza puanı alsın']], s.ayar.mod, (v) => ayarla({ mod: v }), !kurucu),
-      s.ayar.mod === 'can'
-        ? [h('p', { class: 'ipucu' }, 'Canı biten elenir, son kalan kazanır.'),
-          cipler(m.CANLAR.map((n) => [n, `${n} can`]), s.ayar.can, (v) => ayarla({ can: v }), !kurucu)]
-        : [h('p', { class: 'ipucu' }, 'Kimse elenmez. Turlar bitince en az patlayan kazanır.'),
-          cipler(m.TURLAR.map((n) => [n, `${n} tur`]), s.ayar.tur, (v) => ayarla({ tur: v }), !kurucu)],
+      h('h3', {}, 'Kaç can?'),
+      cipler(m.CANLAR.map((n) => [n, `${n} can`]), s.ayar.can, (v) => ayarla({ can: v }), !kurucu),
+      h('h3', {}, 'Kategori'),
+      cipler([[m.RASTGELE, '🎲 Rastgele'], ...KATEGORILER.map((k, i) => [i, k])], s.ayar.kategori, (v) => ayarla({ kategori: v }), !kurucu),
       !kurucu ? h('p', { class: 'ipucu' }, 'Ayarları oda kurucusu seçiyor.') : null,
     ),
     kurucu
@@ -128,9 +145,9 @@ function turEkrani(c, s) {
     sonElde = s.elde;
   }
   const ust = h('div', { class: 'ilerleme' },
-    h('span', {}, `💣 ${s.turNo}. tur${s.ayar.mod === 'puan' ? ` / ${s.ayar.tur}` : ''}`), h('div', { class: 'esnek' }),
+    h('span', {}, `💣 ${m.kalanlar(s).length} kişi kaldı`), h('div', { class: 'esnek' }),
     h('span', {}, `${s.atis} atış`));
-  const kategori = h('div', { class: 'bm-kategori' }, h('small', {}, 'Kategori'), h('b', {}, KATEGORILER[s.kategori]));
+  const kategori = [h('div', { class: 'bm-kategori' }, h('small', {}, 'Kategori'), h('b', {}, KATEGORILER[s.kategori])), kategoriDegistirici(c, s)];
 
   if (hazirlik) {
     return h('div', { class: 'sayfa bm-sayfa' }, ust, kategori,
@@ -157,17 +174,19 @@ function turEkrani(c, s) {
 function patladiEkrani(c, s) {
   const son = s.gecmis[s.gecmis.length - 1];
   const benim = son.patlayan === c.ben.id;
-  const anahtar = 'bm-' + s.turNo;
+  const anahtar = 'bm-' + s.patlamaNo;
   if (calinanSon !== anahtar) { calinanSon = anahtar; benim ? c.ses.yanlis() : c.ses.bildirim(); if (benim && navigator.vibrate) { try { navigator.vibrate([200, 80, 300]); } catch { /* yok say */ } } }
-  const elendi = s.ayar.mod === 'can' && !m.oyunda(s, son.patlayan);
+  const elendi = !m.oyunda(s, son.patlayan);
   return h('div', { class: 'sayfa giris-anim bm-patladi' },
     h('div', { class: 'bm-bum' }, 'BUM!'),
     h('div', { class: 'satir ortala' }, avatar(c.kisi(son.patlayan)),
       h('h2', { class: 'sifir' }, benim ? 'Bomba senin elinde patladı!' : `${c.kisi(son.patlayan).ad} patladı!`)),
-    h('p', { class: 'ortali ipucu' }, `"${KATEGORILER[son.kategori]}" · ${son.atis} atış · ${son.sure} saniye sürdü`),
+    h('p', { class: 'ortali ipucu' }, `${son.atis} atış · ${son.sure} saniye sürdü`),
     elendi ? h('p', { class: 'ortali vurgu-yazi' }, `${benim ? 'Canın bitti, elendin' : `${c.kisi(son.patlayan).ad} elendi`} 💀`) : null,
     durumSatiri(c, s),
-    dugme('Sonraki tur 💣', () => c.hamle((s2) => m.sonrakiTur(s2)), 'birincil genis'),
+    h('div', { class: 'bm-kategori kucuk' }, h('small', {}, 'Kategori aynı'), h('b', {}, KATEGORILER[s.kategori])),
+    dugme('Devam 💣', () => c.hamle((s2) => m.devam(s2)), 'birincil genis'),
+    kategoriDegistirici(c, s),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
   );
 }
@@ -176,17 +195,17 @@ function patladiEkrani(c, s) {
 function bitisEkrani(c, s) {
   const k = s.kazananlar || [];
   const kazandim = k.includes(c.ben.id);
-  const anahtar = 'bm-bitti-' + s.turNo;
+  const anahtar = 'bm-bitti-' + s.patlamaNo;
   if (calinanSon !== anahtar) { calinanSon = anahtar; if (s.sira.includes(c.ben.id)) (kazandim ? c.ses.kazandi() : c.ses.yanlis()); }
-  const sirali = [...s.sira].sort((a, b) => (s.ayar.mod === 'can' ? s.can[b] - s.can[a] : s.ceza[a] - s.ceza[b]));
+  const sirali = [...s.sira].sort((a, b) => s.can[b] - s.can[a]);
   return h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'sonuc-baslik iyi' }, k.length === 1 ? `🏆 ${ad(c, k[0])} kazandı!` : `🏆 Kazananlar: ${k.map((id) => ad(c, id)).join(', ')}`),
     h('div', { class: 'puanlar' }, sirali.map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
       h('span', {}, `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
-      h('b', {}, s.ayar.mod === 'can' ? `${s.can[id]} can` : `${s.ceza[id]} 💥`)))),
-    h('div', { class: 'kutu' }, h('h3', {}, 'Turlar'),
+      h('b', {}, `${s.can[id]} can`)))),
+    h('div', { class: 'kutu' }, h('h3', {}, 'Patlamalar'),
       s.gecmis.map((t) => h('div', { class: 'cift' },
-        h('span', { class: 'esnek' }, `${t.tur}. ${KATEGORILER[t.kategori]}`),
+        h('span', { class: 'esnek' }, `${t.no}. ${KATEGORILER[t.kategori]}`),
         h('small', { class: 'soluk' }, `${t.sure} sn`),
         h('b', {}, `💥 ${ad(c, t.patlayan)}`)))),
     kurucuMu(c)

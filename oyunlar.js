@@ -18,8 +18,8 @@ import * as tabu from './oyunlar/tabu.js?v=2';
 import * as tabuEkran from './oyunlar/tabu-ekran.js?v=7';
 import * as vampir from './oyunlar/vampir.js?v=1';
 import * as vampirEkran from './oyunlar/vampir-ekran.js?v=2';
-import * as bomba from './oyunlar/bomba.js?v=1';
-import * as bombaEkran from './oyunlar/bomba-ekran.js?v=1';
+import * as bomba from './oyunlar/bomba.js?v=2';
+import * as bombaEkran from './oyunlar/bomba-ekran.js?v=2';
 import * as okey101 from './oyunlar/okey101.js?v=4';
 import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=8';
 

@@ -882,3 +882,5 @@ body:has(.vk-gece)::before { filter: brightness(0.55) saturate(0.7); }
 .bm-bum { text-align: center; font-family: var(--f-baslik); font-variation-settings: 'wdth' 62; font-weight: 900; font-size: 6rem; line-height: 1; color: #ff7a45; text-shadow: 0 6px 0 #7d1f17; animation: bmBum 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 @keyframes bmBum { from { transform: scale(0.2) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bm-sayfa.elimde::before { animation: none; } }
+.bm-kategori.kucuk { padding: 10px; }
+.bm-kategori.kucuk b { font-size: 1.4rem; }

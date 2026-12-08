@@ -1,13 +1,13 @@
 // "Bomba" oyun motoru. DOM yok, ağ yok: sadece kurallar.
 //
 // Akış: ayar → tur → patladi → tur … → bitti
-// Her turda bir kategori çıkar. Bomba elindeyken kategoriye uyan bir şeyi yüksek sesle söylersin ve
-// "Söyledim" diyerek bombayı sıradakine atarsın. Bomba 10–120 saniye arası gizli, rastgele bir anda patlar.
-// Mod "can": elinde patlayan bir can kaybeder, canı biten elenir, son kalan kazanır.
-// Mod "puan": elinde patlayan bir ceza puanı alır, tur sayısı dolunca en az cezası olan kazanır.
+// Oyun başında bir kategori seçilir ve oyun boyunca aynı kalır (söylenen tekrar söylenemez, iş giderek zorlaşır).
+// Bomba elindeyken kategoriye uyan bir şeyi yüksek sesle söylersin, "Söyledim" deyip sıradakine atarsın.
+// Bomba 10–120 saniye arası gizli, rastgele bir anda patlar. Elinde patlayan bir can kaybeder;
+// canı biten elenir, son kalan kazanır. Kategoriyi sadece oda kurucusu değiştirebilir.
 
 import { karistir } from '../yardim.js';
-import { KATEGORILER } from './bomba-kategoriler.js?v=1';
+import { KATEGORILER } from './bomba-kategoriler.js?v=2';
 
 export const BILGI = {
   id: 'bomba',
@@ -20,7 +20,7 @@ export const BILGI = {
 };
 
 export const CANLAR = [2, 3, 5];
-export const TURLAR = [5, 10, 15];
+export const RASTGELE = -1;
 export const EN_AZ_SN = 10;
 export const EN_COK_SN = 120;
 const HAZIRLIK_MS = 3000;
@@ -28,7 +28,7 @@ const HAZIRLIK_MS = 3000;
 export function yeniOyun(ayar) {
   return {
     faz: 'ayar',
-    ayar: ayar ? { ...ayar } : { mod: 'can', can: 3, tur: 10 },
+    ayar: ayar ? { ...ayar } : { can: 3, kategori: RASTGELE },
   };
 }
 
@@ -43,6 +43,13 @@ function rastgele(n) {
   return Math.floor(Math.random() * n);
 }
 
+function kategoriSec(secim, haric = null) {
+  if (secim !== RASTGELE && KATEGORILER[secim]) return secim;
+  let k;
+  do k = rastgele(KATEGORILER.length); while (k === haric && KATEGORILER.length > 1);
+  return k;
+}
+
 export function basla(s, oyuncular, simdi = Date.now()) {
   if (s.faz !== 'ayar' && s.faz !== 'bitti') return false;
   if (oyuncular.length < BILGI.enAz) throw new Error('Bomba için en az 2 kişi gerekli.');
@@ -52,29 +59,21 @@ export function basla(s, oyuncular, simdi = Date.now()) {
     sira,
     kisiler: Object.fromEntries(oyuncular.map((o) => [o.id, { ad: o.ad, renk: o.renk }])),
     can: Object.fromEntries(sira.map((id) => [id, s.ayar.can])),
-    ceza: Object.fromEntries(sira.map((id) => [id, 0])),
-    turNo: 0,
-    kullanilan: [],
+    kategori: kategoriSec(s.ayar.kategori),
+    patlamaNo: 0,
     gecmis: [],
     kazananlar: null,
   });
-  turBaslat(s, sira[rastgele(sira.length)], simdi);
+  bombayiKur(s, sira[rastgele(sira.length)], simdi);
 }
 
-export const oyunda = (s, id) => s.sira.includes(id) && (s.ayar.mod !== 'can' || s.can[id] > 0);
+export const oyunda = (s, id) => s.sira.includes(id) && s.can[id] > 0;
 export const kalanlar = (s) => s.sira.filter((id) => oyunda(s, id));
 
-function turBaslat(s, ilk, simdi) {
-  if (s.kullanilan.length >= KATEGORILER.length - 3) s.kullanilan = [];
-  const bos = [];
-  for (let i = 0; i < KATEGORILER.length; i++) if (!s.kullanilan.includes(i)) bos.push(i);
-  const kat = bos[rastgele(bos.length)];
-  s.kullanilan.push(kat);
+function bombayiKur(s, ilk, simdi) {
   const sure = (EN_AZ_SN + rastgele(EN_COK_SN - EN_AZ_SN + 1)) * 1000;
   Object.assign(s, {
     faz: 'tur',
-    turNo: s.turNo + 1,
-    kategori: kat,
     elde: ilk,
     baslangic: simdi + HAZIRLIK_MS,
     patlama: simdi + HAZIRLIK_MS + sure,
@@ -108,29 +107,31 @@ export function patla(s, simdi = Date.now()) {
   if (s.faz !== 'tur' || simdi < s.patlama) return false;
   const id = s.elde;
   s.patlayan = id;
-  if (s.ayar.mod === 'can') s.can[id] = Math.max(0, s.can[id] - 1);
-  else s.ceza[id] += 1;
-  s.gecmis.push({ tur: s.turNo, kategori: s.kategori, patlayan: id, atis: s.atis, sure: Math.round((s.patlama - s.baslangic) / 1000) });
-  s.faz = bittiMi(s) ? 'bitti' : 'patladi';
-  if (s.faz === 'bitti') s.kazananlar = kazananlar(s);
+  s.patlamaNo += 1;
+  s.can[id] = Math.max(0, s.can[id] - 1);
+  s.gecmis.push({ no: s.patlamaNo, kategori: s.kategori, patlayan: id, atis: s.atis, sure: Math.round((s.patlama - s.baslangic) / 1000) });
+  if (kalanlar(s).length <= 1) {
+    s.faz = 'bitti';
+    s.kazananlar = kalanlar(s);
+  } else {
+    s.faz = 'patladi';
+  }
 }
 
-function bittiMi(s) {
-  if (s.ayar.mod === 'can') return kalanlar(s).length <= 1;
-  return s.turNo >= s.ayar.tur;
-}
-
-export function kazananlar(s) {
-  if (s.ayar.mod === 'can') return kalanlar(s);
-  const enAz = Math.min(...s.sira.map((id) => s.ceza[id]));
-  return s.sira.filter((id) => s.ceza[id] === enAz);
-}
-
-// Yeni tur: bomba, patlayanın yanındakinden (elendiyse sıradaki kalandan) başlar.
-export function sonrakiTur(s, simdi = Date.now()) {
+// Aynı kategoriyle devam: bomba patlayandan (elendiyse yanındakinden) başlar.
+export function devam(s, simdi = Date.now()) {
   if (s.faz !== 'patladi') return false;
   const ilk = oyunda(s, s.patlayan) ? s.patlayan : sonraki(s, s.patlayan);
-  turBaslat(s, ilk, simdi);
+  bombayiKur(s, ilk, simdi);
+}
+
+// Masa "kategori bitti" derse sadece oda kurucusu değiştirir. Bomba yeniden kurulur, kimse can kaybetmez.
+export function kategoriDegistir(s, kim, kurucu, secim = RASTGELE, simdi = Date.now()) {
+  if (s.faz !== 'tur' && s.faz !== 'patladi') return false;
+  if (kim !== kurucu) throw new Error('Kategoriyi sadece oda kurucusu değiştirebilir.');
+  s.kategori = kategoriSec(secim, s.kategori);
+  const ilk = s.faz === 'tur' ? s.elde : (oyunda(s, s.patlayan) ? s.patlayan : sonraki(s, s.patlayan));
+  bombayiKur(s, ilk, simdi);
 }
 
 export function ayaraDon(s) {
