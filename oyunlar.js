@@ -3,28 +3,28 @@
 //   ekran: ciz(baglam, oyunDurumu) içermeli
 
 import * as tanis from './oyunlar/tanis.js?v=2';
-import * as tanisEkran from './oyunlar/tanis-ekran.js?v=3';
+import * as tanisEkran from './oyunlar/tanis-ekran.js?v=4';
 import * as casus from './oyunlar/casus.js';
-import * as casusEkran from './oyunlar/casus-ekran.js?v=3';
+import * as casusEkran from './oyunlar/casus-ekran.js?v=4';
 import * as refleks from './oyunlar/refleks.js';
-import * as refleksEkran from './oyunlar/refleks-ekran.js?v=3';
+import * as refleksEkran from './oyunlar/refleks-ekran.js?v=4';
 import * as aynikafa from './oyunlar/aynikafa.js';
-import * as aynikafaEkran from './oyunlar/aynikafa-ekran.js?v=3';
+import * as aynikafaEkran from './oyunlar/aynikafa-ekran.js?v=4';
 import * as hangisi from './oyunlar/hangisi.js';
-import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=3';
+import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=4';
 import * as cizbil from './oyunlar/cizbil.js?v=2';
-import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=5';
-import * as okey101 from './oyunlar/okey101.js?v=2';
-import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=2';
+import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=6';
+import * as okey101 from './oyunlar/okey101.js?v=3';
+import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=4';
 
 export const OYUNLAR = [
-  { ...tanis.BILGI, motor: tanis, ekran: tanisEkran },
-  { ...cizbil.BILGI, motor: cizbil, ekran: cizbilEkran },
-  { ...casus.BILGI, motor: casus, ekran: casusEkran },
-  { ...aynikafa.BILGI, motor: aynikafa, ekran: aynikafaEkran },
-  { ...refleks.BILGI, motor: refleks, ekran: refleksEkran },
-  { ...hangisi.BILGI, motor: hangisi, ekran: hangisiEkran },
-  { ...okey101.BILGI, motor: okey101, ekran: okey101Ekran },
+  { ...tanis.BILGI, renk: '#ec5a45', motor: tanis, ekran: tanisEkran },
+  { ...cizbil.BILGI, renk: '#5b9cf0', motor: cizbil, ekran: cizbilEkran },
+  { ...casus.BILGI, renk: '#f3b53a', motor: casus, ekran: casusEkran },
+  { ...aynikafa.BILGI, renk: '#5fc0a8', motor: aynikafa, ekran: aynikafaEkran },
+  { ...refleks.BILGI, renk: '#ec5a45', motor: refleks, ekran: refleksEkran },
+  { ...hangisi.BILGI, renk: '#5b9cf0', motor: hangisi, ekran: hangisiEkran },
+  { ...okey101.BILGI, renk: '#f3b53a', motor: okey101, ekran: okey101Ekran },
 ];
 
 export function oyunBul(id) {

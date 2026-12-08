@@ -1,9 +1,10 @@
 // "101 Okey" ekranları.
 
-import { h, avatar, dugme, onayla } from '../ui.js?v=2';
+import { h, avatar, dugme, onayla } from '../ui.js?v=3';
+import { ikon } from '../ikon.js?v=1';
 import { depo } from '../yardim.js';
-import * as m from './okey101.js?v=2';
-import * as bot from './okey101-bot.js?v=2';
+import * as m from './okey101.js?v=3';
+import * as bot from './okey101-bot.js?v=3';
 
 const SLOT = 28; // ıstaka: 2 sıra × 14
 const RENK_SINIF = ['k', 's', 'm', 'y'];
@@ -137,7 +138,7 @@ function ayarEkrani(c, s) {
   };
 
   return h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'oyun-baslik' }, h('div', { class: 'buyuk-simge' }, m.BILGI.simge), h('h1', {}, m.BILGI.ad)),
+    h('div', { class: 'oyun-baslik' }, h('div', { class: 'buyuk-simge' }, ikon(m.BILGI.id)), h('h1', {}, m.BILGI.ad)),
     h('div', { class: 'kutu' },
       h('h3', {}, 'Kısaca kurallar'),
       h('ol', { class: 'kurallar' },

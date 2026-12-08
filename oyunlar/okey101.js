@@ -542,9 +542,9 @@ export function elBitir(s, bitiren, okeyle) {
     if (k === bitiren) { temel = -101 * carpan; aciklama = 'Bitirdi'; }
     else if (esli && bitiren != null && k === esi(bitiren)) { temel = 0; aciklama = 'Eşi bitirdi'; }
     else if (!s.acilis[k]) {
-      const okeyler = s.eller[k].filter((t) => jokerMi(t, s.okey)).length;
-      temel = (202 + okeyler * 101) * carpan;
-      aciklama = okeyler ? `Açamadı, elde ${okeyler} okey` : 'Açamadı';
+      // Açamayan düz 202 yazar; elinde okey kalsa da ayrıca 101 yemez
+      temel = 202 * carpan;
+      aciklama = 'Açamadı';
     } else {
       temel = elDegeri(s.eller[k], s.okey, s.acilis[k].tur === 'cift') * carpan;
       aciklama = s.acilis[k].tur === 'cift' ? 'Elde kalan ×2 (çift)' : 'Elde kalan';

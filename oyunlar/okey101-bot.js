@@ -1,7 +1,7 @@
 // 101 Okey: eldeki en iyi perleri/çiftleri bulan çözücü ve botun hamleleri.
 // Ekran da "Otomatik diz" ve "Önerilen açış" için çözücüyü kullanır.
 
-import * as m from './okey101.js?v=2';
+import * as m from './okey101.js?v=3';
 
 // ---------------------------------------------------------------- çözücü
 // Eldeki taşlardan birbirine karışmayan, toplamı en yüksek per kümesini bulur.

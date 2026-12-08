@@ -1,12 +1,13 @@
 // Uygulamanın ana dosyası: giriş ekranı, oda, lobi ve oyun ekranları arasında geçiş.
 
-import { h, toast, serit, avatar, dugme, onayla } from './ui.js?v=2';
+import { h, toast, serit, avatar, dugme, onayla } from './ui.js?v=3';
 import { depo } from './yardim.js';
 import * as ag from './ag.js?v=3';
-import { OYUNLAR, oyunBul } from './oyunlar.js?v=8';
+import { OYUNLAR, oyunBul } from './oyunlar.js?v=10';
 import { ses } from './ses.js';
+import { ikon, logoIsareti, kodTaslari } from './ikon.js?v=1';
 
-const RENKLER = ['#ff6b6b', '#ffd166', '#06d6a0', '#4cc9f0', '#b388ff', '#ff8fab', '#f4a261', '#90be6d'];
+const RENKLER = ['#ec5a45', '#f3b53a', '#5b9cf0', '#efe6d2', '#e8853d', '#5fc0a8', '#e07a9a', '#a98fe0'];
 const EN_COK_OYUNCU = 8;
 const app = document.getElementById('app');
 
@@ -89,7 +90,7 @@ function girisEkrani() {
   };
 
   return h('div', { class: 'sayfa giris giris-anim' },
-    h('div', { class: 'logo' }, h('span', { class: 'logo-zar' }, '🎲'), 'Oyun Gecesi'),
+    h('div', { class: 'logo' }, logoIsareti(), 'Oyun Gecesi'),
     h('p', { class: 'slogan' }, 'Telefonlar elde, oyun masada.'),
     h('div', { class: 'kutu' },
       h('label', { class: 'etiket', for: 'ad-girdi' }, 'Adın'),
@@ -221,19 +222,19 @@ function paylas() {
 function ustCubuk() {
   return h('header', { class: 'ust' },
     h('button', { type: 'button', class: 'oda-kodu', onclick: paylas, title: 'Davet et' },
-      h('small', {}, 'ODA'), h('b', {}, oda.kod), h('span', { class: 'paylas-simge' }, '↗')),
+      h('small', {}, 'ODA'), h('b', {}, kodTaslari(oda.kod)), h('span', { class: 'paylas-simge' }, ikon('paylas'))),
     h('div', { class: 'esnek' }),
     oda.durum.oyun
-      ? h('button', { type: 'button', class: 'simge-dugme', title: 'Oyunlara dön', onclick: lobiyeDon }, '🏠')
+      ? h('button', { type: 'button', class: 'simge-dugme', title: 'Oyunlara dön', 'aria-label': 'Oyunlara dön', onclick: lobiyeDon }, ikon('ev'))
       : null,
     h('button', {
-      type: 'button', class: 'simge-dugme', title: 'Ses',
+      type: 'button', class: 'simge-dugme', title: 'Ses', 'aria-label': ses.acik ? 'Sesi kapat' : 'Sesi aç',
       onclick: () => { ses.degistir(); ciz(); },
-    }, ses.acik ? '🔊' : '🔇'),
+    }, ikon(ses.acik ? 'sesAcik' : 'sesKapali')),
     h('button', {
-      type: 'button', class: 'simge-dugme', title: 'Odadan çık',
+      type: 'button', class: 'simge-dugme', title: 'Odadan çık', 'aria-label': 'Odadan çık',
       onclick: async () => { if (await onayla('Odadan çıkmak istediğine emin misin?', { evet: 'Çık' })) mesgulIken(() => cik()); },
-    }, '🚪'),
+    }, ikon('cikis')),
   );
 }
 
@@ -317,7 +318,7 @@ function lobi() {
       d.oyuncular.length < 2
         ? h('div', { class: 'davet' },
           h('p', {}, 'Arkadaşlarını çağır: kodu söyle ya da bağlantıyı gönder.'),
-          h('div', { class: 'davet-kod' }, oda.kod),
+          h('div', { class: 'davet-kod' }, kodTaslari(oda.kod)),
           dugme('Davet gönder ↗', paylas, 'genis'))
         : null,
     ),
@@ -331,13 +332,13 @@ function lobi() {
           t.oyunDurumu = o.motor.yeniOyun();
         })),
       },
-      h('span', { class: 'kart-simge' }, o.simge),
+      h('span', { class: 'kart-simge' }, ikon(o.id)),
       h('b', {}, o.ad),
       h('small', {}, o.aciklama),
       h('span', { class: 'kart-kisi' }, o.enAz === o.enCok ? `${o.enAz} kişi` : `${o.enAz}–${o.enCok} kişi`),
       )),
       h('div', { class: 'oyun-karti yakinda' },
-        h('span', { class: 'kart-simge' }, '✨'),
+        h('span', { class: 'kart-simge' }, ikon('arti')),
         h('b', {}, 'Daha fazlası yolda'),
         h('small', {}, 'Yeni oyunlar eklendikçe burada görünecek.')),
     ),

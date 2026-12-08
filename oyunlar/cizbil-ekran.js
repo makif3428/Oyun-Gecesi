@@ -2,7 +2,8 @@
 // Tuval tek bir <canvas> öğesidir ve ekran yeniden çizilse de aynı öğe kullanılır (çizim kaybolmaz).
 // İç çözünürlük 1000×1000; koordinatlar bu ölçekte saklanır, her ekran boyutunda aynı görünür.
 
-import { h, avatar, dugme, onayla } from '../ui.js?v=2';
+import { h, avatar, dugme, onayla } from '../ui.js?v=3';
+import { ikon } from '../ikon.js?v=1';
 import * as m from './cizbil.js?v=2';
 
 const RENKLER = ['#1d1d1f', '#e63946', '#1d6fe0', '#2a9d4b', '#f4b400', '#8b5a2b', '#ff7eb6'];
@@ -262,7 +263,7 @@ function cip(aktif, yazi, onclick) {
 // ---------------------------------------------------------------- ayar
 function ayarEkrani(c, s) {
   return h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'oyun-baslik' }, h('div', { class: 'buyuk-simge' }, m.BILGI.simge), h('h1', {}, m.BILGI.ad)),
+    h('div', { class: 'oyun-baslik' }, h('div', { class: 'buyuk-simge' }, ikon(m.BILGI.id)), h('h1', {}, m.BILGI.ad)),
     h('div', { class: 'kutu' },
       h('h3', {}, 'Nasıl oynanır?'),
       h('ol', { class: 'kurallar' },

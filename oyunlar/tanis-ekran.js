@@ -1,7 +1,8 @@
 // "Beni Ne Kadar Tanıyorsun?" ekranları.
 // c (bağlam): { ben, oyuncular, cevrimici, kisi(id), hamle(fn), lobiyeDon(), ses }
 
-import { h, avatar, dugme, onayla } from '../ui.js?v=2';
+import { h, avatar, dugme, onayla } from '../ui.js?v=3';
+import { ikon } from '../ikon.js?v=1';
 import { bulunma } from '../yardim.js';
 import * as m from './tanis.js?v=2';
 import { SORU, KATEGORILER } from './tanis-sorular.js?v=2';
@@ -27,7 +28,7 @@ function ayarEkrani(c, s) {
 
   return h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'oyun-baslik', style: { '--vurgu': m.BILGI.renk } },
-      h('div', { class: 'buyuk-simge' }, m.BILGI.simge),
+      h('div', { class: 'buyuk-simge' }, ikon(m.BILGI.id)),
       h('h1', {}, m.BILGI.ad),
     ),
     h('div', { class: 'kutu' },

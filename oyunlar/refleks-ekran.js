@@ -1,6 +1,7 @@
 // "Refleks Düellosu" ekranları. Zamanlama bu telefonda, yerel olarak yapılır.
 
-import { h, avatar, dugme, onayla } from '../ui.js?v=2';
+import { h, avatar, dugme, onayla } from '../ui.js?v=3';
+import { ikon } from '../ikon.js?v=1';
 import * as m from './refleks.js';
 
 const MADALYA = ['🥇', '🥈', '🥉'];
@@ -82,7 +83,7 @@ export function ciz(c, s) {
 // ---------------------------------------------------------------- ayar
 function ayarEkrani(c, s) {
   return h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'oyun-baslik' }, h('div', { class: 'buyuk-simge' }, m.BILGI.simge), h('h1', {}, m.BILGI.ad)),
+    h('div', { class: 'oyun-baslik' }, h('div', { class: 'buyuk-simge' }, ikon(m.BILGI.id)), h('h1', {}, m.BILGI.ad)),
     h('div', { class: 'kutu' },
       h('h3', {}, 'Nasıl oynanır?'),
       h('ul', { class: 'kurallar' },

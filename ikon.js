@@ -1,0 +1,53 @@
+// Çizgi ikonlar (24×24, 2px çizgi). Emoji yerine her yerde aynı kalınlıkta, aynı dilde ikonlar.
+
+const YOLLAR = {
+  ev: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  sesAcik: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
+  sesKapali: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>',
+  cikis: '<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/>',
+  paylas: '<path d="M7 17L17 7M9 7h8v8"/>',
+  arti: '<path d="M12 5v14M5 12h14"/>',
+  // oyunlar
+  tanis: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  cizbil: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+  casus: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+  aynikafa: '<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>',
+  refleks: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  hangisi: '<path d="M12 4v16M7 20h10M4 8h16"/><path d="M4 8l-2.5 6h5zM20 8l-2.5 6h5z"/>',
+  okey101: '<rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M10 8.5l2-1.5v6"/><circle cx="12" cy="17" r="1" fill="currentColor"/>',
+};
+
+export function ikon(ad) {
+  const s = document.createElement('span');
+  s.className = 'ikon';
+  s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${YOLLAR[ad] || YOLLAR.arti}</svg>`;
+  return s;
+}
+
+// Logo: üst üste iki okey taşı
+export function logoIsareti() {
+  const s = document.createElement('span');
+  s.className = 'logo-isaret';
+  s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = `<svg viewBox="0 0 56 56">
+    <g transform="rotate(-9 20 30)"><rect x="7" y="9" width="24" height="36" rx="4" fill="#c4b391"/><rect x="7" y="7" width="24" height="36" rx="4" fill="#f4ecdb"/>
+    <text x="19" y="30" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="17" fill="#c8352a">1</text><circle cx="19" cy="36" r="2.2" fill="#c8352a"/></g>
+    <g transform="rotate(8 36 28)"><rect x="25" y="9" width="24" height="36" rx="4" fill="#c4b391"/><rect x="25" y="7" width="24" height="36" rx="4" fill="#f4ecdb"/>
+    <text x="37" y="30" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="17" fill="#1d58c4">7</text><circle cx="37" cy="36" r="2.2" fill="#1d58c4"/></g>
+  </svg>`;
+  return s;
+}
+
+// Oda kodu: her harf bir taş
+export function kodTaslari(kod) {
+  const s = document.createElement('span');
+  s.className = 'kod-taslari';
+  for (const harf of String(kod)) {
+    const t = document.createElement('span');
+    t.className = 'kod-tasi';
+    t.textContent = harf;
+    s.append(t);
+  }
+  return s;
+}

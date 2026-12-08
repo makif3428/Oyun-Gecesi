@@ -5,7 +5,12 @@ export function h(etiket, ozellikler = {}, ...cocuklar) {
   for (const [k, v] of Object.entries(ozellikler || {})) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'style' && typeof v === 'object') {
+      for (const [ad, deger] of Object.entries(v)) {
+        if (ad.startsWith('--')) el.style.setProperty(ad, deger); // CSS değişkenleri Object.assign ile atanmıyor
+        else el.style[ad] = deger;
+      }
+    }
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else if (k === 'value') el.value = v;
     else if (v === true) el.setAttribute(k, '');
