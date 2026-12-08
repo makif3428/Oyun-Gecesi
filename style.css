@@ -835,3 +835,9 @@ body:has(.vk-gece)::before { filter: brightness(0.55) saturate(0.7); }
 .cift .vk-r-deli, .vk-r-deli { color: #e07a9a; }
 .cift .vk-r-koylu, .vk-r-koylu { color: var(--soluk); }
 .secenek:disabled { cursor: default; }
+.tb-tur { padding: 8px 0 4px; }
+.tb-tur + .tb-tur { border-top: 2px solid rgba(236, 228, 210, 0.1); margin-top: 6px; }
+.tb-tur-baslik { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.tb-tur-baslik > b:first-child { color: var(--takim); }
+.tb-tur-baslik small { color: var(--soluk); }
+.tb-tur-puan { color: var(--sari); }

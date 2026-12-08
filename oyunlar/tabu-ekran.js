@@ -260,6 +260,25 @@ function turSonuEkrani(c, s) {
 }
 
 // ---------------------------------------------------------------- bitiş
+// Oyun boyunca her tur: hangi takım, kim anlattı, hangi kelime bilindi / pas / tabu
+function turDokumu(c, s) {
+  if (!s.gecmis.length) return null;
+  return h('div', { class: 'kutu' },
+    h('h3', {}, 'Tur tur kelimeler'),
+    s.gecmis.map((tur, i) => h('div', { class: 'tb-tur', style: { '--takim': TAKIM_RENK[tur.takim] } },
+      h('div', { class: 'tb-tur-baslik' },
+        h('b', {}, `${i + 1}. tur · ${m.TAKIM_ADLARI[tur.takim]}`),
+        h('small', {}, `${tur.anlatici === c.ben.id ? 'Sen' : c.kisi(tur.anlatici).ad} anlattı`),
+        h('span', { class: 'esnek' }),
+        tur.kazanc != null ? h('b', { class: 'tb-tur-puan' }, (tur.kazanc > 0 ? '+' : '') + tur.kazanc) : null),
+      tur.kartlar.length
+        ? tur.kartlar.map((x) => h('div', { class: 'tb-gecmis ' + x.sonuc },
+          h('span', { class: 'esnek' }, KARTLAR[x.kart].kelime),
+          h('b', {}, x.sonuc === 'dogru' ? '+1' : x.sonuc === 'tabu' ? 'Tabu' : 'Pas', x.kim ? h('small', {}, ` (${ad(c, x.kim)})`) : null)))
+        : h('p', { class: 'ipucu' }, 'Kart geçmedi.'))),
+  );
+}
+
 function bitisEkrani(c, s) {
   const k = m.kazanan(s);
   const takimim = m.takimim(s, c.ben.id);
@@ -273,6 +292,7 @@ function bitisEkrani(c, s) {
       h('h3', {}, 'En çok anlattıranlar'),
       anlaticilar.map(([id, n], i) => h('div', { class: 'cift' },
         h('span', {}, `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)), h('b', {}, `${n} kart`)))) : null,
+    turDokumu(c, s),
     kurucuMu(c)
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
