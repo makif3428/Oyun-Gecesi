@@ -19,7 +19,7 @@ export const BILGI = {
   aciklama: 'Kategoriye uyan bir şey söyle, bombayı at. Elinde patlamasın!',
 };
 
-export const CANLAR = [2, 3, 5];
+export const CANLAR = [1, 2, 3, 5];
 export const RASTGELE = -1;
 export const EN_AZ_SN = 10;
 export const EN_COK_SN = 120;
