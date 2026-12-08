@@ -14,6 +14,8 @@ import * as hangisi from './oyunlar/hangisi.js';
 import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=3';
 import * as cizbil from './oyunlar/cizbil.js?v=2';
 import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=5';
+import * as okey101 from './oyunlar/okey101.js?v=2';
+import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=2';
 
 export const OYUNLAR = [
   { ...tanis.BILGI, motor: tanis, ekran: tanisEkran },
@@ -22,6 +24,7 @@ export const OYUNLAR = [
   { ...aynikafa.BILGI, motor: aynikafa, ekran: aynikafaEkran },
   { ...refleks.BILGI, motor: refleks, ekran: refleksEkran },
   { ...hangisi.BILGI, motor: hangisi, ekran: hangisiEkran },
+  { ...okey101.BILGI, motor: okey101, ekran: okey101Ekran },
 ];
 
 export function oyunBul(id) {

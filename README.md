@@ -9,6 +9,7 @@ Telefonlar elde, oyun masada. Arkadaşlarla ve sevgiliyle, herkesin kendi telefo
 - 🧠 **Aynı Kafa** (2–8 kişi): Herkes gizlice yazar; aynı cevabı verenler puan alır.
 - ⚡ **Refleks Düellosu** (2–8 kişi): Yeşil olunca ilk dokunan kazanır; tuzaklar ve hedefler var.
 - 🤔 **Hangisi Daha Olası?** (2–8 kişi): "Kim … ?" ve "Ya da" sorularında masa oylar, sonunda unvanlar çıkar.
+- 🀄 **101 Okey** (1–4 kişi): Tekli ya da eşli 101. Boş koltuklara bot oturur; botları masadaki ilk bağlı oyuncunun telefonu oynatır.
 
 ## Bilgisayarda denemek
 1. Bu klasörü VS Code'da aç (Dosya → Klasör Aç).
