@@ -119,6 +119,7 @@ export function turuBaslat(s, id, simdi = Date.now()) {
   s.pasKalan = s.ayar.pas;
   s.turKartlari = [];
   s.duraklat = null;
+  s.turOncePuan = s.puan[s.siraTakim];
   kartCek(s);
 }
 
@@ -161,7 +162,7 @@ export function tabuKarar(s, id, evet, simdi = Date.now()) {
   if (!evet && id !== d.kim && id !== anlatici(s)) throw new Error('Tabu\'yu basan karar verir.');
   if (evet && d.kart === s.kart) {
     s.turKartlari.push({ kart: s.kart, sonuc: 'tabu', kim: d.kim });
-    s.puan[s.siraTakim] -= 1;
+    s.puan[s.siraTakim] = Math.max(0, s.puan[s.siraTakim] - 1); // puan eksiye düşmez
     kartCek(s);
   }
   s.bitis = simdi + d.kalan;
@@ -173,7 +174,7 @@ export function sureBitti(s, simdi = Date.now()) {
   // Ekrandaki son kart sayılmaz, desteye geri döner
   s.kullanilan = s.kullanilan.filter((i) => i !== s.kart);
   const takim = s.siraTakim;
-  s.gecmis.push({ takim, anlatici: anlatici(s), kartlar: s.turKartlari });
+  s.gecmis.push({ takim, anlatici: anlatici(s), kartlar: s.turKartlari, kazanc: s.puan[takim] - (s.turOncePuan ?? s.puan[takim]) });
   s.turSayaci[takim] += 1;
   s.anlaticiNo[takim] += 1;
   s.kart = null;

@@ -2,7 +2,7 @@
 
 import { h, avatar, dugme } from '../ui.js?v=3';
 import { ikon } from '../ikon.js?v=3';
-import * as m from './tabu.js?v=1';
+import * as m from './tabu.js?v=2';
 import { KARTLAR } from './tabu-kartlar.js?v=1';
 
 const TAKIM_RENK = ['#ec5a45', '#5b9cf0'];
@@ -97,7 +97,7 @@ function ayarEkrani(c, s) {
       h('ol', { class: 'kurallar' },
         h('li', {}, 'Anlatıcı karttaki kelimeyi, altındaki ', h('b', {}, 'yasaklı kelimeleri'), ' kullanmadan anlatır.'),
         h('li', {}, 'Kendi takımı tahmin eder. Bilinen her kart ', h('b', {}, '+1'), '.'),
-        h('li', {}, 'Karşı takım kartı görür; yasaklı kelime söylenirse ', h('b', {}, 'Tabu!'), ' der: ', h('b', {}, '−1'), '. Onay sorulurken süre durur.'),
+        h('li', {}, 'Karşı takım kartı görür; yasaklı kelime söylenirse ', h('b', {}, 'Tabu!'), ' der: ', h('b', {}, '−1'), ' (puan sıfırın altına düşmez). Onay sorulurken süre durur.'),
       ),
     ),
     h('div', { class: 'kutu' },
@@ -238,7 +238,7 @@ const SONUC_YAZI = { dogru: '✓', pas: 'Pas', tabu: 'Tabu' };
 
 function turSonuEkrani(c, s) {
   const son = s.gecmis[s.gecmis.length - 1];
-  const kazanc = son.kartlar.reduce((t, x) => t + (x.sonuc === 'dogru' ? 1 : x.sonuc === 'tabu' ? -1 : 0), 0);
+  const kazanc = son.kazanc ?? son.kartlar.reduce((t, x) => t + (x.sonuc === 'dogru' ? 1 : x.sonuc === 'tabu' ? -1 : 0), 0);
   const sonraki = 1 - s.siraTakim;
   const sonrakiAnlatan = s.takimlar[sonraki][s.anlaticiNo[sonraki] % Math.max(1, s.takimlar[sonraki].length)];
   return h('div', { class: 'sayfa giris-anim' },
