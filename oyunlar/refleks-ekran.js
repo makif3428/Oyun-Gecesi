@@ -1,7 +1,7 @@
 // "Refleks Düellosu" ekranları. Zamanlama bu telefonda, yerel olarak yapılır.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=3';
-import { ikon } from '../ikon.js?v=5';
+import { ikon } from '../ikon.js?v=6';
 import * as m from './refleks.js';
 
 const MADALYA = ['🥇', '🥈', '🥉'];

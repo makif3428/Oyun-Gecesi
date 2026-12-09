@@ -1,7 +1,7 @@
 // "Tabu" ekranları.
 
 import { h, avatar, dugme } from '../ui.js?v=3';
-import { ikon } from '../ikon.js?v=5';
+import { ikon } from '../ikon.js?v=6';
 import * as m from './tabu.js?v=2';
 import { KARTLAR } from './tabu-kartlar.js?v=1';
 

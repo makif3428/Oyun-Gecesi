@@ -18,6 +18,7 @@ const YOLLAR = {
   vampir: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M10.5 14.5l1 2.5 1-2.5"/>',
   bomba: '<circle cx="10.5" cy="14" r="7"/><path d="M15.5 9l2.5-2.5"/><path d="M18 6.5c.8-1.6 2.2-2 3-2.5"/>',
   sessiz: '<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 9l1.6-4.5 15 .1L18.5 9"/><path d="M9 4.6L7.5 9M14 4.6L12.5 9"/>',
+  bilgi: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
   okey101: '<rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M10 8.5l2-1.5v6"/><circle cx="12" cy="17" r="1" fill="currentColor"/>',
 };
 
