@@ -22,8 +22,8 @@ import * as bomba from './oyunlar/bomba.js?v=3';
 import * as bombaEkran from './oyunlar/bomba-ekran.js?v=5';
 import * as sessiz from './oyunlar/sessiz.js?v=1';
 import * as sessizEkran from './oyunlar/sessiz-ekran.js?v=2';
-import * as bilgi from './oyunlar/bilgi.js?v=2';
-import * as bilgiEkran from './oyunlar/bilgi-ekran.js?v=2';
+import * as bilgi from './oyunlar/bilgi.js?v=3';
+import * as bilgiEkran from './oyunlar/bilgi-ekran.js?v=3';
 import * as okey101 from './oyunlar/okey101.js?v=4';
 import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=10';
 

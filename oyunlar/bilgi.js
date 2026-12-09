@@ -5,7 +5,7 @@
 // Doğru cevap 500 puan + hız bonusu (en fazla 500): ne kadar çabuk, o kadar çok. Yanlış ya da boş 0.
 
 import { karistir } from '../yardim.js';
-import { SORULAR, KATEGORILER, ZORLUKLAR } from './bilgi-sorular.js?v=2';
+import { SORULAR, KATEGORILER, ZORLUKLAR } from './bilgi-sorular.js?v=3';
 
 export const BILGI = {
   id: 'bilgi',

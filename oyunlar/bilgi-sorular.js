@@ -32,6 +32,11 @@ Dünya'nın tek doğal uydusu hangisidir?|Ay|Phobos|Titan|Europa
 Bir yılda kaç mevsim vardır?|4|3|5|6
 Bir arı kovanında yumurtlayan arıya ne denir?|Kraliçe arı|İşçi arı|Erkek arı|Asker arı
 Termometre neyi ölçer?|Sıcaklık|Basınç|Nem|Rüzgar hızı
+Güneş'e en yakın gezegen hangisidir?|Merkür|Venüs|Mars|Dünya
+Periyodik tabloda "O" simgesi hangi elementi gösterir?|Oksijen|Osmiyum|Altın|Ozon
+"Kürk Mantolu Madonna" romanı kime aittir?|Sabahattin Ali|Orhan Kemal|Yaşar Kemal|Reşat Nuri Güntekin
+Su deniz seviyesinde kaç santigrat derecede kaynar?|100|90|80|120
+Kanı vücuda pompalayan organ hangisidir?|Kalp|Böbrek|Dalak|Mide
 `,
     orta: `
 Güneş Sistemi'ndeki en büyük gezegen hangisidir?|Jüpiter|Satürn|Neptün|Uranüs
@@ -49,6 +54,11 @@ Hangi metal oda sıcaklığında sıvıdır?|Cıva|Demir|Kurşun|Bakır
 Bitkilerin güneş ışığıyla besin üretmesine ne denir?|Fotosentez|Solunum|Terleme|Mayalanma
 Ses hangi ortamda yayılamaz?|Boşlukta|Suda|Havada|Demirde
 Hangisi bir ana renk değildir? (boyada)|Yeşil|Kırmızı|Sarı|Mavi
+Mehmet Akif Ersoy'un şiirlerini topladığı eserin adı nedir?|Safahat|Çile|Kendi Gök Kubbemiz|Memleketimden İnsan Manzaraları
+"Yıldızlı Gece" tablosunu hangi ressam yapmıştır?|Vincent van Gogh|Claude Monet|Pablo Picasso|Salvador Dalí
+İnsülin hormonu hangi organ tarafından salgılanır?|Pankreas|Karaciğer|Böbrek üstü bezi|Tiroid
+"İnce Memed" romanının yazarı kimdir?|Yaşar Kemal|Orhan Pamuk|Kemal Tahir|Fakir Baykurt
+"Dört Mevsim" keman konçertolarının bestecisi kimdir?|Antonio Vivaldi|Johann Sebastian Bach|Mozart|Beethoven
 `,
     zor: `
 Işık boşlukta saniyede yaklaşık kaç kilometre yol alır?|300.000|30.000|3.000.000|150.000
@@ -66,6 +76,11 @@ Ahtapotun kaç kalbi vardır?|3|1|2|4
 "Don Kişot" romanının yazarı kimdir?|Cervantes|Shakespeare|Dante|Goethe
 Elmas hangi elementten oluşur?|Karbon|Silisyum|Azot|Kalsiyum
 Sesten hızlı uçakların hızı hangi birimle ifade edilir?|Mach|Knot|Beaufort|Richter
+Nobel Ödülü'nü hem Fizik hem Kimya dalında kazanan bilim insanı kimdir?|Marie Curie|Linus Pauling|Albert Einstein|Niels Bohr
+İnsan vücudunun en küçük kemiği hangisidir?|Üzengi kemiği|Örs kemiği|Çekiç kemiği|Köprücük kemiği
+"Saatleri Ayarlama Enstitüsü" romanının anlatıcısı ve başkahramanı kimdir?|Hayri İrdal|Halit Ayarcı|Selim Işık|Turgut Özben
+Elektromanyetik indüksiyonu keşfeden bilim insanı kimdir?|Michael Faraday|James Clerk Maxwell|Georg Ohm|André-Marie Ampère
+Mutlak sıfır yaklaşık kaç santigrat derecedir?|-273|-196|-300|-250
 `,
   },
   spor: {
@@ -85,6 +100,11 @@ Futbolda bir oyuncunun bir maçta 3 gol atmasına ne denir?|Hat-trick|Rövaşata
 Michael Jordan hangi sporun efsanesidir?|Basketbol|Beyzbol|Amerikan futbolu|Tenis
 Formula 1'de yarışın bittiğini hangi bayrak gösterir?|Damalı bayrak|Kırmızı bayrak|Sarı bayrak|Mavi bayrak
 Satrançta oyunu bitiren hamleye ne denir?|Şah mat|Rok|Pat|Gambit
+Futbolda penaltı noktası kaleye kaç metre uzaklıktadır?|11|9|12|16
+Satranç tahtasında kaç kare vardır?|64|49|81|100
+Hangi spor dalında "ippon" maçı anında kazandırır?|Judo|Güreş|Boks|Tekvando
+Futbolda aynı maçta ikinci sarı kartı gören oyuncuya ne olur?|Kırmızı kartla oyundan atılır|Takımına penaltı verilir|10 dakika oyun dışı kalır|Uyarı alır, oyuna devam eder
+Voleybolda bir maçı kazanmak için kaç set almak gerekir?|3|2|4|5
 `,
     orta: `
 Hentbolda bir takım sahada kaç oyuncuyla oynar (kaleci dahil)?|7|6|5|11
@@ -102,6 +122,11 @@ Boksta "K.O." ne demektir?|Nakavt|Puan galibiyeti|Diskalifiye|Beraberlik
 Naim Süleymanoğlu hangi sporla ünlüdür?|Halter|Güreş|Boks|Atletizm
 Filenin Sultanları 2023 Avrupa Şampiyonası'nda hangi madalyayı kazandı?|Altın|Gümüş|Bronz|Madalya alamadı
 Fenerbahçe'nin stadının adı nedir?|Şükrü Saracoğlu|Ali Sami Yen|İnönü|Atatürk Olimpiyat
+İlk FIFA Dünya Kupası hangi ülkede düzenlendi?|Uruguay|Brezilya|İtalya|Fransa
+Naim Süleymanoğlu üst üste kaç olimpiyatta altın madalya kazandı?|3|2|4|1
+Teniste bir sette 6-6 olunca oynanan belirleyici oyuna ne denir?|Tie-break|Deuce|Match point|Break point
+UEFA Şampiyonlar Ligi'nin 1992'den önceki adı neydi?|Şampiyon Kulüpler Kupası|Kupa Galipleri Kupası|UEFA Kupası|Fuar Şehirleri Kupası
+Türkiye ev sahipliği yaptığı EuroBasket 2001 finalinde hangi ülkeye yenildi?|Yugoslavya|İspanya|Yunanistan|Litvanya
 `,
     zor: `
 Galatasaray 2000 UEFA Kupası finalinde hangi takımı yendi?|Arsenal|Real Madrid|Chelsea|Leeds United
@@ -119,6 +144,11 @@ Voleybolda bir set (beşinci set hariç) kaç sayıda biter?|25|21|15|30
 Masa tenisinde bir set kaç sayıya oynanır?|11|21|15|25
 İlk FIFA Dünya Kupası hangi yıl düzenlendi?|1930|1950|1924|1934
 Standart bir golf turunda kaç delik oynanır?|18|9|12|24
+1994 Dünya Kupası finalinde son penaltıyı kaçıran İtalyan futbolcu kimdir?|Roberto Baggio|Franco Baresi|Paolo Maldini|Daniele Massaro
+1972'de Boris Spassky'yi yenerek dünya satranç şampiyonu olan Amerikalı kimdir?|Bobby Fischer|Garry Kasparov|Anatoly Karpov|Mikhail Tal
+1968 Meksika Olimpiyatları'nda uzun atlamada 8,90 metreyle dünya rekoru kıran atlet kimdir?|Bob Beamon|Carl Lewis|Mike Powell|Jesse Owens
+NBA'de tek maçta 100 sayı atan basketbolcu kimdir?|Wilt Chamberlain|Kobe Bryant|Kareem Abdul-Jabbar|Bill Russell
+1936 Berlin Olimpiyatları'nda 4 altın madalya kazanan Amerikalı atlet kimdir?|Jesse Owens|Carl Lewis|Paavo Nurmi|Emil Zátopek
 `,
   },
   tarih: {
@@ -138,6 +168,11 @@ Dünyanın en yüksek dağı hangisidir?|Everest|K2|Kangchenjunga|Kilimanjaro
 Hangisi Türkiye'nin kıyısı olduğu bir deniz değildir?|Kızıldeniz|Karadeniz|Ege Denizi|Akdeniz
 Anıtkabir hangi şehirdedir?|Ankara|İstanbul|Samsun|Selanik
 İstanbul Boğazı hangi iki denizi birbirine bağlar?|Karadeniz ve Marmara|Marmara ve Ege|Ege ve Akdeniz|Karadeniz ve Ege
+And Dağları hangi kıtadadır?|Güney Amerika|Asya|Kuzey Amerika|Avrupa
+Mısır medeniyetine hayat veren büyük nehir hangisidir?|Nil|Fırat|Dicle|Amazon
+Türkiye Büyük Millet Meclisi hangi şehirde açıldı?|Ankara|İstanbul|Sivas|Erzurum
+Japonya'nın başkenti neresidir?|Tokyo|Kyoto|Osaka|Hiroşima
+Atatürk hangi şehirde doğdu?|Selanik|İstanbul|Manastır|Ankara
 `,
     orta: `
 Lozan Antlaşması hangi yıl imzalandı?|1923|1920|1919|1922
@@ -155,6 +190,11 @@ Yüzölçümü en büyük ülke hangisidir?|Rusya|Kanada|Çin|ABD
 Dünyanın en büyük sıcak çölü hangisidir?|Sahra|Gobi|Kalahari|Arabistan Çölü
 Peri bacalarıyla ünlü Göreme hangi ildedir?|Nevşehir|Kayseri|Aksaray|Niğde
 Pamukkale travertenleri hangi ildedir?|Denizli|Aydın|Burdur|Afyonkarahisar
+Başkenti Astana olan, hem Asya'da hem Avrupa'da toprağı bulunan ülke hangisidir?|Kazakistan|Rusya|Azerbaycan|Gürcistan
+İbrahim Müteferrika ilk Türk matbaasını hangi dönemde kurdu?|Lale Devri|Tanzimat Dönemi|Meşrutiyet Dönemi|Kuruluş Dönemi
+Efes'te bulunan ve Dünyanın Yedi Harikası'ndan biri sayılan yapı hangisidir?|Artemis Tapınağı|Zeus Heykeli|Halikarnas Mozolesi|İskenderiye Feneri
+Başkomutanlık Meydan Muharebesi hangi tarihte kazanıldı?|30 Ağustos 1922|26 Ağustos 1922|13 Eylül 1921|9 Eylül 1922
+Sivas Kongresi hangi yıl toplandı?|1919|1920|1918|1921
 `,
     zor: `
 Fatih Sultan Mehmet kaçıncı Osmanlı padişahıdır?|7.|6.|8.|10.
@@ -172,6 +212,11 @@ Sakarya Meydan Muharebesi hangi yıl yapıldı?|1921|1920|1922|1919
 Osmanlı Devleti'nin son padişahı kimdir?|VI. Mehmed Vahdeddin|V. Mehmed Reşad|II. Abdülhamid|Abdülmecid Efendi
 Dünyanın en derin gölü hangisidir?|Baykal Gölü|Tanganika Gölü|Victoria Gölü|Hazar Denizi
 Türkiye'de kadınlara milletvekili seçme ve seçilme hakkı hangi yıl tanındı?|1934|1930|1923|1946
+1514'te Osmanlılar ile Safeviler arasında yapılan savaş hangisidir?|Çaldıran Savaşı|Mercidabık Savaşı|Ridaniye Savaşı|Otlukbeli Savaşı
+Bilinen ilk yazılı barış antlaşması Kadeş Antlaşması hangi iki devlet arasında imzalandı?|Hititler ve Mısırlılar|Sümerler ve Babiller|Asurlular ve Urartular|Persler ve Yunanlar
+Anadolu Selçuklularının 1243'te Moğollara yenildiği savaş hangisidir?|Kösedağ Savaşı|Miryokefalon Savaşı|Yassıçemen Savaşı|Dandanakan Savaşı
+1215'te İngiltere kralının yetkilerini sınırlayan belge hangisidir?|Magna Carta|Haklar Bildirgesi|Vestfalya Antlaşması|Viyana Kongresi Kararları
+Büyük İskender'in MÖ 333'te Pers Kralı III. Darius'u yendiği, bugünkü Hatay yakınlarındaki savaş hangisidir?|İssos Savaşı|Gaugamela Savaşı|Granikos Savaşı|Termopylae Savaşı
 `,
   },
   eglence: {
@@ -191,6 +236,11 @@ Jon Snow hangi dizinin karakteridir?|Game of Thrones|Vikings|The Witcher|House o
 "Arkadaşım Eşek" şarkısı kime aittir?|Barış Manço|Cem Karaca|Erkin Koray|Fikret Kızılok
 "Bohemian Rhapsody" hangi grubun şarkısıdır?|Queen|The Beatles|Pink Floyd|Led Zeppelin
 "Thriller" albümü kime aittir?|Michael Jackson|Prince|Madonna|Elvis Presley
+"Kibar Feyzo" filminde Maho Ağa'yı kim canlandırdı?|Şener Şen|Münir Özkul|İlyas Salman|Halit Akçatepe
+"Kurtlar Vadisi"nde Polat Alemdar'ı kim canlandırdı?|Necati Şaşmaz|Oktay Kaynarca|Gürkan Uygun|Kenan İmirzalıoğlu
+"Gül Pembe" ve "Dağlar Dağlar" şarkıları kime aittir?|Barış Manço|Cem Karaca|Erkin Koray|Fikret Kızılok
+"Aşk-ı Memnu" dizisinde Bihter'i kim canlandırdı?|Beren Saat|Hazal Kaya|Nebahat Çehre|Tuba Büyüküstün
+"Ezel" dizisinde Ramiz Dayı'yı kim canlandırdı?|Tuncel Kurtiz|Haluk Bilginer|Çetin Tekindor|Şener Şen
 `,
     orta: `
 "Hababam Sınıfı"nda Mahmut Hoca'yı kim canlandırdı?|Münir Özkul|Şener Şen|Halit Akçatepe|Kemal Sunal
@@ -208,6 +258,11 @@ Jon Snow hangi dizinin karakteridir?|Game of Thrones|Vikings|The Witcher|House o
 Eurovision'u kazanan Türk şarkıcı kimdir?|Sertab Erener|Hadise|Şebnem Paker|Kenan Doğulu
 The Beatles hangi ülkenin grubudur?|İngiltere|ABD|İrlanda|Avustralya
 "Yeşilçam'ın Sultanı" olarak anılan oyuncu kimdir?|Türkan Şoray|Hülya Koçyiğit|Fatma Girik|Filiz Akın
+"Tamirci Çırağı" ve "Namus Belası" şarkıları kime aittir?|Cem Karaca|Barış Manço|Erkin Koray|Edip Akbayram
+"Breaking Bad"de Walter White'ı kim canlandırdı?|Bryan Cranston|Aaron Paul|Bob Odenkirk|Giancarlo Esposito
+MFÖ grubunun adı hangi üç sanatçının baş harflerinden oluşur?|Mazhar, Fuat, Özkan|Murat, Fatih, Orhan|Mehmet, Feridun, Ömer|Mustafa, Fikret, Ozan
+Haluk Bilginer 2019'da Uluslararası Emmy'yi hangi dizideki rolüyle kazandı?|Şahsiyet|Ezel|Masum|Tatlı Hayat
+"Yüzüklerin Efendisi" film üçlemesinin yönetmeni kimdir?|Peter Jackson|Christopher Nolan|Steven Spielberg|Ridley Scott
 `,
     zor: `
 "Başlangıç" (Inception) filminin yönetmeni kimdir?|Christopher Nolan|Quentin Tarantino|David Fincher|Martin Scorsese
@@ -225,6 +280,11 @@ Türkiye Eurovision'u hangi yıl kazandı?|2003|2001|2005|2008
 "Kış Uykusu" ile Cannes'da Altın Palmiye kazanan yönetmen kimdir?|Nuri Bilge Ceylan|Yılmaz Güney|Fatih Akın|Semih Kaplanoğlu
 "Leyla ile Mecnun" dizisinde Mecnun'u kim canlandırdı?|Ali Atay|Serkan Keskin|Cengiz Bozkurt|Ahmet Mümtaz Taylan
 "Adam Olacak Çocuk" programını kim sunardı?|Barış Manço|Cem Karaca|Zeki Müren|Erkin Koray
+1964 Berlin Film Festivali'nde Altın Ayı kazanan Metin Erksan filmi hangisidir?|Susuz Yaz|Sevmek Zamanı|Yılanların Öcü|Kuyu
+1997 Eurovision'da "Dinle" şarkısıyla Türkiye'ye üçüncülük getiren sanatçı kimdir?|Şebnem Paker|Sertab Erener|Athena|Kenan Doğulu
+Muhsin Ertuğrul'un 1931 yapımı, ilk Türk sesli filmi hangisidir?|İstanbul Sokaklarında|Ateşten Gömlek|Bir Millet Uyanıyor|Aysel Bataklı Damın Kızı
+Ferzan Özpetek'in 1997 yapımı ilk uzun metrajlı filmi hangisidir?|Hamam|Cahil Periler|Karşı Pencere|Harem Suare
+maNga 2010 Eurovision'da hangi şarkıyla ikinci oldu?|We Could Be the Same|Bir Kadın Çizeceksin|Dursun Zaman|Cevapsız Sorular
 `,
   },
 };
