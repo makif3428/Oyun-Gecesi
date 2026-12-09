@@ -2,7 +2,7 @@
 
 import { h, avatar, dugme } from '../ui.js?v=3';
 import { ikon } from '../ikon.js?v=6';
-import * as m from './bilgi.js?v=1';
+import * as m from './bilgi.js?v=2';
 
 const HARFLER = ['A', 'B', 'C', 'D'];
 const CEVAP_BEKLE_MS = 6000;
@@ -94,7 +94,10 @@ function ayarEkrani(c, s) {
     h('div', { class: 'kutu' },
       h('h3', {}, 'Kategoriler'),
       cipler(Object.keys(m.KATEGORILER).map((k) => [k, katYazi(k)]), s.ayar.kategoriler, (k) => c.hamle((s2) => m.kategoriDegistir(s2, k)), kilit),
-      h('p', { class: 'ipucu' }, kurucu ? 'Birden fazla seçebilirsin, sorular karışık gelir. ' : '', `Bu seçimde ${havuz} soru var.`),
+      h('h3', {}, 'Zorluk'),
+      cipler(Object.keys(m.ZORLUKLAR).map((z) => [z, `${m.ZORLUKLAR[z].simge} ${m.ZORLUKLAR[z].ad}`]), s.ayar.zorluklar || Object.keys(m.ZORLUKLAR), (z) => c.hamle((s2) => m.zorlukDegistir(s2, z)), kilit),
+      h('p', { class: 'ipucu' }, kurucu ? 'Kategori ve zorlukta birden fazla seçebilirsin, sorular karışık gelir. ' : '',
+        `Bu seçimde ${havuz} soru var.`, havuz < s.ayar.soruSayisi ? ` Oyun ${havuz} soru sürecek.` : ''),
       h('h3', {}, 'Kaç soru?'),
       cipler(m.SORU_SAYILARI.map((n) => [n, `${n} soru`]), s.ayar.soruSayisi, (v) => ayarla({ soruSayisi: v }), kilit),
       h('h3', {}, 'Soru başına süre'),
@@ -113,7 +116,7 @@ function ust(s) {
   const q = m.mevcutSoru(s);
   return h('div', { class: 'ilerleme' },
     h('span', {}, `Soru ${s.no + 1}/${s.sorular.length}`), h('div', { class: 'esnek' }),
-    h('span', {}, katYazi(q.kategori)));
+    h('span', {}, `${katYazi(q.kategori)} · ${m.ZORLUKLAR[q.zorluk].simge}`));
 }
 
 function soruEkrani(c, s) {

@@ -1,11 +1,11 @@
 // "Bilgi Yarışması" oyun motoru. DOM yok, ağ yok: sadece kurallar.
 //
 // Akış: ayar → soru → cevap → soru … → bitti
-// Kurucu bir ya da birden fazla kategori seçer, sorular karışık gelir. Herkes aynı anda 4 şıktan birini seçer.
+// Kurucu bir ya da birden fazla kategori ve zorluk (kolay/orta/zor) seçer, sorular karışık gelir. Herkes aynı anda 4 şıktan birini seçer.
 // Doğru cevap 500 puan + hız bonusu (en fazla 500): ne kadar çabuk, o kadar çok. Yanlış ya da boş 0.
 
 import { karistir } from '../yardim.js';
-import { SORULAR, KATEGORILER } from './bilgi-sorular.js?v=1';
+import { SORULAR, KATEGORILER, ZORLUKLAR } from './bilgi-sorular.js?v=2';
 
 export const BILGI = {
   id: 'bilgi',
@@ -17,7 +17,7 @@ export const BILGI = {
   aciklama: 'Herkes aynı anda cevaplar. Doğru ve hızlı olan kazanır!',
 };
 
-export { KATEGORILER };
+export { KATEGORILER, ZORLUKLAR };
 export const SORU_SAYILARI = [10, 15, 20];
 export const SURELER = [15, 20, 30];
 const HAZIRLIK_MS = 2500;
@@ -27,7 +27,7 @@ export const HIZ = 500;
 export function yeniOyun(ayar) {
   return {
     faz: 'ayar',
-    ayar: ayar ? { ...ayar } : { kategoriler: Object.keys(KATEGORILER), soruSayisi: 10, sure: 20 },
+    ayar: ayar ? { ...ayar } : { kategoriler: Object.keys(KATEGORILER), zorluklar: Object.keys(ZORLUKLAR), soruSayisi: 10, sure: 20 },
   };
 }
 
@@ -43,14 +43,26 @@ export function kategoriDegistir(s, k) {
   s.ayar.kategoriler = var_ ? s.ayar.kategoriler.filter((x) => x !== k) : [...s.ayar.kategoriler, k];
 }
 
+export function zorlukDegistir(s, z) {
+  if (s.faz !== 'ayar') return false;
+  const liste = s.ayar.zorluklar || Object.keys(ZORLUKLAR);
+  const var_ = liste.includes(z);
+  if (var_ && liste.length === 1) throw new Error('En az bir zorluk seçili kalmalı.');
+  s.ayar.zorluklar = var_ ? liste.filter((x) => x !== z) : [...liste, z];
+}
+
+function uygun(ayar, q) {
+  return ayar.kategoriler.includes(q.kategori) && (ayar.zorluklar || Object.keys(ZORLUKLAR)).includes(q.zorluk);
+}
+
 export function havuzSayisi(ayar) {
-  return SORULAR.filter((q) => ayar.kategoriler.includes(q.kategori)).length;
+  return SORULAR.filter((q) => uygun(ayar, q)).length;
 }
 
 export function basla(s, oyuncular, simdi = Date.now()) {
   if (s.faz !== 'ayar' && s.faz !== 'bitti') return false;
   const havuz = [];
-  SORULAR.forEach((q, i) => { if (s.ayar.kategoriler.includes(q.kategori)) havuz.push(i); });
+  SORULAR.forEach((q, i) => { if (uygun(s.ayar, q)) havuz.push(i); });
   // Daha önce sorulanları sona at: art arda oyunlarda aynı sorular gelmesin
   const sorulan = new Set(s.sorulan || []);
   const yeni = karistir(havuz.filter((i) => !sorulan.has(i)));
