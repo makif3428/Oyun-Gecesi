@@ -20,6 +20,7 @@ const YOLLAR = {
   sessiz: '<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 9l1.6-4.5 15 .1L18.5 9"/><path d="M9 4.6L7.5 9M14 4.6L12.5 9"/>',
   bilgi: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
   wordle: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.5" fill="currentColor"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.5" fill="currentColor"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.5"/>',
+  goz: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
   okey101: '<rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M10 8.5l2-1.5v6"/><circle cx="12" cy="17" r="1" fill="currentColor"/>',
 };
 

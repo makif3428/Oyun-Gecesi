@@ -3,9 +3,9 @@
 import { h, toast, serit, avatar, dugme, onayla } from './ui.js?v=3';
 import { depo } from './yardim.js';
 import * as ag from './ag.js?v=3';
-import { OYUNLAR, oyunBul } from './oyunlar.js?v=24';
+import { OYUNLAR, oyunBul } from './oyunlar.js?v=25';
 import { ses } from './ses.js';
-import { ikon, logoIsareti, kodTaslari } from './ikon.js?v=7';
+import { ikon, logoIsareti, kodTaslari } from './ikon.js?v=8';
 
 const RENKLER = ['#ec5a45', '#f3b53a', '#5b9cf0', '#efe6d2', '#e8853d', '#5fc0a8', '#e07a9a', '#a98fe0'];
 const EN_COK_OYUNCU = 8;

@@ -966,3 +966,27 @@ button.bq-sik:active { transform: scale(0.98); }
 .wd-ok { color: var(--yesil); font-weight: 800; }
 .wd-cevap { display: flex; gap: 6px; justify-content: center; }
 .wd-cevap .wd-kare { width: 48px; animation: wdCevir 0.45s both; }
+
+/* ---------------------------------------------------------------- Göz Kararı */
+.gk-form { display: grid; gap: 8px; min-width: 0; }
+.gk-girdi-kutu { display: flex; min-width: 0; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 14px; background: var(--tas); box-shadow: 0 4px 0 var(--tas-kenar); }
+.gk-girdi { flex: 1; min-width: 0; width: 100%; border: none; background: none; outline: none; color: var(--murekkep); font-family: var(--f-baslik); font-weight: 900; font-size: 2.2rem; font-variation-settings: 'wdth' 80; padding: 6px 0; }
+.gk-girdi::placeholder { color: color-mix(in srgb, var(--murekkep) 35%, transparent); }
+.gk-birim { color: var(--murekkep); opacity: 0.7; font-weight: 800; white-space: nowrap; }
+.gk-onizleme { text-align: center; color: var(--soluk); font-weight: 700; min-height: 1.1em; }
+.gk-verdim, .gk-cevap { display: grid; justify-items: center; gap: 2px; padding: 8px 0; }
+.gk-verdim small, .gk-cevap small { color: var(--soluk); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; }
+.gk-verdim b, .gk-cevap b { font-family: var(--f-baslik); font-variation-settings: 'wdth' 78; font-weight: 900; font-size: 2.2rem; line-height: 1.1; text-align: center; }
+.gk-cevap b { color: var(--sari); }
+.gk-cizgi { position: relative; height: 92px; margin: 0 18px; }
+.gk-hat { position: absolute; left: 0; right: 0; top: 46px; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--tas) 35%, transparent); }
+.gk-nokta { position: absolute; top: 12px; transform: translateX(-50%); display: grid; justify-items: center; }
+.gk-nokta::after { content: ''; width: 2px; height: 10px; background: color-mix(in srgb, var(--tas) 55%, transparent); }
+.gk-nokta.alt { top: 50px; flex-direction: column-reverse; }
+.gk-nokta.alt::after { order: -1; }
+.gk-nokta .avatar { width: 26px; height: 26px; font-size: 0.78rem; }
+.gk-dogru { position: absolute; top: 34px; transform: translateX(-50%); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--sari); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sari) 30%, transparent); font-size: 0.9rem; z-index: 1; }
+.cift.ben span { font-weight: 800; }
+.gk-tam { color: var(--sari); }
+.gk-ozet { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--tas) 10%, transparent); font-size: 0.92rem; }
+.gk-ozet:first-of-type { border-top: none; }
