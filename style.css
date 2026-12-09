@@ -920,3 +920,49 @@ button.bq-sik:active { transform: scale(0.98); }
 .bq-sonuc { text-align: center; font-family: var(--f-baslik); font-variation-settings: 'wdth' 75; font-weight: 900; font-size: 1.8rem; color: var(--kirmizi); }
 .bq-sonuc.iyi { color: var(--yesil); }
 .bq-artis { color: var(--yesil); font-weight: 800; }
+
+/* ---------------------------------------------------------------- Wordle */
+.wd-ornek { padding: 1px 6px; border-radius: 4px; color: #1d1a14; }
+.wd-ornek.y, .wd-kare.y, .wd-tus.y { background: #5fb36d; border-color: #4a9958; color: #0b2018; }
+.wd-ornek.s, .wd-kare.s, .wd-tus.s { background: var(--sari); border-color: #c98f22; color: #2a1d05; }
+.wd-ornek.g, .wd-kare.g, .wd-tus.g { background: #4d5a52; border-color: #3d4842; color: #e6e1d4; }
+.wd-tablo { display: grid; gap: 6px; margin: 4px auto; width: min(100%, 340px); }
+.wd-satir { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }
+.wd-kare {
+  aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px;
+  font-weight: 800; font-size: clamp(1.2rem, 6vw, 1.75rem); font-stretch: 112%;
+  border: 2px solid var(--tas-kenar); background: var(--tas); color: #1d1a14; text-transform: none;
+}
+.wd-kare.bos { background: color-mix(in srgb, var(--tas) 10%, transparent); border-color: color-mix(in srgb, var(--tas) 22%, transparent); }
+.wd-kare.yaz { background: color-mix(in srgb, var(--tas) 16%, transparent); border-color: color-mix(in srgb, var(--tas) 40%, transparent); color: var(--metin); }
+.wd-kare.yaz.dolu { background: var(--tas); border-color: var(--tas-kenar); color: #1d1a14; animation: wdBas 0.12s; }
+.wd-kare.acildi { animation: wdCevir 0.45s both; animation-delay: var(--gecikme); }
+.wd-satir.sars { animation: wdSars 0.35s; }
+@keyframes wdBas { 50% { transform: scale(1.08); } }
+@keyframes wdCevir { 0% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+@keyframes wdSars { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.wd-tablo.kucuk { width: auto; gap: 2px; margin: 6px 0 0; }
+.wd-tablo.kucuk .wd-satir { gap: 2px; grid-template-columns: repeat(var(--n), 12px); }
+.wd-tablo.kucuk .wd-kare { width: 12px; border-width: 0; border-radius: 2px; font-size: 0; }
+.wd-tablo.kucuk .wd-kare.bos { background: color-mix(in srgb, var(--tas) 14%, transparent); }
+.wd-klavye { display: grid; gap: 6px; margin-top: 6px; user-select: none; }
+.wd-k-sira { display: flex; gap: 4px; justify-content: center; }
+.wd-tus {
+  flex: 1 1 0; max-width: 40px; min-width: 0; height: 50px; padding: 0; border-radius: 6px;
+  border: 1px solid var(--tas-kenar); border-bottom-width: 3px; background: var(--tas); color: #1d1a14;
+  font-weight: 800; font-size: 1rem; touch-action: manipulation;
+}
+.wd-tus.genis { flex: 1.6 1 0; max-width: 64px; font-size: 0.8rem; }
+.wd-tus:active { transform: translateY(2px); border-bottom-width: 1px; }
+.wd-uyari {
+  border: 2px solid var(--sari); border-radius: 12px; padding: 12px; text-align: center;
+  background: color-mix(in srgb, var(--sari) 10%, transparent); display: grid; gap: 10px;
+}
+.wd-sonucum { text-align: center; font-weight: 800; font-size: 1.1rem; display: grid; gap: 2px; }
+.wd-sonucum.iyi { color: var(--yesil); }
+.wd-sonucum small { font-weight: 500; color: var(--soluk); font-size: 0.82rem; }
+.wd-digerleri { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.wd-diger { padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--tas) 7%, transparent); min-width: 110px; }
+.wd-ok { color: var(--yesil); font-weight: 800; }
+.wd-cevap { display: flex; gap: 6px; justify-content: center; }
+.wd-cevap .wd-kare { width: 48px; animation: wdCevir 0.45s both; }

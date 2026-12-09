@@ -14,6 +14,7 @@ Telefonlar elde, oyun masada. Arkadaşlarla ve sevgiliyle, herkesin kendi telefo
 - 💣 **Bomba** (2–8 kişi): Kategoriye uyan bir şey söyle, bombayı at. Kategori oyun boyunca aynı kalır; bomba 10–120 sn arası rastgele patlar, canı biten elenir.
 - 🎬 **Sessiz Sinema** (4–8 kişi): İki takım; film, şarkı, atasözü ya da ünlü konuşmadan anlatılır. Eseri uygulama verir ya da karşı takım yazar. Ne kadar çabuk bilinirse o kadar puan.
 - 🧠 **Bilgi Yarışması** (1–8 kişi): 4 şıklı sorular, herkes aynı anda cevaplar; doğru 500 + hız bonusu. Kategoriler ve zorluklar (kolay/orta/zor) birlikte seçilebilir; her kategoride her zorlukta 20 soru (toplam 240).
+- 🟩 **Wordle** (1–8 kişi): Herkes aynı gizli kelimeyi aynı anda arar. Yeşil doğru yer, sarı yanlış yer, gri yok. 4/5/6 harf, 5/6/7 hak, 3/5/10 tur; az denemede bulan çok puan alır. Sözlükte olmayan tahminde "yine de dene" seçeneği var.
 - 🀄 **101 Okey** (1–4 kişi): Tekli ya da eşli 101. Boş koltuklara bot oturur; botları masadaki ilk bağlı oyuncunun telefonu oynatır.
 
 ## Bilgisayarda denemek
