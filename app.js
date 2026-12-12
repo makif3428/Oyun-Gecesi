@@ -2,7 +2,7 @@
 
 import { h, toast, serit, avatar, dugme, onayla } from './ui.js?v=4';
 import { depo } from './yardim.js';
-import * as ag from './ag.js?v=3';
+import * as ag from './ag.js?v=4';
 import { OYUNLAR, oyunBul } from './oyunlar.js?v=26';
 import { ses } from './ses.js';
 import { ikon, logoIsareti, kodTaslari } from './ikon.js?v=8';
@@ -424,6 +424,43 @@ async function lobiyeDon() {
   mesgulIken(() => ag.guncelle((d) => { d.oyun = null; d.oyunDurumu = null; }));
 }
 
+// "+" kartı: yeni oyun fikri yazma penceresi. Fikirler Supabase'e gider, sadece site sahibi görür.
+function fikirPenceresi() {
+  const alan = h('textarea', {
+    class: 'girdi fikir-alani', maxlength: '500', rows: '5', 'aria-label': 'Oyun fikrin',
+    placeholder: 'Ör. Herkesin gizlice bir şarkı seçtiği, diğerlerinin mırıldanarak bulmaya çalıştığı bir oyun…',
+  });
+  const sayac = h('small', { class: 'fikir-sayac' }, '0/500');
+  alan.addEventListener('input', () => { sayac.textContent = `${alan.value.length}/500`; });
+  const kapat = () => { perde.remove(); document.removeEventListener('keydown', tus); };
+  const tus = (e) => { if (e.key === 'Escape') kapat(); };
+  const gonder = () => {
+    const fikir = alan.value.trim();
+    if (fikir.length < 3) { toast('Biraz daha anlat 🙂'); alan.focus(); return; }
+    mesgulIken(async () => {
+      await ag.fikirGonder(ben.ad, fikir);
+      kapat();
+      ses.dogru();
+      toast('Fikrin gönderildi, teşekkürler! 💡');
+    });
+  };
+  const perde = h('div', { class: 'perde', onclick: (e) => { if (e.target === perde) kapat(); } },
+    h('div', { class: 'onay fikir-kutusu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Oyun fikri gönder' },
+      h('p', {}, '💡 Yeni oyun fikrin ne?'),
+      h('small', { class: 'ipucu' }, 'Nasıl oynanır, kaç kişi, ne eğlenceli? Kısaca yaz, biz okuyup değerlendiririz.'),
+      alan,
+      sayac,
+      h('div', { class: 'satir' },
+        h('button', { type: 'button', class: 'dugme hayalet esnek', onclick: kapat }, 'Vazgeç'),
+        h('button', { type: 'button', class: 'dugme birincil esnek', onclick: gonder }, 'Gönder'),
+      ),
+    ),
+  );
+  document.addEventListener('keydown', tus);
+  document.body.append(perde);
+  alan.focus();
+}
+
 // Kişi yetmiyorsa nedenini döndürür, yetiyorsa null.
 // Fazla kişi engel değil: ör. 101 Okey'de masaya oturamayanlar izler.
 function kisiEngeli(oyun, kac) {
@@ -492,10 +529,11 @@ function lobi() {
             : h('span', { class: 'kart-kisi' }, o.enAz === o.enCok ? `${o.enAz} kişi` : `${o.enAz}–${o.enCok} kişi`),
         );
       }),
-      h('div', { class: 'oyun-karti yakinda' },
+      h('button', { type: 'button', class: 'oyun-karti yakinda', onclick: fikirPenceresi },
         h('span', { class: 'kart-simge' }, ikon('arti')),
         h('b', {}, 'Daha fazlası yolda'),
-        h('small', {}, 'Yeni oyunlar eklendikçe burada görünecek.')),
+        h('small', {}, 'Yeni oyunlar eklendikçe burada görünecek.'),
+        h('span', { class: 'kart-fikir' }, '💡 Oyun fikrin mi var? Dokun, yaz')),
     ),
   );
 }

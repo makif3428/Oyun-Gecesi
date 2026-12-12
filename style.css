@@ -1031,3 +1031,10 @@ button.bq-sik:active { transform: scale(0.98); }
 .oyun-karti.kilitli:hover, .oyun-karti.kilitli:active { transform: none; box-shadow: 0 4px 0 var(--tas-kenar), 0 10px 18px rgba(0, 0, 0, 0.35); }
 .kart-kisi.eksik { color: #b4442f; }
 .kart-kisi.eksik::before { background: #b4442f; }
+
+/* ---------- oyun fikri ---------- */
+button.oyun-karti.yakinda { cursor: pointer; }
+.kart-fikir { margin-top: auto; padding-top: 8px; font-size: 0.8rem; font-weight: 800; color: var(--sari); }
+.fikir-kutusu .ipucu { display: block; text-align: center; color: var(--soluk); margin: -8px 0 12px; line-height: 1.4; }
+.fikir-alani { width: 100%; resize: vertical; min-height: 110px; font: inherit; line-height: 1.4; text-align: left; }
+.fikir-sayac { display: block; text-align: right; color: var(--soluk); margin: 4px 0 14px; font-size: 0.75rem; }

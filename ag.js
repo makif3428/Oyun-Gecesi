@@ -123,6 +123,12 @@ export async function guncelle(fn) {
   throw new Error('Çok yoğun, tekrar dene.');
 }
 
+// Lobideki "+" kartından yeni oyun fikri gönder. Ziyaretçiler sadece ekleyebilir, okuyamaz.
+export async function fikirGonder(ad, fikir) {
+  const { error } = await sb.from('oyun_fikirleri').insert({ ad: (ad || '').slice(0, 14) || null, fikir: fikir.slice(0, 500) });
+  if (error) throw new Error('Fikir gönderilemedi, bağlantını kontrol et.');
+}
+
 // Telefon uykudan uyanınca ya da internet geri gelince durumu yenile.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tazele(); });
 window.addEventListener('online', tazele);
