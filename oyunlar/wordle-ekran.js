@@ -1,6 +1,6 @@
 // "Wordle" ekranları.
 
-import { h, avatar, dugme } from '../ui.js?v=3';
+import { h, avatar, dugme } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './wordle.js?v=1';
 import { SOZLUK } from './wordle-kelimeler.js?v=1';

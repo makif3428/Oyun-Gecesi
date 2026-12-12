@@ -1,6 +1,6 @@
 // "Refleks Düellosu" ekranları. Zamanlama bu telefonda, yerel olarak yapılır.
 
-import { h, avatar, dugme, onayla } from '../ui.js?v=3';
+import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './refleks.js';
 

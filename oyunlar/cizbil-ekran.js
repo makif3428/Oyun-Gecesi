@@ -2,7 +2,7 @@
 // Tuval tek bir <canvas> öğesidir ve ekran yeniden çizilse de aynı öğe kullanılır (çizim kaybolmaz).
 // İç çözünürlük 1000×1000; koordinatlar bu ölçekte saklanır, her ekran boyutunda aynı görünür.
 
-import { h, avatar, dugme, onayla } from '../ui.js?v=3';
+import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './cizbil.js?v=2';
 

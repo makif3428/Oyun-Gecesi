@@ -1,6 +1,6 @@
 // "Casus Kim?" ekranları.
 
-import { h, avatar, dugme, onayla } from '../ui.js?v=3';
+import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './casus.js';
 import { KATEGORILER } from './casus-kelimeler.js';

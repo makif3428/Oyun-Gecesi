@@ -40,8 +40,9 @@ export function serit(mesaj) {
 
 export function avatar(kisi, { kucuk = false, cevrimici } = {}) {
   const harf = (kisi?.ad || '?').trim().slice(0, 1).toLocaleUpperCase('tr-TR');
-  return h('span', { class: 'avatar' + (kucuk ? ' kucuk' : ''), style: { background: kisi?.renk || '#888' }, title: kisi?.ad || '' },
-    harf,
+  const emoji = kisi?.emoji;
+  return h('span', { class: 'avatar' + (kucuk ? ' kucuk' : '') + (emoji ? ' emojili' : ''), style: { background: kisi?.renk || '#888' }, title: kisi?.ad || '' },
+    emoji ? h('span', { class: 'avatar-emoji', 'aria-hidden': 'true' }, emoji) : harf,
     cevrimici === undefined ? null : h('i', { class: 'nokta' + (cevrimici ? ' acik' : '') }),
   );
 }

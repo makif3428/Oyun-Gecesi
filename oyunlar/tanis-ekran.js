@@ -1,7 +1,7 @@
 // "Beni Ne Kadar Tanıyorsun?" ekranları.
 // c (bağlam): { ben, oyuncular, cevrimici, kisi(id), hamle(fn), lobiyeDon(), ses }
 
-import { h, avatar, dugme, onayla } from '../ui.js?v=3';
+import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
 import { bulunma } from '../yardim.js';
 import * as m from './tanis.js?v=2';
