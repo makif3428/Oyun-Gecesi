@@ -1038,3 +1038,67 @@ button.oyun-karti.yakinda { cursor: pointer; }
 .fikir-kutusu .ipucu { display: block; text-align: center; color: var(--soluk); margin: -8px 0 12px; line-height: 1.4; }
 .fikir-alani { width: 100%; resize: vertical; min-height: 110px; font: inherit; line-height: 1.4; text-align: left; }
 .fikir-sayac { display: block; text-align: right; color: var(--soluk); margin: 4px 0 14px; font-size: 0.75rem; }
+
+/* ---------- Amiral Battı ---------- */
+.am-sayfa { gap: 12px; }
+.am-sayfa .dugme:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.am-sira { text-align: center; padding: 11px 12px; border-radius: 12px; font-weight: 800; background: var(--kart); border: 1px solid var(--kart-sinir); }
+.am-sira.benim { background: var(--tas); color: var(--murekkep); border-color: var(--tas); box-shadow: 0 2px 0 var(--tas-kenar); }
+.am-son { text-align: center; color: var(--soluk); font-size: 0.9rem; font-weight: 700; min-height: 1.3em; margin-top: -4px; }
+.am-uyari { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 12px; border-radius: 12px; border: 1px solid var(--kirmizi); background: rgba(255, 122, 102, 0.12); }
+
+/* Tahta: 10×10, her kare parmakla basılabilsin diye boşluksuz değil, ince aralıklı */
+.am-tahta {
+  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; width: 100%; padding: 4px;
+  border-radius: 12px; background: rgba(7, 36, 56, 0.62); border: 1px solid rgba(120, 190, 235, 0.3);
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
+}
+.am-tahta.am-kucuk { max-width: 230px; margin: 0 auto; gap: 1px; padding: 3px; }
+.am-tahta.am-orta { max-width: 320px; margin: 0 auto; }
+.am-kare {
+  position: relative; display: block; aspect-ratio: 1; min-width: 0; width: 100%; padding: 0; margin: 0;
+  border: 0; border-radius: 4px; background: rgba(110, 180, 230, 0.17); color: var(--tas); font: inherit; line-height: 1;
+}
+button.am-kare.am-vur { cursor: pointer; }
+button.am-kare.am-vur:active { background: rgba(160, 215, 255, 0.5); }
+.am-kare.gemi { background: var(--tas); box-shadow: inset 0 -2px 0 var(--tas-kenar); }
+.am-kare.iska::after, .am-kare.oto::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgba(241, 235, 221, 0.6); }
+.am-kare.oto::after { inset: 42%; background: rgba(241, 235, 221, 0.24); }
+.am-kare.isabet { background: #d9442f; box-shadow: inset 0 -2px 0 #8f2a1c; }
+.am-kare.isabet.batik { background: #7d1f17; box-shadow: none; }
+.am-kare.isabet::after {
+  content: '✕'; position: absolute; inset: 0; display: grid; place-items: center;
+  font-weight: 900; font-size: clamp(0.7rem, 3.6vw, 1rem); color: #fff6ea;
+}
+.am-kucuk .am-kare.isabet::after { font-size: 0.6rem; }
+.am-kare.son { outline: 2px solid var(--sari); outline-offset: -1px; z-index: 1; }
+
+/* Gemi tepsisi ve araçlar */
+.am-tepsi { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.am-gemi-dugme {
+  display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 8px 10px;
+  border-radius: 10px; border: 2px solid rgba(236, 228, 210, 0.16); background: rgba(0, 0, 0, 0.18);
+}
+.am-gemi-dugme.secili { border-color: var(--sari); background: color-mix(in srgb, var(--sari) 16%, transparent); }
+.am-gemi-dugme.yerlesik { opacity: 0.45; }
+.am-gemi-dugme.yerlesik.secili { opacity: 1; }
+.am-blok { display: block; width: 14px; height: 14px; border-radius: 3px; background: var(--tas); box-shadow: inset 0 -2px 0 var(--tas-kenar); }
+.am-blok.batik { background: #d9442f; box-shadow: inset 0 -2px 0 #8f2a1c; }
+.am-araclar .dugme { padding-left: 8px; padding-right: 8px; }
+
+/* Başlık satırı ve filo şeridi */
+.am-baslik { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; margin-top: 4px; }
+.am-filo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+.am-filo-gemi { display: inline-flex; gap: 1px; }
+.am-filo .am-blok { width: 7px; height: 7px; border-radius: 2px; box-shadow: none; }
+.am-filo-gemi.batik { opacity: 0.85; }
+.am-rakip { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--soluk); }
+
+/* Oyuncu seçimi (odada ikiden fazla kişi varken) */
+.am-secim {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; margin-bottom: 6px;
+  border-radius: 10px; border: 2px solid rgba(236, 228, 210, 0.16); background: rgba(0, 0, 0, 0.18); font-weight: 700; text-align: left;
+}
+.am-secim.secili { border-color: var(--sari); background: color-mix(in srgb, var(--sari) 16%, transparent); }
+.am-secim:disabled { cursor: default; }
+.am-tik { color: var(--sari); font-weight: 900; min-width: 1em; text-align: center; }

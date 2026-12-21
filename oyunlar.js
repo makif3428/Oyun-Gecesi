@@ -30,6 +30,8 @@ import * as goz from './oyunlar/goz.js?v=1';
 import * as gozEkran from './oyunlar/goz-ekran.js?v=2';
 import * as okey101 from './oyunlar/okey101.js?v=4';
 import * as okey101Ekran from './oyunlar/okey101-ekran.js?v=13';
+import * as amiral from './oyunlar/amiral.js?v=1';
+import * as amiralEkran from './oyunlar/amiral-ekran.js?v=1';
 
 export const OYUNLAR = [
   { ...tanis.BILGI, renk: '#ec5a45', motor: tanis, ekran: tanisEkran },
@@ -46,6 +48,7 @@ export const OYUNLAR = [
   { ...wordle.BILGI, renk: '#9fe3ad', motor: wordle, ekran: wordleEkran },
   { ...goz.BILGI, renk: '#ff9d6b', motor: goz, ekran: gozEkran },
   { ...okey101.BILGI, renk: '#f3b53a', motor: okey101, ekran: okey101Ekran },
+  { ...amiral.BILGI, renk: '#4fa8d8', motor: amiral, ekran: amiralEkran },
 ];
 
 export function oyunBul(id) {
