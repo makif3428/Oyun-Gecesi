@@ -23,6 +23,7 @@ const YOLLAR = {
   goz: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
   okey101: '<rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M10 8.5l2-1.5v6"/><circle cx="12" cy="17" r="1" fill="currentColor"/>',
   amiral: '<path d="M3 14h18l-3 5H6z"/><path d="M7 14v-4h9v4"/><path d="M10 10V6.5h4V10"/><path d="M12 6.5V3"/>',
+  palavra: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10h7"/><path d="M8.5 13h4"/>',
 };
 
 export function ikon(ad) {

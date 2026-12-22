@@ -2,7 +2,7 @@
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './aynikafa.js';
+import * as m from './aynikafa.js?v=2';
 
 let taslak = { tur: -1, metin: '' };
 let secili = null; // birleştirme için seçilen grup

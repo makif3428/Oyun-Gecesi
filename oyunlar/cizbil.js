@@ -36,6 +36,8 @@ export const KOLAY = [
   'Maymun', 'Çilek', 'Üzüm', 'Armut', 'Limon', 'Kiraz', 'Domates', 'Ekmek', 'Peynir', 'Kek', 'Kurabiye', 'Lolipop',
   'Uçurtma', 'Salıncak', 'Kaydırak', 'Kamyon', 'Traktör', 'Motosiklet', 'Denizaltı', 'Çapa', 'Yelkenli', 'Kurdele',
   'Zarf', 'Pasta mumu',
+  'Semaver', 'Terlik', 'Tencere', 'Süpürge', 'Ütü', 'Buzdolabı', 'Halı', 'Perde', 'Soba', 'Mısır', 'Kestane', 'Baklava', 'Patlıcan', 'Sivrisinek', 'Hamam böceği', 'Kumanda', 'Radyatör', 'Çekiç', 'Şeftali', 'Tava',
+  'Ananas', 'Portakal', 'Soğan', 'Biber', 'Salatalık', 'Patates', 'Deve', 'Kirpi', 'Kartal', 'Balina', 'Timsah', 'Zebra', 'Sürahi', 'Uğur böceği', 'Yengeç', 'Flamingo', 'Papağan', 'Tilki', 'Ayı', 'Sincap', 'Yarasa', 'Koyun', 'Fare', 'Leylek', 'Testere', 'Cetvel', 'Çanta', 'Cüzdan', 'Kravat', 'Yüzük', 'Havlu', 'Tarak', 'Ayna', 'Dürbün', 'Mikrofon', 'Kulaklık', 'Davul', 'Piyano', 'Trompet', 'Tabela', 'Saksı', 'Sepet', 'Kova', 'Balta', 'Kürek', 'Baret', 'Palmiye', 'Şimşek', 'Şömine', 'Tahterevalli', 'Kuyu', 'Çeşme', 'Heykel', 'Tünel', 'Termos',
 ];
 
 export const ZOR = [
@@ -49,6 +51,8 @@ export const ZOR = [
   'İtfaiye aracı', 'Dönme dolap', 'Hız treni', 'Su kaydırağı', 'Sabun köpüğü', 'Diş macunu', 'Klavye',
   'Bilgisayar faresi', 'Kablosuz internet', 'Uyurgezer', 'Horlamak', 'Alkış', 'Sırt çantası', 'Çamaşır ipi',
   'Kuru temizleme',
+  'Bulaşık dağı', 'Minibüste ayakta kalmak', 'Terlik fırlatan anne', 'Kahvehane', 'Pazarlık yapmak', 'Voleybol maçı', 'Elektrik kesintisi', 'Kapıcı', 'Çekirdek çitlemek', 'Lunapark', 'Otobüsü kaçırmak', 'Ay tutulması', 'Tavla oynamak', 'Kuaför', 'Hamur açmak', 'Trambolin', 'Balıkçı teknesi', 'Karne günü', 'Halay çekmek', 'Nazar boncuğu', 'Karınca yuvası', 'Çay bahçesi', 'Kapıda bekleyen kedi', 'Diş çektirmek', 'Bumerang', 'Dönerci', 'Kanguru', 'Çığ', 'Terzi', 'Havai fişek',
+  'Cadı', 'Peri', 'Cüce', 'Dev', 'Ninja', 'Samuray', 'Korku filmi', 'Süper kahraman', 'Dedektif', 'Hırsız', 'Garson', 'Pilot', 'Çiftçi', 'Ressam', 'Çoban', 'Fırtına', 'Sis', 'Sel', 'Şelale', 'Mağara', 'Çöl', 'Buzdağı', 'Lahmacun', 'Mantı', 'Kahvaltı sofrası', 'Gözleme', 'Çorba', 'Güreş', 'Boks', 'Kayak', 'Kürek yarışı', 'Halter', 'Kaya tırmanışı', 'Eskrim', 'Jimnastik', 'Havalimanı', 'Otogar', 'Kütüphane', 'Hastane', 'Okul servisi', 'Korkuluk', 'Müze', 'Sinema salonu', 'Gelin', 'Disko topu', 'Tren yolculuğu', 'Eczane', 'Bakkal', 'Manav', 'Kasap', 'Taksi durağı', 'Benzinlik', 'Plaj', 'Hayvanat bahçesi', 'Sirk', 'Zaman makinesi', 'Spor salonu', 'Fırın', 'Falcı', 'Polis', 'Yüzme havuzu', 'Otopark', 'Orkestra', 'Ragbi', 'Çocuk parkı',
 ];
 
 export const KELIMELER = [...KOLAY, ...ZOR];

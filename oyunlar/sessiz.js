@@ -6,7 +6,7 @@
 // Eser ya hazır listeden gelir ya da karşı takım yazar (kurucu seçer).
 
 import { karistir } from '../yardim.js';
-import { takimim, takimlariDuzenle, karistirTakimlar, takimDegistir } from './tabu.js?v=2';
+import { takimim, takimlariDuzenle, karistirTakimlar, takimDegistir } from './tabu.js?v=3';
 import { ESERLER, TURLER } from './sessiz-eserler.js?v=1';
 
 export { takimim, takimlariDuzenle, karistirTakimlar, takimDegistir };

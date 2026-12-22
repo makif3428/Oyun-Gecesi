@@ -7,7 +7,7 @@
 // Puan: casus kaçarsa ya da kelimeyi bilirse casus +2; yakalanıp bilemezse diğer herkes +1.
 
 import { karistir } from '../yardim.js';
-import { KATEGORILER } from './casus-kelimeler.js';
+import { KATEGORILER } from './casus-kelimeler.js?v=2';
 
 export const BILGI = {
   id: 'casus',

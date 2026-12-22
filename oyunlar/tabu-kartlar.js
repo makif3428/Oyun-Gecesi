@@ -312,6 +312,86 @@ Hapşırmak|Burun|Çok yaşa|Nezle|Toz|Ses
 Esnemek|Uyku|Ağız|Yorgun|Sıkılmak|Açmak
 Hıçkırık|Su|Korkutmak|Ses|Durmamak|Nefes
 Gıdıklamak|Gülmek|Dokunmak|Ayak|Koltuk altı|Parmak
+Altın günü|Toplanmak|Çeyrek|Hanımlar|Sırayla|Para
+Görüldü atmak|Mesaj|Cevap|Mavi tik|Okumak|Yazmamak
+Trip atmak|Surat|Sinirlenmek|Sevgili|Huzursuz|Bozulmak
+Vize haftası|Sınav|Ders|Uykusuz|Üniversite|Çalışmak
+Ghostlamak|Mesaj|Cevap|Kaybolmak|Sevgili|Hayalet
+Ekran görüntüsü|Telefon|Kaydetmek|Fotoğraf|Mesaj|Atmak
+Takipten çıkmak|Instagram|Hesap|Arkadaş|Silmek|Kırılmak
+Bildirim|Telefon|Zil|Uygulama|Titreşim|Ekran
+Kota|İnternet|Telefon|Gigabayt|Bitmek|Paket
+Link|Tıklamak|İnternet|Adres|Göndermek|Site
+Viral|Herkes|İnternet|Paylaşmak|Video|Yayılmak
+Fenomen|Instagram|Takipçi|Ünlü|Sosyal medya|Reklam
+Canlı yayın|İzleyici|Anlık|Telefon|Kamera|Sohbet
+Kargo|Paket|Kurye|Sipariş|Kapı|Takip
+İade|Ürün|Kargo|Para|Geri|Beğenmemek
+Kurye|Motosiklet|Paket|Sipariş|Kapı|Getirmek
+Personel servisi|İş|Sabah|Şoför|Minibüs|Durak
+Bütünleme|Sınav|Final|Kalmak|Üniversite|Dönem
+Devamsızlık|Okul|Ders|Gitmemek|Sınır|Yoklama
+Yoklama|Hoca|İsim|Sınıf|İmza|Liste
+Burs|Öğrenci|Para|Devlet|Başarı|Üniversite
+Sunum|Slayt|Hoca|Proje|Konuşmak|PowerPoint
+Grup projesi|Arkadaş|Yük|Yapmayan|Sunum|Teslim
+Toplantı|Patron|Masa|Ofis|Online|Saat
+Terfi|İş|Patron|Maaş|Yükselmek|Unvan
+İstifa|İş|Patron|Ayrılmak|Dilekçe|Çıkmak
+Öğle arası|Yemek|İş|Mola|Ofis|Saat
+Pazartesi|Hafta|İş|Okul|Yorgun|Başlangıç
+Ay sonunu getirmek|Para|Maaş|Yetmek|Zor|Geçinmek
+Borç|Para|Vermek|Almak|Arkadaş|Ödemek
+Cimri|Para|Harcamak|Tutumlu|Pinti|Vermemek
+Gurbet|Memleket|Uzak|Özlem|Aile|Şehir
+Memleket|Köy|Doğmak|Aile|Bayram|Şehir
+Çeyiz|Gelin|Düğün|Hazırlık|Sandık|Anne
+Teyze|Anne|Kardeş|Akraba|Çocuk|Hala
+Ev yemeği|Anne|Pişirmek|Lezzet|Mutfak|Sofra
+Sofra|Yemek|Masa|Aile|Kurmak|Tabak
+Tost|Ekmek|Kaşar|Makine|Sıcak|Peynir
+Gözleme|Yufka|Köy|Sac|Peynir|Patates
+Cacık|Yoğurt|Salatalık|Nane|Sarımsak|Soğuk
+Çiğ köfte|Acı|Bulgur|Dürüm|Marul|Nar ekşisi
+Kestane|Kış|Sokak|Kabuk|Közlemek|Satıcı
+Salep|Kış|Tarçın|Sıcak|Süt|İçecek
+Diyet|Kilo|Zayıflamak|Yemek|Tatlı|Başlamak
+Bahşiş|Garson|Para|Fazla|Masa|Bırakmak
+Sıraya girmek|Beklemek|Kuyruk|Banka|Önde|Bilet
+Torpil|Tanıdık|İş|Kayırmak|Arka kapı|Bulmak
+Hayırlı olsun|Tebrik|Yeni|Ev|İş|Dilek
+Geçmiş olsun|Hasta|Ziyaret|Dilek|İyileşmek|Söylemek
+Afiyet olsun|Yemek|Sofra|Dilek|Söylemek|Tabak
+Kolay gelsin|İş|Çalışan|Söylemek|Dilek|Esnaf
+Burnu havada|Kibir|Gurur|Kendini beğenmiş|Kasılmak|Tavır
+Ayvayı yemek|Dert|Hata|Sorun|Mahvolmak|Belaya girmek
+Kafayı yemek|Delirmek|Akıl|Sinir|Stres|Çıldırmak
+Çenesi düşük|Konuşkan|Susmamak|Laf|Gevezelik|Ağız
+Pot kırmak|Hata|Gaf|Söylemek|Utanmak|Yanlış
+Utanmak|Kızarmak|Yüz|Mahcup|Rezil|Gizlenmek
+Heyecan|Kalp|Çarpmak|Sabırsızlık|Terlemek|Bekleme
+Can sıkıntısı|Boş|Bunalmak|Zaman|Uyumak|Dizi
+Özlemek|Hasret|Uzak|Görmek|Sevgili|Aramak
+Nostalji|Eski|Çocukluk|Anı|Hatıra|Geçmiş
+Mahalle|Sokak|Komşu|Çocuk|Bakkal|Futbol
+Halı saha|Futbol|Kiralamak|Akşam|Arkadaş|Çim
+Tribün|Maç|Taraftar|Stadyum|Bağırmak|Forma
+Transfer|Futbolcu|Takım|Sezon|Para|İmza
+Emekli|Çalışmak|Yaşlı|Dinlenmek|Bahçe|Dede
+Erken kalkmak|Sabah|Alarm|Uykulu|Zor|Gün
+Kafe|Kahve|Oturmak|Masa|Sohbet|Sipariş
+Spoiler|Film|Dizi|Sonu|Söylemek|Bozmak
+Playlist|Müzik|Şarkı|Liste|Spotify|Dinlemek
+Canı çekmek|Yemek|Arzu|İstek|Tatlı|Gece
+Mandal|Çamaşır|İp|Asmak|Balkon|Sıkıştırmak
+Çöp|Poşet|Atmak|Konteyner|Koku|Akşam
+Dolar|Kur|Para|Döviz|Yükselmek|Ekonomi
+Öğrenci kartı|Bilet|Ucuz|Kimlik|Otobüs|Metro
+Aktarma|Metro|Otobüs|Bağlantı|Durak|Değiştirmek
+İstanbulkart|Ulaşım|Bakiye|Okutmak|Metro|Yüklemek
+Randevu|Doktor|Berber|Saat|Gün|Almak
+Yazlık|Deniz|Ev|Tatil|Site|Bodrum
+Grip|Ateş|Hasta|Burun|İlaç|Yatmak
 `;
 
 export const KARTLAR = HAM.trim().split('\n').map((satir) => {

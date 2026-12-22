@@ -13,10 +13,11 @@ Telefonlar elde, oyun masada. Arkadaşlarla ve sevgiliyle, herkesin kendi telefo
 - 🧛 **Vampir Köylü** (5–8 kişi): Gizli roller (vampir, köylü, doktor, gözcü, avcı, deli). Site yönetebilir ya da bir oyuncu anlatıcı olur.
 - 💣 **Bomba** (2–8 kişi): Kategoriye uyan bir şey söyle, bombayı at. Kategori oyun boyunca aynı kalır; bomba 10–120 sn arası rastgele patlar, canı biten elenir.
 - 🎬 **Sessiz Sinema** (4–8 kişi): İki takım; film, şarkı, atasözü ya da ünlü konuşmadan anlatılır. Eseri uygulama verir ya da karşı takım yazar. Ne kadar çabuk bilinirse o kadar puan.
-- 🧠 **Bilgi Yarışması** (1–8 kişi): 4 şıklı sorular, herkes aynı anda cevaplar; doğru 500 + hız bonusu. Kategoriler ve zorluklar (kolay/orta/zor) birlikte seçilebilir; her kategoride her zorlukta 20 soru (toplam 240).
+- 🧠 **Bilgi Yarışması** (1–8 kişi): 4 şıklı sorular, herkes aynı anda cevaplar; doğru 500 + hız bonusu. Kategoriler ve zorluklar (kolay/orta/zor) birlikte seçilebilir; her kategoride her zorlukta en az 32 soru (toplam 390).
 - 🟩 **Wordle** (1–8 kişi): Herkes aynı gizli kelimeyi aynı anda arar. Yeşil doğru yer, sarı yanlış yer, gri yok. 4/5/6 harf, 5/6/7 hak, 3/5/10 tur; az denemede bulan çok puan alır. Sözlükte olmayan tahminde "yine de dene" seçeneği var.
-- 🎯 **Göz Kararı** (1–8 kişi): Cevabı sayı olan sorular (bonservis, yıl, nüfus, metre…); herkes tahmin yazar, doğruya yakın olan çok puan alır (en fazla 1000, tam isabet +200). 7 kategori × 20 soru; 5/10/20 soru, 15/30/45 sn.
+- 🎯 **Göz Kararı** (1–8 kişi): Cevabı sayı olan sorular (bonservis, yıl, nüfus, metre…); herkes tahmin yazar, doğruya yakın olan çok puan alır (en fazla 1000, tam isabet +200). 7 kategori, toplam 390 soru; 5/10/20 soru, 15/30/45 sn.
 - 🚢 **Amiral Battı** (2 kişi): 10×10 tahtaya 5 gemi (5, 4, 3, 3, 2) dizilir; sırayla atış yapılır. İsabet eden tekrar atar, batan geminin çevresi kendiliğinden ıska olur. Odada ikiden fazla kişi varsa oynayacak ikiliyi kurucu seçer, kalanlar izler (gemi yerlerini görmeden).
+- 🤥 **Palavra** (3–8 kişi): Garip ama gerçek bir bilginin boşluğuna herkes inandırıcı bir yalan yazar; yalanlar ve doğru cevap karışık sıralanır, herkes doğrusunu arar. Doğruyu bulana +2, yalanına kanan her kişi için yazana +1. Aynı yalanlar birleşir, doğruyu yazanı oyun uyarır. 108 doğrulanmış soru; 5/8/12 soru, 30/45/60 sn yazma, 20/30/45 sn oylama.
 - 🀄 **101 Okey** (1–4 kişi): Tekli ya da eşli 101. Boş koltuklara bot oturur; botları masadaki ilk bağlı oyuncunun telefonu oynatır.
 
 ## Bilgisayarda denemek

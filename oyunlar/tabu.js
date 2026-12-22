@@ -6,7 +6,7 @@
 // Doğru +1, tabu −1, pas 0.
 
 import { karistir } from '../yardim.js';
-import { KARTLAR } from './tabu-kartlar.js?v=1';
+import { KARTLAR } from './tabu-kartlar.js?v=2';
 
 export const BILGI = {
   id: 'tabu',

@@ -5,7 +5,7 @@
 // Yıl sorularında puan yıl farkına göre (40 yıl ve üstü 0), diğerlerinde oransal yakınlığa göre (3 kat ve üstü sapma 0).
 
 import { karistir } from '../yardim.js';
-import { SORULAR, KATEGORILER } from './goz-sorular.js?v=1';
+import { SORULAR, KATEGORILER } from './goz-sorular.js?v=3';
 
 export const BILGI = {
   id: 'goz',

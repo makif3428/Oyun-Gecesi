@@ -2,8 +2,8 @@
 
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './tabu.js?v=2';
-import { KARTLAR } from './tabu-kartlar.js?v=1';
+import * as m from './tabu.js?v=3';
+import { KARTLAR } from './tabu-kartlar.js?v=2';
 
 const TAKIM_RENK = ['#ec5a45', '#5b9cf0'];
 let sonBaglam = null;

@@ -2,7 +2,7 @@
 
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './goz.js?v=1';
+import * as m from './goz.js?v=3';
 
 const CEVAP_BEKLE_MS = 9000;
 let sonBaglam = null;

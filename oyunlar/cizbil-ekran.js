@@ -4,7 +4,7 @@
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './cizbil.js?v=2';
+import * as m from './cizbil.js?v=4';
 
 const RENKLER = ['#1d1d1f', '#e63946', '#1d6fe0', '#2a9d4b', '#f4b400', '#8b5a2b', '#ff7eb6'];
 const KALINLIK = [['İnce', 6], ['Orta', 14], ['Kalın', 30]];

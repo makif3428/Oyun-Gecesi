@@ -2,7 +2,7 @@
 
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './bilgi.js?v=3';
+import * as m from './bilgi.js?v=5';
 
 const HARFLER = ['A', 'B', 'C', 'D'];
 const CEVAP_BEKLE_MS = 6000;

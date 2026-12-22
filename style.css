@@ -1102,3 +1102,40 @@ button.am-kare.am-vur:active { background: rgba(160, 215, 255, 0.5); }
 .am-secim.secili { border-color: var(--sari); background: color-mix(in srgb, var(--sari) 16%, transparent); }
 .am-secim:disabled { cursor: default; }
 .am-tik { color: var(--sari); font-weight: 900; min-width: 1em; text-align: center; }
+
+/* ---------- Palavra (pl-) ---------- */
+.pl-soru { line-height: 1.5; }
+.pl-bosluk {
+  display: inline-block; min-width: 3.2ch; padding: 0 8px; margin: 0 2px;
+  border-bottom: 3px solid var(--kirmizi); color: var(--kirmizi); font-weight: 900; text-align: center;
+}
+.pl-form { display: flex; flex-direction: column; gap: 10px; }
+.pl-girdi {
+  width: 100%; box-sizing: border-box; padding: 14px; border-radius: 12px;
+  border: 2px solid rgba(236, 228, 210, 0.2); background: rgba(0, 0, 0, 0.25); color: inherit;
+  font: inherit; font-weight: 700; font-size: 1.1rem;
+}
+.pl-girdi:focus { outline: none; border-color: var(--vurgu); }
+.pl-verdim { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); text-align: center; }
+.pl-verdim b { font-family: var(--f-baslik); font-size: 1.3rem; color: var(--sari); overflow-wrap: anywhere; }
+.pl-benim { opacity: 0.55; }
+.pl-benim .esnek { overflow-wrap: anywhere; }
+.secenek .esnek { min-width: 0; overflow-wrap: anywhere; }
+.pl-kartlar { display: flex; flex-direction: column; gap: 10px; }
+.pl-kart {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px;
+  border: 2px solid rgba(236, 228, 210, 0.16); background: rgba(0, 0, 0, 0.2);
+  animation: girisAnim 0.4s both;
+}
+.pl-sonra { animation: girisAnim 0.4s both; }
+.pl-kart.dogru { border-color: var(--yesil); background: color-mix(in srgb, var(--yesil) 14%, transparent); }
+.pl-kart-ust { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.pl-kart-metin { font-family: var(--f-baslik); font-size: 1.15rem; overflow-wrap: anywhere; min-width: 0; }
+.pl-etiket { flex: none; font-size: 0.7rem; font-weight: 900; padding: 3px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); }
+.pl-etiket.iyi { background: var(--yesil); color: #05261c; }
+.pl-satir { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.pl-unvan { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); }
+.pl-unvan-simge { font-size: 2rem; flex: none; }
+.pl-unvan .esnek { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pl-unvan b { overflow-wrap: anywhere; }
+.pl-unvan-av { display: flex; gap: 2px; flex: none; }

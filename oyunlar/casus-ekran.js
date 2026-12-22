@@ -2,8 +2,8 @@
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './casus.js';
-import { KATEGORILER } from './casus-kelimeler.js';
+import * as m from './casus.js?v=2';
+import { KATEGORILER } from './casus-kelimeler.js?v=2';
 
 let kart = { tur: 0, acik: false };
 let kartZamani;

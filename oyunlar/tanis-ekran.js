@@ -4,8 +4,8 @@
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { ikon } from '../ikon.js?v=8';
 import { bulunma } from '../yardim.js';
-import * as m from './tanis.js?v=2';
-import { SORU, KATEGORILER } from './tanis-sorular.js?v=2';
+import * as m from './tanis.js?v=4';
+import { SORU, KATEGORILER } from './tanis-sorular.js?v=4';
 
 const HARF = ['A', 'B', 'C', 'D'];
 let calinanSes = ''; // aynı sonucu iki kez çalmamak için
