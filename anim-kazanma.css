@@ -1,0 +1,14 @@
+/* Animasyonlar: kazanma (kutlama.js ile; reduced-motion'da style.css hepsini kapatır) */
+.kz-kazananlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.kz-kazananlar .avatar { width: 60px; height: 60px; font-size: 1.7rem; }
+
+.kz-ziplat { animation: kzZipla 0.6s ease-out var(--kz-gecikme, 0ms) backwards; }
+@keyframes kzZipla {
+  0% { opacity: 0; transform: translateY(16px) scale(0.6); }
+  50% { opacity: 1; transform: translateY(-12px) scale(1.08); }
+  75% { transform: translateY(2px) scale(0.98); }
+  100% { transform: none; }
+}
+
+.kz-satir { animation: kzSatir 0.3s ease-out var(--kz-gecikme, 0ms) backwards; }
+@keyframes kzSatir { from { opacity: 0; transform: translateY(12px); } }

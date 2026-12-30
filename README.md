@@ -47,6 +47,7 @@ Güncellemelerde dosyaları yeniden yükle; telefonlar eski sürümü gösterirs
 | `oyunlar.js` | Oyun listesi |
 | `oyunlar/*.js` | Her oyunun kuralları (`oyun.js`) ve ekranı (`oyun-ekran.js`) |
 | `ui.js`, `ses.js`, `yardim.js` | Ekran, ses ve küçük yardımcılar |
+| `kutlama.js`, `anim-*.css` | Kazanma kutlaması ve oyun animasyonları |
 | `config.js` | Supabase adresi ve (paylaşılabilir) anahtar |
 
 Soru eklemek için `oyunlar/tanis-sorular.js` dosyasının sonuna yeni satır ekle.

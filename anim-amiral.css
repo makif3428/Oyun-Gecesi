@@ -1,0 +1,44 @@
+/* Animasyonlar: amiral */
+/* Atış efektleri karenin ::before'unda (✕ ve nokta ::after'da, üstte kalır). Taban opacity: 0 olduğu için
+   animasyon kapalıyken (prefers-reduced-motion) hiçbir şey görünmez, tahta eksiksiz kalır.
+   --am-gecikme: araya yeni çizim girerse animasyon kaldığı yerden sürsün diye ekrandan gelir.
+   Süreler amiral-ekran.js'teki ANIM_SURE ile aynı tutulmalı. */
+.am-kare[class*="am-anim-"]::before {
+  content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  animation: 0ms ease-out var(--am-gecikme, 0ms) 1 both;
+}
+
+/* Iska: tek su halkası */
+.am-kare.am-anim-iska::before { border: 2px solid var(--mavi); border-radius: 50%; animation-name: am-halka; animation-duration: 400ms; }
+@keyframes am-halka {
+  from { opacity: 1; transform: scale(0.2); }
+  to { opacity: 0; transform: scale(2.1); }
+}
+
+/* İsabet: küçük patlama + tahtada hafif sarsıntı */
+.am-kare.am-anim-isabet { z-index: 2; }
+.am-kare.am-anim-isabet::before {
+  border-radius: 50%; background: radial-gradient(circle, var(--tas) 0 18%, var(--sari) 38%, var(--vurgu) 60%, transparent 72%);
+  animation-name: am-patlama; animation-duration: 350ms;
+}
+@keyframes am-patlama {
+  from { opacity: 1; transform: scale(0.3); }
+  50% { opacity: 1; transform: scale(1.7); }
+  to { opacity: 0; transform: scale(2.1); }
+}
+.am-tahta.am-sarsinti { animation: am-sarsinti 350ms linear var(--am-gecikme, 0ms) 1 both; }
+@keyframes am-sarsinti {
+  0%, 100% { transform: none; }
+  20% { transform: translate(-2px, 1px); }
+  40% { transform: translate(2px, -1px); }
+  60% { transform: translate(-1px, -1px); }
+  80% { transform: translate(1px, 1px); }
+}
+
+/* Batma: geminin kareleri sırayla yanıp kararır */
+.am-kare.am-anim-batti::before { border-radius: inherit; background: var(--sari); animation-name: am-batma; animation-duration: 340ms; }
+@keyframes am-batma {
+  0% { opacity: 0; transform: scale(1); }
+  30% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1); }
+}

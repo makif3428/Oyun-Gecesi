@@ -3,6 +3,7 @@
 // İç çözünürlük 1000×1000; koordinatlar bu ölçekte saklanır, her ekran boyutunda aynı görünür.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './cizbil.js?v=4';
 
@@ -433,10 +434,11 @@ function bitisEkrani(c, s) {
   const anahtar = 'cb-bitti-' + s.gecmis.length + s.katilimcilar.join();
   if (calinan !== anahtar) { calinan = anahtar; c.ses.kazandi(); }
   const en = Math.max(...s.katilimcilar.map((id) => s.puan[id]));
-  const kazananlar = s.katilimcilar.filter((id) => s.puan[id] === en);
-  return h('div', { class: 'sayfa giris-anim' },
+  const enIyiler = s.katilimcilar.filter((id) => s.puan[id] === en);
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'ortali' }, h('div', { class: 'kupa' }, '🏆'), h('p', { class: 'ipucu' }, 'Çiz Bil şampiyonu'),
-      h('h1', {}, kazananlar.map((id) => ad(c, id)).join(', '))),
+      kazananlar(c, enIyiler),
+      h('h1', {}, enIyiler.map((id) => ad(c, id)).join(', '))),
     puanlar(c, s),
     galeri.size
       ? h('div', { class: 'kutu' }, h('h3', {}, '🖼️ Çizim galerisi'),
@@ -450,5 +452,5 @@ function bitisEkrani(c, s) {
         h('span', { class: 'esnek' }, g.kelime || '(geçildi)', g.zor ? ' 🔥' : ''), h('b', {}, `${g.bilenler.length} bilen`)))),
     dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }

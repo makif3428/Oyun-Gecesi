@@ -1,0 +1,16 @@
+/* Animasyonlar: goz */
+
+/* Tahmin çizgisi. Gecikmeleri goz-ekran.js verir; .gk-oynat yoksa her şey son halinde durur. */
+.gk-tahmin { position: absolute; transform: translateX(-50%); display: flex; }
+.gk-tahmin .avatar { box-shadow: 0 0 0 1.5px var(--cuha-koyu); }
+.gk-iz { position: absolute; width: 4px; height: 14px; border-radius: 2px; transform: translateX(-50%); }
+.gk-yok { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 4px; }
+
+.gk-tahmin.gk-oynat { animation: gkKon 0.25s ease-out backwards; }
+.gk-iz.gk-oynat { animation: gkBelir 0.25s ease-out backwards; }
+.gk-dogru.gk-oynat { animation: gkIn 0.3s cubic-bezier(0.3, 1.4, 0.6, 1) backwards; }
+.gk-cevap.gk-oynat { animation: gkBelir 0.3s ease-out backwards; }
+
+@keyframes gkKon { from { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(1.25); } }
+@keyframes gkIn { from { opacity: 0; transform: translateX(-50%) translateY(-44px) scale(1.5); } }
+@keyframes gkBelir { from { opacity: 0; } }

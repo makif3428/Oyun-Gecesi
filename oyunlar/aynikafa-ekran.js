@@ -1,6 +1,7 @@
 // "Aynı Kafa" ekranları.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './aynikafa.js?v=2';
 
@@ -146,18 +147,20 @@ function bitisEkrani(c, s) {
     const yuzde = toplam ? Math.round((100 * n) / toplam) : 0;
     const yorum = yuzde >= 70 ? 'Tek beyin iki beden! 🧠💞' : yuzde >= 40 ? 'Gayet aynı kafadasınız 😄' : yuzde >= 20 ? 'Ara sıra aynı frekans 📻' : 'Farklı gezegenlerden gibisiniz 🪐';
     ust = h('div', { class: 'uyum' },
+      kazananlar(c, s.katilimcilar),
       h('div', { class: 'uyum-halka', style: { '--yuzde': yuzde } }, h('b', {}, `${n}/${toplam}`)),
       h('h2', {}, 'Aynı cevap'), h('p', {}, yorum));
   } else {
     const en = Math.max(...s.katilimcilar.map((id) => s.puan[id]));
-    const kazananlar = s.katilimcilar.filter((id) => s.puan[id] === en);
+    const enIyiler = s.katilimcilar.filter((id) => s.puan[id] === en);
     ust = h('div', { class: 'ortali' },
       h('div', { class: 'kupa' }, '🏆'),
+      kazananlar(c, enIyiler),
       h('p', { class: 'ipucu' }, 'En aynı kafa'),
-      h('h1', {}, kazananlar.map((id) => ad(c, id)).join(', ')),
+      h('h1', {}, enIyiler.map((id) => ad(c, id)).join(', ')),
       ikili[0] ? h('p', {}, `En uyumlu ikili: ${ad(c, ikili[0].ikili[0])} & ${ad(c, ikili[0].ikili[1])} (${ikili[0].n} kez) 💞`) : null);
   }
-  return h('div', { class: 'sayfa giris-anim' },
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     ust,
     h('div', { class: 'kutu' }, h('h3', {}, 'Neler yazdınız?'),
       s.gecmis.map((g) => h('div', { class: 'gecmis-satir' },
@@ -166,5 +169,5 @@ function bitisEkrani(c, s) {
           `${g.cevaplar[gr[0]]}${gr.length > 1 ? ' ×' + gr.length : ''}`)))))),
     dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }

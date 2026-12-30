@@ -1,6 +1,7 @@
 // "Bilgi Yarışması" ekranları.
 
 import { h, avatar, dugme } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './bilgi.js?v=5';
 
@@ -185,8 +186,10 @@ function bitisEkrani(c, s) {
   const ilk = sira[0];
   const anahtar = 'bq-bitti-' + s.sorulan.length;
   if (calinanSon !== anahtar && s.oyuncular.includes(c.ben.id)) { calinanSon = anahtar; s.puan[c.ben.id] === s.puan[ilk] ? c.ses.kazandi() : c.ses.bildirim(); }
-  return h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'sonuc-baslik iyi' }, `🏆 ${ad(c, ilk)} kazandı!`),
+  const birinciler = sira.filter((id) => s.puan[id] === s.puan[ilk]);
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
+    h('div', { class: 'sonuc-baslik iyi' }, birinciler.length > 1 ? `🤝 Berabere: ${birinciler.map((id) => ad(c, id)).join(' & ')}` : `🏆 ${ad(c, ilk)} kazandı!`),
+    kazananlar(c, birinciler),
     h('div', { class: 'puanlar' }, sira.map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
       h('span', {}, i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }),
       h('span', { class: 'esnek' }, ad(c, id)),
@@ -196,5 +199,5 @@ function bitisEkrani(c, s) {
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }

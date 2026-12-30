@@ -1,6 +1,7 @@
 // "Refleks Düellosu" ekranları. Zamanlama bu telefonda, yerel olarak yapılır.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
+import { kutlama } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './refleks.js';
 
@@ -205,11 +206,11 @@ function bitisEkrani(c, s) {
   const anahtar = 'refleks-bitti-' + s.gecmis.length + '-' + s.katilimcilar.join();
   if (calinan !== anahtar) { calinan = anahtar; c.ses.kazandi(); }
   const enHizli = s.katilimcilar.filter((id) => ist[id].en != null).sort((a, b) => ist[a].en - ist[b].en)[0];
-  return h('div', { class: 'sayfa giris-anim' },
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'ortali' },
       h('div', { class: 'kupa' }, '🏆'),
       h('p', { class: 'ipucu' }, 'Refleks şampiyonu'),
-      h('div', { class: 'satir ortala' }, avatar(c.kisi(sirali[0])), h('h1', {}, ad(c, sirali[0]))),
+      h('div', { class: 'satir ortala' }, h('span', { class: 'kz-zipla' }, avatar(c.kisi(sirali[0]))), h('h1', {}, ad(c, sirali[0]))),
       enHizli ? h('p', {}, `En hızlı dokunuş: ${ad(c, enHizli)}, ${ist[enHizli].en} ms ⚡`) : null,
     ),
     h('div', { class: 'kutu' },
@@ -223,5 +224,5 @@ function bitisEkrani(c, s) {
     ),
     dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ), { satirlar: '.tablo-satir' });
 }

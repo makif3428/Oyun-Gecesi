@@ -2,6 +2,7 @@
 // c (bağlam): { ben, oyuncular, cevrimici, kisi(id), hamle(fn), lobiyeDon(), ses }
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import { bulunma } from '../yardim.js';
 import * as m from './tanis.js?v=4';
@@ -197,10 +198,11 @@ function bitisEkrani(c, s) {
 
   const ikiKisi = s.katilimcilar.length === 2;
   const enIyi = Math.max(...s.katilimcilar.map((id) => s.puan[id]));
-  const kazananlar = s.katilimcilar.filter((id) => s.puan[id] === enIyi);
+  const enIyiler = s.katilimcilar.filter((id) => s.puan[id] === enIyi);
 
-  return h('div', { class: 'sayfa giris-anim' },
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'uyum' },
+      ikiKisi ? kazananlar(c, s.katilimcilar) : null,
       h('div', { class: 'uyum-halka', style: { '--yuzde': ist.uyum } }, h('b', {}, '%' + ist.uyum)),
       h('h2', {}, 'Uyum'),
       h('p', {}, uyumYorumu(ist.uyum)),
@@ -208,8 +210,9 @@ function bitisEkrani(c, s) {
     !ikiKisi && enIyi > 0
       ? h('div', { class: 'kutu ortali' },
         h('div', { class: 'kupa' }, '🏆'),
-        h('p', {}, kazananlar.length > 1 ? 'En iyi tanıyanlar' : 'En iyi tanıyan'),
-        h('h2', {}, kazananlar.map((id) => kisiAdi(c, id)).join(', ')),
+        kazananlar(c, enIyiler),
+        h('p', {}, enIyiler.length > 1 ? 'En iyi tanıyanlar' : 'En iyi tanıyan'),
+        h('h2', {}, enIyiler.map((id) => kisiAdi(c, id)).join(', ')),
       )
       : null,
     h('div', { class: 'kutu' },
@@ -225,5 +228,5 @@ function bitisEkrani(c, s) {
     puanTablosu(c, s),
     dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }

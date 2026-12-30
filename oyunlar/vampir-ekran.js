@@ -1,6 +1,7 @@
 // "Vampir Köylü" ekranları.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './vampir.js?v=1';
 
@@ -8,6 +9,7 @@ let sonBaglam = null;
 let sonDurum = null;
 let kart = { anahtar: '', acik: false };
 let kartZamani;
+const DONUS_MS = 350; // anim-kartlar.css'teki süreyle aynı
 let gonderilen = '';
 let calinanSon = '';
 
@@ -141,40 +143,53 @@ function ayarEkrani(c, s) {
   );
 }
 
+// Kart dönüşü aç/kapa başına bir kez oynar; araya yeniden çizim girerse kaldığı yerden sürer.
+function dondur(el) {
+  const gecen = Date.now() - kart.donus;
+  if (gecen < DONUS_MS) {
+    el.classList.add('donuyor');
+    el.style.setProperty('--rol-gecen', -gecen + 'ms');
+  }
+  return el;
+}
+
 // ---------------------------------------------------------------- rol kartı (her ekranda açılıp kapanır)
 function rolKarti(c, s, ben, { buyuk = false } = {}) {
   const anahtar = `${s.gun}-${s.faz}-${ben.rol}`;
   if (kart.anahtar !== anahtar) kart = { anahtar, acik: false };
   const ac = () => {
     kart.acik = !kart.acik;
+    kart.donus = Date.now();
     clearTimeout(kartZamani);
-    if (kart.acik) kartZamani = setTimeout(() => { kart.acik = false; c.yenidenCiz(); }, 8000);
+    if (kart.acik) kartZamani = setTimeout(() => { kart.acik = false; kart.donus = Date.now(); c.yenidenCiz(); }, 8000);
     c.ses.tik();
     c.yenidenCiz();
   };
   if (!kart.acik) {
-    return h('button', { type: 'button', class: 'rol-kart kapali' + (buyuk ? '' : ' vk-kucuk-kart'), onclick: ac },
+    return dondur(h('button', { type: 'button', class: 'rol-kart kapali' + (buyuk ? '' : ' vk-kucuk-kart'), onclick: ac },
       buyuk ? h('div', { class: 'rol-simge' }, '🙈') : null,
       h('b', {}, buyuk ? 'Rolünü görmek için dokun' : 'Rolüne bak'),
-      buyuk ? h('small', {}, 'Ekranını kimseye gösterme!') : null);
+      buyuk ? h('small', {}, 'Ekranını kimseye gösterme!') : null));
   }
   const r = m.ROLLER[ben.rol];
   const vampirler = ben.rol === 'vampir' ? s.oyuncular.filter((o) => o.rol === 'vampir' && o.id !== ben.id) : [];
-  return h('button', { type: 'button', class: 'rol-kart acik vk-rol-' + ben.rol, onclick: ac },
+  return dondur(h('button', { type: 'button', class: 'rol-kart acik vk-rol-' + ben.rol, onclick: ac },
     h('small', {}, 'Rolün'),
     h('b', { class: 'rol-buyuk' }, r.ad),
     h('small', { class: 'vk-aciklama' }, r.aciklama),
     vampirler.length ? h('small', {}, 'Diğer vampir: ', h('b', {}, vampirler.map((o) => ad(c, o.id)).join(', '))) : null,
     ben.rol === 'gozcu' && s.gozcuGecmis.length ? h('small', {}, 'Baktıkların: ', s.gozcuGecmis.map((g) => `${ad(c, g.hedef)} ${g.vampir ? '🧛' : '✓'}`).join(' · ')) : null,
     h('span', { class: 'rol-gizle' }, 'Gizlemek için dokun'),
-  );
+  ));
 }
 
 function rolEkrani(c, s, ben) {
   const gordum = s.gordu.includes(c.ben.id);
-  return h('div', { class: 'sayfa giris-anim' },
+  const kartEl = rolKarti(c, s, ben, { buyuk: true });
+  // Karta dokunulduktan sonra sayfa girişi tekrar oynamasın, dönüşü örtüyor
+  return h('div', { class: 'sayfa' + (kart.donus ? '' : ' giris-anim') },
     h('div', { class: 'sonuc-baslik' }, 'Roller dağıtıldı'),
-    rolKarti(c, s, ben, { buyuk: true }),
+    kartEl,
     gordum
       ? h('p', { class: 'ipucu ortali' }, s.anlatici ? 'Anlatıcının geceyi başlatmasını bekliyoruz…' : `Herkesin rolüne bakması bekleniyor (${s.gordu.length}/${s.oyuncular.length})`)
       : dugme('Rolümü gördüm ✓', () => c.hamle((s2) => m.rolGordum(s2, c.ben.id)), 'birincil genis'),
@@ -450,8 +465,9 @@ function bitisEkrani(c, s) {
   const kazandim = ben && m.kazandiMi(s, c.ben.id);
   const anahtar = 'vk-' + s.gun + '-' + s.kazanan;
   if (calinanSon !== anahtar) { calinanSon = anahtar; if (ben) (kazandim ? c.ses.kazandi() : c.ses.yanlis()); }
-  return h('div', { class: 'sayfa giris-anim' },
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'sonuc-baslik' + (kazandim ? ' iyi' : '') }, KAZANAN_YAZI[s.kazanan]),
+    kazananlar(c, s.oyuncular.filter((o) => m.kazandiMi(s, o.id)).map((o) => o.id)),
     s.kazanan === 'deli' ? h('p', { class: 'ortali' }, `${ad(c, s.deliKazanan)} asılmak istiyordu, köy de astı 😄`) : null,
     ben ? h('p', { class: 'ortali vurgu-yazi' }, kazandim ? 'Sen de kazananlar arasındasın!' : 'Bu sefer olmadı.') : null,
     rolTablosu(c, s),
@@ -460,5 +476,5 @@ function bitisEkrani(c, s) {
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }

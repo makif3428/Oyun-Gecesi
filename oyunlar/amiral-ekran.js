@@ -6,6 +6,7 @@
 // sayfa yenilenirse de depodan geri gelir.
 
 import { h, avatar, dugme } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=9';
 import { depo } from '../yardim.js';
 import * as m from './amiral.js?v=1';
@@ -14,6 +15,11 @@ const TASLAK_ANAHTAR = 'og_amiral_taslak';
 let sonBaglam = null;
 let yerel = bosYerel(null);
 let sesDurumu = { oyunId: null, no: 0 };
+let animDurumu = { oyunId: null, no: 0, atis: null };
+
+// Animasyon süreleri (ms). anim-amiral.css'teki sürelerle aynı tutulmalı.
+const ANIM_SURE = { iska: 400, isabet: 350, batti: 340 };
+const BATMA_ADIM = 90; // batan geminin kareleri arasındaki gecikme (5 karede toplam 700 ms)
 
 function bosYerel(oyunId) {
   return { oyunId, slotlar: m.FILO.map((boyut) => ({ boyut, yer: null })), secili: 0, yatay: true };
@@ -132,6 +138,39 @@ function sesCal(c, s) {
   if (benAtti) { if (iska) c.ses.tik(); else c.ses.dogru(); } else if (iska) c.ses.bildirim(); else c.ses.yanlis();
 }
 
+// ---------------------------------------------------------------- atış animasyonu
+// Batan geminin kareleri, yalnız atış dizisinden: gemiler birbirine değmediği için bitişik '3'ler tek gemidir.
+function batanKareler(atis, kare) {
+  const kareler = [kare];
+  for (const adim of [-1, 1, -m.N, m.N]) {
+    for (let k = kare + adim; k >= 0 && k < m.KARE && atis[k] === '3'; k += adim) {
+      if (Math.abs(adim) === 1 && Math.floor(k / m.N) !== Math.floor(kare / m.N)) break;
+      kareler.push(k);
+    }
+  }
+  return kareler.sort((a, b) => a - b);
+}
+
+// Yeni atışı bir kez yakalar (sayfa yenilenince oynamaz).
+function animYakala(s) {
+  if (animDurumu.oyunId !== s.oyunId) { animDurumu = { oyunId: s.oyunId, no: s.atisNo, atis: null }; return; }
+  if (animDurumu.no === s.atisNo || !s.son) return;
+  animDurumu.no = s.atisNo;
+  const { kim, kare, sonuc } = s.son;
+  const hedef = m.rakibi(s, kim);
+  const kareler = sonuc === 'batti' ? batanKareler(s.tahta[hedef].atis, kare) : [kare];
+  const sure = ANIM_SURE[sonuc] + (kareler.length - 1) * BATMA_ADIM;
+  animDurumu.atis = { hedef, sonuc, kareler, sure, basla: performance.now() };
+}
+
+// Bu tahtada süren animasyon. Araya yeni çizim girerse baştan değil, kaldığı yerden devam eder.
+function tahtaAnimi(id) {
+  const a = animDurumu.atis;
+  if (!a || a.hedef !== id) return null;
+  const gecen = performance.now() - a.basla;
+  return gecen < a.sure ? { sonuc: a.sonuc, kareler: a.kareler, gecen } : null;
+}
+
 // ---------------------------------------------------------------- ortak parçalar
 function bloklar(boyut, sinif = '') {
   return Array.from({ length: boyut }, () => h('i', { class: 'am-blok' + sinif }));
@@ -147,8 +186,9 @@ function filoSeridi(s, id) {
 }
 
 // Savaş / bitiş tahtası. Yalnız verilen "gemiler" kümesindeki kareler gemi olarak çizilir.
-//   atis: 100 karakter; gemiler: Set | null; tikla: (kare) => void | null; son: son atılan kare | null
-function tahta({ atis, gemiler = null, tikla = null, son = null, boyut = '' }) {
+//   atis: 100 karakter; gemiler: Set | null; tikla: (kare) => void | null; son: son atılan kare | null;
+//   anim: tahtaAnimi() sonucu
+function tahta({ atis, gemiler = null, tikla = null, son = null, boyut = '', anim = null }) {
   const kareler = [];
   for (let i = 0; i < m.KARE; i++) {
     const ch = atis[i];
@@ -165,10 +205,18 @@ function tahta({ atis, gemiler = null, tikla = null, son = null, boyut = '' }) {
         onclick: () => tikla(i),
       }));
     } else {
-      kareler.push(h('div', { class: sinif }));
+      const sira = anim ? anim.kareler.indexOf(i) : -1;
+      kareler.push(sira < 0 ? h('div', { class: sinif }) : h('div', {
+        class: `${sinif} am-anim-${anim.sonuc}`,
+        style: { '--am-gecikme': `${Math.round(sira * BATMA_ADIM - anim.gecen)}ms` },
+      }));
     }
   }
-  return h('div', { class: 'am-tahta ' + boyut }, kareler);
+  const sarsil = anim && anim.sonuc === 'isabet';
+  return h('div', {
+    class: `am-tahta ${boyut}` + (sarsil ? ' am-sarsinti' : ''),
+    style: sarsil ? { '--am-gecikme': `${Math.round(-anim.gecen)}ms` } : null,
+  }, kareler);
 }
 
 const gemiKumesi = (s, id) => new Set(s.tahta[id].gemiler.flatMap((g) => g.hucreler));
@@ -213,6 +261,7 @@ export function ciz(c, s) {
     return s.oyuncular.includes(c.ben.id) ? dizimEkrani(c, s) : izleyenDizim(c, s);
   }
   sesCal(c, s);
+  animYakala(s);
   if (s.faz === 'savas') return s.oyuncular.includes(c.ben.id) ? savasEkrani(c, s) : izleyenSavas(c, s);
   return bitisEkrani(c, s);
 }
@@ -343,9 +392,9 @@ function savasEkrani(c, s) {
       avatar(c.kisi(rakip), { kucuk: true, cevrimici: c.cevrimici.has(rakip) }),
       h('b', { class: 'esnek' }, `${kisiAdi(c, rakip)} (rakip)`),
       filoSeridi(s, rakip)),
-    tahta({ atis: s.tahta[rakip].atis, tikla: benimSiram ? at : null, son: sonKare(s, rakip) }),
+    tahta({ atis: s.tahta[rakip].atis, tikla: benimSiram ? at : null, son: sonKare(s, rakip), anim: tahtaAnimi(rakip) }),
     oyuncuBaslik(c, ben, filoSeridi(s, ben)),
-    tahta({ atis: s.tahta[ben].atis, gemiler: gemiKumesi(s, ben), son: sonKare(s, ben), boyut: 'am-kucuk' }),
+    tahta({ atis: s.tahta[ben].atis, gemiler: gemiKumesi(s, ben), son: sonKare(s, ben), boyut: 'am-kucuk', anim: tahtaAnimi(ben) }),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
   );
 }
@@ -358,7 +407,7 @@ function izleyenSavas(c, s) {
     h('div', { class: 'am-son' }, sonAtisYazisi(c, s)),
     s.oyuncular.map((id) => [
       h('div', { class: 'am-baslik' }, avatar(c.kisi(id), { kucuk: true }), h('b', { class: 'esnek' }, `${kisiAdi(c, id)} (filo)`), filoSeridi(s, id)),
-      tahta({ atis: s.tahta[id].atis, son: sonKare(s, id), boyut: 'am-orta' }),
+      tahta({ atis: s.tahta[id].atis, son: sonKare(s, id), boyut: 'am-orta', anim: tahtaAnimi(id) }),
     ]),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
   );
@@ -371,9 +420,10 @@ function bitisEkrani(c, s) {
   const kazandim = s.kazanan === ben;
   const eksik = s.oyuncular.some((id) => !c.oyuncular.some((o) => o.id === id));
   const kurucu = c.kurucu === ben;
-  return h('div', { class: 'sayfa am-sayfa giris-anim' },
+  return kutlama('am-bitti-' + s.oyunId, h('div', { class: 'sayfa am-sayfa giris-anim' },
     h('div', { class: 'sonuc-baslik iyi' },
       oynuyor ? (kazandim ? '🏆 Kazandın! Filo senin!' : `💥 ${kisiAdi(c, s.kazanan)} kazandı`) : `🏆 ${kisiAdi(c, s.kazanan)} kazandı!`),
+    kazananlar(c, [s.kazanan]),
     h('div', { class: 'kutu' }, s.oyuncular.map((id) => {
       const ist = m.istatistik(s, id);
       return h('div', { class: 'cift' }, avatar(c.kisi(id), { kucuk: true }),
@@ -382,7 +432,7 @@ function bitisEkrani(c, s) {
     })),
     s.oyuncular.map((id) => [
       h('div', { class: 'am-baslik' }, avatar(c.kisi(id), { kucuk: true }), h('b', { class: 'esnek' }, id === ben ? 'Senin tahtan' : `${kisiAdi(c, id)} tahtası`)),
-      tahta({ atis: s.tahta[id].atis, gemiler: gemiKumesi(s, id), son: sonKare(s, id), boyut: 'am-orta' }),
+      tahta({ atis: s.tahta[id].atis, gemiler: gemiKumesi(s, id), son: sonKare(s, id), boyut: 'am-orta', anim: tahtaAnimi(id) }),
     ]),
     oynuyor && !eksik
       ? dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => m.tekrar(s2, ben, d.oyuncular)), 'birincil genis')
@@ -391,5 +441,5 @@ function bitisEkrani(c, s) {
       ? dugme('Oyuncuları değiştir', () => c.hamle((s2, d) => m.ayaraDon(s2, ben, d.kurucu)), 'genis')
       : null,
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }

@@ -1,6 +1,7 @@
 // "Wordle" ekranları.
 
 import { h, avatar, dugme } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './wordle.js?v=1';
 import { SOZLUK } from './wordle-kelimeler.js?v=1';
@@ -247,8 +248,9 @@ function bitisEkrani(c, s) {
   const sira = m.siralama(s);
   const anahtar = 'wd-bitti-' + s.gecmis.length;
   if (calinanSon !== anahtar && s.oyuncular.includes(c.ben.id)) { calinanSon = anahtar; sira[0] === c.ben.id ? c.ses.kazandi() : c.ses.bildirim(); }
-  return h('div', { class: 'sayfa giris-anim' },
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'sonuc-baslik iyi' }, `🏆 ${ad(c, sira[0])} kazandı!`),
+    kazananlar(c, [sira[0]]),
     genelSiralama(c, s, { kupa: true }),
     h('div', { class: 'kutu' }, h('h3', {}, 'Kelimeler'),
       s.gecmis.map((g) => h('div', { class: 'cift' }, h('span', { class: 'esnek' }, `${g.tur}. ${buyuk(g.kelime)}`),
@@ -257,5 +259,5 @@ function bitisEkrani(c, s) {
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }

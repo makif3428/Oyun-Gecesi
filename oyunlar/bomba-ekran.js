@@ -1,6 +1,7 @@
 // "Bomba" ekranları.
 
 import { h, avatar, dugme } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { bulunma } from '../yardim.js';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './bomba.js?v=3';
@@ -198,8 +199,9 @@ function bitisEkrani(c, s) {
   const anahtar = 'bm-bitti-' + s.patlamaNo;
   if (calinanSon !== anahtar) { calinanSon = anahtar; if (s.sira.includes(c.ben.id)) (kazandim ? c.ses.kazandi() : c.ses.yanlis()); }
   const sirali = [...s.sira].sort((a, b) => s.can[b] - s.can[a]);
-  return h('div', { class: 'sayfa giris-anim' },
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'sonuc-baslik iyi' }, k.length === 1 ? `🏆 ${ad(c, k[0])} kazandı!` : `🏆 Kazananlar: ${k.map((id) => ad(c, id)).join(', ')}`),
+    kazananlar(c, k),
     h('div', { class: 'puanlar' }, sirali.map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
       h('span', {}, `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
       h('b', {}, `${s.can[id]} can`)))),
@@ -212,5 +214,5 @@ function bitisEkrani(c, s) {
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }

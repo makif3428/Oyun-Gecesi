@@ -1,12 +1,14 @@
 // "Palavra" ekranları: ayar → yaz → oy → sonuç → … → bitti.
 
 import { h, avatar, dugme } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=10';
 import * as m from './palavra.js?v=2';
 
 const HARFLER = ['A', 'B', 'C', 'Ç', 'D', 'E', 'F', 'G', 'H', 'I'];
 const YEDEK_BEKLE_MS = 4000; // yönetici telefon yoksa bitişten bu kadar sonra herkes aşamayı ilerletmeyi dener
 const TEKRAR_MS = 6000;
+const DOGRU_BEKLE_MS = 500; // doğru kart diğerleri gibi gelir, bu kadar sonra yeşile döner
 
 let sonBaglam = null;
 let sonDurum = null;
@@ -240,7 +242,7 @@ function sonucEkrani(c, s) {
     const kandi = oyverenler(i);
     return h('div', {
       class: 'pl-kart' + (o.dogru ? ' dogru' : ''),
-      style: { animationDelay: sira * 800 - gecen + 'ms' },
+      style: { animationDelay: sira * 800 - gecen + 'ms', '--pl-ac': sira * 800 + DOGRU_BEKLE_MS - gecen + 'ms' },
     },
     h('div', { class: 'pl-kart-ust' },
       h('b', { class: 'pl-kart-metin' }, o.metin),
@@ -285,8 +287,9 @@ function bitisEkrani(c, s) {
     h('span', { class: 'pl-unvan-simge' }, simge),
     h('div', { class: 'esnek' }, h('small', { class: 'soluk' }, baslik), h('b', {}, adlar(c, sonuc.kisiler)), h('small', {}, yazi(sonuc.sayi))),
     h('div', { class: 'pl-unvan-av' }, sonuc.kisiler.map((id) => avatar(c.kisi(id), { kucuk: true })))) : null;
-  return h('div', { class: 'sayfa giris-anim' },
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'sonuc-baslik iyi' }, `🏆 ${adlar(c, sira.filter((id) => s.puan[id] === s.puan[ilk]))} kazandı!`),
+    kazananlar(c, sira.filter((id) => s.puan[id] === s.puan[ilk])),
     h('div', { class: 'puanlar' }, sira.map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
       h('span', {}, i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }),
       h('span', { class: 'esnek' }, ad(c, id)),
@@ -298,5 +301,5 @@ function bitisEkrani(c, s) {
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }

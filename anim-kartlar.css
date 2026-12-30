@@ -1,0 +1,34 @@
+/* Animasyonlar: kartlar */
+
+/* ---------- Rol kartı dönüşü (Casus Kim, Vampir Köylü) ---------- */
+/* Giriş animasyonu her çizimde yeniden oynuyordu; yerine yalnız dokununca .donuyor oynar. */
+.rol-kart { position: relative; }
+.rol-kart.acik { animation: none; }
+.rol-kart.donuyor { animation: rolDon 0.35s linear both; animation-delay: var(--rol-gecen); }
+/* İlk yarıda eski yüz görünür: yazısız bir örtü. Kapanışta herkeste aynı düz renk, rol belli olmaz. */
+.rol-kart.donuyor::before {
+  content: ''; position: absolute; inset: -2px; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; /* z-index: soluk yazılar üstte kalmasın */
+  animation: rolOrtu 0.35s linear both; animation-delay: var(--rol-gecen);
+}
+.rol-kart.acik.donuyor::before { background: repeating-linear-gradient(45deg, #17483a, #17483a 14px, #123d31 14px, #123d31 28px); border: 2px dashed rgba(255, 255, 255, 0.25); }
+.rol-kart.kapali.donuyor::before { background: var(--tas); }
+@keyframes rolDon {
+  0% { transform: perspective(800px) rotateY(0); animation-timing-function: ease-in; }
+  49.9% { transform: perspective(800px) rotateY(90deg); }
+  50% { transform: perspective(800px) rotateY(-90deg); animation-timing-function: ease-out; }
+  100% { transform: perspective(800px) rotateY(0); }
+}
+@keyframes rolOrtu { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+/* ---------- Palavra: doğru cevabın açılışı ---------- */
+/* Kart önce diğerleri gibi durur; yeşil çerçeve, etiket ve bulanlar --pl-ac gecikmesiyle belirir. */
+.pl-kart.dogru { position: relative; border-color: rgba(236, 228, 210, 0.16); background: rgba(0, 0, 0, 0.2); }
+.pl-kart.dogru::after {
+  content: ''; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+  border: 2px solid var(--yesil); background: color-mix(in srgb, var(--yesil) 14%, transparent);
+  animation: plBelir 0.25s ease-out both; animation-delay: var(--pl-ac);
+}
+.pl-kart.dogru .pl-etiket { animation: plEtiket 0.25s ease-out both; animation-delay: var(--pl-ac); }
+.pl-kart.dogru .pl-satir { animation: plBelir 0.25s ease-out both; animation-delay: var(--pl-ac); }
+@keyframes plBelir { from { opacity: 0; } to { opacity: 1; } }
+@keyframes plEtiket { from { opacity: 0; transform: scale(1.4); } to { opacity: 1; transform: none; } }

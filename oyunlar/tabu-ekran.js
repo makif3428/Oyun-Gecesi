@@ -1,6 +1,7 @@
 // "Tabu" ekranları.
 
 import { h, avatar, dugme } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './tabu.js?v=3';
 import { KARTLAR } from './tabu-kartlar.js?v=2';
@@ -285,8 +286,9 @@ function bitisEkrani(c, s) {
   const anahtar = 'tabu-' + s.gecmis.length;
   if (calinanSon !== anahtar) { calinanSon = anahtar; if (takimim >= 0) (k === takimim ? c.ses.kazandi() : c.ses.yanlis()); }
   const anlaticilar = Object.entries(s.anlatilan || {}).sort((a, b) => b[1] - a[1]);
-  return h('div', { class: 'sayfa giris-anim' },
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'sonuc-baslik iyi' }, k < 0 ? 'Berabere!' : `🏆 ${m.TAKIM_ADLARI[k]} takım kazandı!`),
+    kazananlar(c, k < 0 ? s.takimlar.flat() : s.takimlar[k]),
     skorSeridi(s),
     anlaticilar.length ? h('div', { class: 'kutu' },
       h('h3', {}, 'En çok anlattıranlar'),
@@ -297,5 +299,5 @@ function bitisEkrani(c, s) {
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ), { satirlar: '.tb-skor-takim' });
 }

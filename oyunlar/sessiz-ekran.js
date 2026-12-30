@@ -1,6 +1,7 @@
 // "Sessiz Sinema" ekranları.
 
 import { h, avatar, dugme } from '../ui.js?v=4';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './sessiz.js?v=2';
 
@@ -260,8 +261,9 @@ function bitisEkrani(c, s) {
   const takimim = m.takimim(s, c.ben.id);
   const anahtar = 'ss-bitti-' + s.gecmis.length;
   if (calinanSon !== anahtar) { calinanSon = anahtar; if (takimim >= 0) (k === takimim ? c.ses.kazandi() : c.ses.yanlis()); }
-  return h('div', { class: 'sayfa giris-anim' },
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'sonuc-baslik iyi' }, k < 0 ? 'Berabere!' : `🏆 ${m.TAKIM_ADLARI[k]} takım kazandı!`),
+    kazananlar(c, k < 0 ? s.takimlar.flat() : s.takimlar[k]),
     skorSeridi(s),
     h('div', { class: 'kutu' }, h('h3', {}, 'Turlar'),
       s.gecmis.map((x, i) => h('div', { class: 'tb-gecmis ' + (x.bildi ? 'dogru' : 'pas'), style: { '--takim': TAKIM_RENK[x.takim] } },
@@ -272,5 +274,5 @@ function bitisEkrani(c, s) {
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ), { satirlar: '.tb-skor-takim' });
 }

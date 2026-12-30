@@ -1,12 +1,14 @@
 // "Casus Kim?" ekranları.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
+import { kutlama } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './casus.js?v=2';
 import { KATEGORILER } from './casus-kelimeler.js?v=2';
 
 let kart = { tur: 0, acik: false };
 let kartZamani;
+const DONUS_MS = 350; // anim-kartlar.css'teki süreyle aynı
 let sonBaglam = null;
 let otoOylama = 0;
 let calinan = '';
@@ -78,29 +80,40 @@ function ayarEkrani(c, s) {
 }
 
 // ---------------------------------------------------------------- konuşma
+// Kart dönüşü aç/kapa başına bir kez oynar; araya yeniden çizim girerse kaldığı yerden sürer.
+function dondur(el) {
+  const gecen = Date.now() - kart.donus;
+  if (gecen < DONUS_MS) {
+    el.classList.add('donuyor');
+    el.style.setProperty('--rol-gecen', -gecen + 'ms');
+  }
+  return el;
+}
+
 function rolKarti(c, s) {
   if (kart.tur !== s.turNo) kart = { tur: s.turNo, acik: false };
   const ac = () => {
     kart.acik = !kart.acik;
+    kart.donus = Date.now();
     clearTimeout(kartZamani);
-    if (kart.acik) kartZamani = setTimeout(() => { kart.acik = false; c.yenidenCiz(); }, 7000);
+    if (kart.acik) kartZamani = setTimeout(() => { kart.acik = false; kart.donus = Date.now(); c.yenidenCiz(); }, 7000);
     c.ses.tik();
     c.yenidenCiz();
   };
   const kat = KATEGORILER[s.kategori];
   const casusum = s.casus === c.ben.id;
   if (!kart.acik) {
-    return h('button', { type: 'button', class: 'rol-kart kapali', onclick: ac },
-      h('div', { class: 'rol-simge' }, '🙈'), h('b', {}, 'Kartını görmek için dokun'), h('small', {}, 'Ekranını kimseye gösterme!'));
+    return dondur(h('button', { type: 'button', class: 'rol-kart kapali', onclick: ac },
+      h('div', { class: 'rol-simge' }, '🙈'), h('b', {}, 'Kartını görmek için dokun'), h('small', {}, 'Ekranını kimseye gösterme!')));
   }
-  return h('button', { type: 'button', class: 'rol-kart acik' + (casusum ? ' casus' : ''), onclick: ac },
+  return dondur(h('button', { type: 'button', class: 'rol-kart acik' + (casusum ? ' casus' : ''), onclick: ac },
     casusum
       ? [h('div', { class: 'rol-simge' }, '🕵️'), h('b', { class: 'rol-buyuk' }, 'SEN CASUSSUN'),
         h('small', {}, `Kategori: ${kat.simge} ${kat.ad}`), h('small', {}, 'Kelimeyi çaktırmadan bulmaya çalış.')]
       : [h('small', {}, 'Gizli kelime'), h('b', { class: 'rol-buyuk' }, s.kelime),
         h('small', {}, `Kategori: ${kat.simge} ${kat.ad}`), h('small', {}, 'Casusu bul ama kelimeyi fazla belli etme!')],
     h('span', { class: 'rol-gizle' }, 'Gizlemek için dokun'),
-  );
+  ));
 }
 
 function konusmaEkrani(c, s) {
@@ -189,10 +202,10 @@ function sonucEkrani(c, s) {
   const sayi = m.oySayilari(s);
   const sirali = [...s.katilimcilar].sort((a, b) => (s.puan[b] || 0) - (s.puan[a] || 0));
 
-  return h('div', { class: 'sayfa giris-anim' },
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'sonuc-baslik' + (kazandim ? ' iyi' : '') }, casusKazandi ? '🕵️ Casus kazandı!' : '🎉 Casus yakalandı!'),
     h('div', { class: 'kutu ortali' },
-      h('div', { class: 'satir ortala' }, avatar(c.kisi(s.casus)), h('h2', { class: 'sifir' }, `Casus: ${ad(c, s.casus)}`)),
+      h('div', { class: 'satir ortala' }, h('span', { class: 'kz-zipla' }, avatar(c.kisi(s.casus))), h('h2', { class: 'sifir' }, `Casus: ${ad(c, s.casus)}`)),
       h('p', {}, 'Kelime: ', h('b', { class: 'vurgu-yazi' }, s.kelime)),
       h('p', { class: 'ipucu' }, aciklama),
     ),
@@ -208,5 +221,5 @@ function sonucEkrani(c, s) {
       avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)), h('b', {}, s.puan[id] || 0)))),
     dugme('Yeni tur 🔄', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular)), 'birincil genis'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }

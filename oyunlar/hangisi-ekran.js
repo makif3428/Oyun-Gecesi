@@ -1,6 +1,7 @@
 // "Hangisi Daha Olası?" ekranları.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
+import { kutlama } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './hangisi.js?v=2';
 
@@ -141,8 +142,8 @@ function bitisEkrani(c, s) {
   const siraDisi = s.katilimcilar.filter((id) => azinlik[id] === enAzinlik && enAzinlik > 0);
   const sirali = [...s.katilimcilar].sort((a, b) => unvan[b].length - unvan[a].length);
 
-  return h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'ortali' }, h('div', { class: 'kupa' }, '👑'), h('h1', {}, 'Unvanlar')),
+  return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
+    h('div', { class: 'ortali' }, h('div', { class: 'kupa kz-zipla' }, '👑'), h('h1', {}, 'Unvanlar')),
     sirali.map((id) => h('div', { class: 'kutu unvan-kart' },
       h('div', { class: 'satir ortala-sol' }, avatar(c.kisi(id)), h('h2', { class: 'sifir esnek' }, ad(c, id)),
         h('b', { class: 'vurgu-yazi' }, unvan[id].length ? `${unvan[id].length} unvan` : '')),
@@ -157,5 +158,5 @@ function bitisEkrani(c, s) {
       : null,
     dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  );
+  ));
 }
