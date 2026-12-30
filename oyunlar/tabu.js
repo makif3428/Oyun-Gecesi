@@ -6,7 +6,8 @@
 // Doğru +1, tabu −1, pas 0.
 
 import { karistir } from '../yardim.js';
-import { KARTLAR } from './tabu-kartlar.js?v=2';
+import { suan } from '../saat.js?v=1';
+import { KARTLAR } from './tabu-kartlar.js?v=3';
 
 export const BILGI = {
   id: 'tabu',
@@ -101,6 +102,27 @@ export function anlatici(s) {
   return t[s.anlaticiNo[s.siraTakim] % t.length];
 }
 
+// Sıradaki anlatıcı bağlı değilse: aynı takımda bağlı başka biri, yoksa öbür takım.
+// Öbür takım zaten bir tur öndeyse bu takımın turu yanar (tur sayıları hep yakın kalsın, oyun bitebilsin).
+export function siradakineGec(s, bagli) {
+  const t = s.siraTakim;
+  const liste = s.takimlar[t];
+  for (let k = 1; k < liste.length; k++) {
+    if (bagli.includes(liste[(s.anlaticiNo[t] + k) % liste.length])) { s.anlaticiNo[t] += k; return; }
+  }
+  if (s.turSayaci[1 - t] > s.turSayaci[t]) s.turSayaci[t] += 1;
+  s.siraTakim = 1 - t;
+}
+
+// bagli: odada ve çevrimiçi olanlar. beklenen: düğmeye basıldığında ekranda görünen sıra (iki kişi basınca iki kez atlamasın).
+export function anlaticiyiGec(s, beklenen, bagli) {
+  if (s.faz !== 'hazir') return false;
+  if (s.turNo !== beklenen.turNo || s.siraTakim !== beklenen.takim || anlatici(s) !== beklenen.anlatan) return false;
+  if (bagli.includes(beklenen.anlatan)) return false;
+  siradakineGec(s, bagli);
+  if (oyunBittiMi(s)) s.faz = 'bitti';
+}
+
 function kartCek(s) {
   if (s.kullanilan.length >= KARTLAR.length - 5) s.kullanilan = [];
   const bos = [];
@@ -110,7 +132,7 @@ function kartCek(s) {
   s.kart = i;
 }
 
-export function turuBaslat(s, id, simdi = Date.now()) {
+export function turuBaslat(s, id, simdi = suan()) {
   if (s.faz !== 'hazir') return false;
   if (id !== anlatici(s)) throw new Error('Turu anlatıcı başlatır.');
   s.faz = 'anlatim';
@@ -129,7 +151,7 @@ function anlatimda(s, simdi) {
   if (simdi > s.bitis + 400) throw new Error('Süre bitti.');
 }
 
-export function dogru(s, id, simdi = Date.now()) {
+export function dogru(s, id, simdi = suan()) {
   anlatimda(s, simdi);
   if (id !== anlatici(s)) throw new Error('Doğruya anlatıcı basar.');
   s.turKartlari.push({ kart: s.kart, sonuc: 'dogru' });
@@ -138,7 +160,7 @@ export function dogru(s, id, simdi = Date.now()) {
   kartCek(s);
 }
 
-export function pas(s, id, simdi = Date.now()) {
+export function pas(s, id, simdi = suan()) {
   anlatimda(s, simdi);
   if (id !== anlatici(s)) throw new Error('Pası anlatıcı geçer.');
   if (s.pasKalan === 0) throw new Error('Pas hakkın bitti.');
@@ -148,14 +170,14 @@ export function pas(s, id, simdi = Date.now()) {
 }
 
 // Karşı takımdan biri "Tabu!" der: süre durur, o kişi onaylayana kadar bekler.
-export function tabuDe(s, id, simdi = Date.now()) {
+export function tabuDe(s, id, simdi = suan()) {
   anlatimda(s, simdi);
   if (takimim(s, id) !== 1 - s.siraTakim) throw new Error('Tabu\'ya karşı takım basar.');
   s.duraklat = { kim: id, kalan: Math.max(0, s.bitis - simdi), kart: s.kart };
 }
 
 // evet: tabu sayılır. Vazgeçmeyi tabu diyen ya da anlatıcı yapabilir (biri ekrandan ayrılırsa oyun takılmasın).
-export function tabuKarar(s, id, evet, simdi = Date.now()) {
+export function tabuKarar(s, id, evet, simdi = suan()) {
   if (s.faz !== 'anlatim' || !s.duraklat) return false;
   const d = s.duraklat;
   if (evet && id !== d.kim) throw new Error('Tabu\'yu basan onaylar.');
@@ -169,7 +191,14 @@ export function tabuKarar(s, id, evet, simdi = Date.now()) {
   s.duraklat = null;
 }
 
-export function sureBitti(s, simdi = Date.now()) {
+// "Tabu!" diyenin telefonu kapandıysa duraklamayı herkes kaldırabilir.
+export function duraklatmayiKaldir(s, kim, bagli, simdi = suan()) {
+  if (s.faz !== 'anlatim' || !s.duraklat || s.duraklat.kim !== kim || bagli.includes(kim)) return false;
+  s.bitis = simdi + s.duraklat.kalan;
+  s.duraklat = null;
+}
+
+export function sureBitti(s, simdi = suan()) {
   if (s.faz !== 'anlatim' || s.duraklat || simdi < s.bitis) return false;
   // Ekrandaki son kart sayılmaz, desteye geri döner
   s.kullanilan = s.kullanilan.filter((i) => i !== s.kart);

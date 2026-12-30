@@ -6,6 +6,7 @@
 // çizilirken anlık görüntü ayrıca canlı yayınla (veritabanına yazmadan) gönderilir.
 
 import { karistir } from '../yardim.js';
+import { suan } from '../saat.js?v=1';
 
 export const BILGI = {
   id: 'cizbil',
@@ -46,7 +47,7 @@ export const ZOR = [
   'Korsan', 'Şövalye', 'Vampir', 'Kovboy', 'Astronot', 'Dalgıç', 'Sihirbaz', 'Palyaço', 'Asansör',
   'Yürüyen merdiven', 'Bulmaca', 'Satranç', 'Bowling', 'Golf', 'Masa tenisi', 'Dart', 'Okçuluk', 'Buz pateni',
   'Yel değirmeni', 'Piramit', 'Eyfel Kulesi', 'Kız Kulesi', 'Kuyruklu yıldız', 'Kara delik', 'Mikroskop', 'Teleskop',
-  'Stetoskop', 'Termometre', 'Kasırga', 'Gökdelen', 'Fabrika', 'Rüzgar türbini', 'Güneş paneli', 'Trafik lambası',
+  'Stetoskop', 'Termometre', 'Kasırga', 'Gökdelen', 'Fabrika', 'Rüzgâr türbini', 'Güneş paneli', 'Trafik lambası',
   'Yaya geçidi', 'Bankamatik', 'Kumbara', 'Mezuniyet', 'Piknik', 'Mangal', 'Konser', 'Tiyatro', 'Ambulans',
   'İtfaiye aracı', 'Dönme dolap', 'Hız treni', 'Su kaydırağı', 'Sabun köpüğü', 'Diş macunu', 'Klavye',
   'Bilgisayar faresi', 'Kablosuz internet', 'Uyurgezer', 'Horlamak', 'Alkış', 'Sırt çantası', 'Çamaşır ipi',
@@ -119,7 +120,7 @@ function turHazirla(s) {
   });
 }
 
-export function kelimeSec(s, id, kelime, simdi = Date.now()) {
+export function kelimeSec(s, id, kelime, simdi = suan()) {
   if (s.faz !== 'sec') return false;
   if (id !== s.cizen) throw new Error('Kelimeyi çizen seçer.');
   const secim = secenekler(s).find((o) => o.k === kelime);
@@ -162,8 +163,13 @@ export function temizle(s, id) {
   s.cizim = [];
 }
 
+// Karşılaştırma için sadeleştir: "cicek" yazan "çiçek" bilmiş sayılır.
 export function sade(metin) {
-  return String(metin).toLocaleLowerCase('tr-TR').replace(/[^0-9a-zçğıöşü]/g, '');
+  return String(metin)
+    .toLocaleLowerCase('tr-TR')
+    .replace(/ı/g, 'i')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^0-9a-z]/g, '');
 }
 
 // Bir harf farkla mı kaçırdı? (ekranda "çok yakın" demek için)
@@ -205,7 +211,7 @@ export function turBitir(s) {
   s.faz = 'sonuc';
 }
 
-export function sureDoldu(s, simdi = Date.now()) {
+export function sureDoldu(s, simdi = suan()) {
   if (s.faz !== 'ciz' || simdi < s.bitis - 1500) return false;
   turBitir(s);
 }

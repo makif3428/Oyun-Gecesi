@@ -19,11 +19,11 @@ Kahve|Türk|Telve|Fincan|Fal|Cezve
 Sucuk|Kayseri|Et|Yumurta|Kahvaltı|Baharat
 Börek|Yufka|Peynir|Ispanak|Hamur|Su böreği
 Pilav|Pirinç|Tereyağı|Tabak|Bulgur|Tane
-Mercimek çorbası|Kırmızı|Limon|Kaşık|Sıcak|Kase
+Mercimek çorbası|Kırmızı|Limon|Kaşık|Sıcak|Kâse
 Karpuz|Yaz|Kırmızı|Çekirdek|Kavun|Meyve
 Fındık|Karadeniz|Giresun|Kabuk|Ordu|Nutella
 Pizza|İtalya|Dilim|Hamur|Peynir|Sipariş
-Hamburger|Köfte|Ekmek|Patates|Fast food|Mc
+Hamburger|Köfte|Ekmek|Patates|Fast food|McDonald's
 Patlamış mısır|Sinema|Mısır|Tuz|Tava|Film
 Dondurma|Külah|Soğuk|Maraş|Yaz|Çikolata
 Çikolata|Kakao|Tatlı|Sütlü|Bitter|Tablet
@@ -66,19 +66,19 @@ Kar|Kış|Beyaz|Soğuk|Kardan adam|Yağmak
 Şemsiye|Yağmur|Islanmak|Açmak|Sap|Kapalı
 Gökkuşağı|Renk|Yağmur|Güneş|Yedi|Kemer
 Deprem|Sallanmak|Fay|Richter|Bina|Toprak
-Fırtına|Rüzgar|Yağmur|Şimşek|Hava|Deniz
+Fırtına|Rüzgâr|Yağmur|Şimşek|Hava|Deniz
 Ay|Gece|Dolunay|Gökyüzü|Hilal|Dünya
 Yıldız|Gökyüzü|Gece|Parlamak|Kayan|Uzay
 Güneş|Sıcak|Işık|Gündüz|Yaz|Gezegen
 Okul|Öğretmen|Ders|Sınıf|Öğrenci|Teneffüs
 Üniversite|Kampüs|Hoca|Fakülte|Vize|Final
 Sınav|Soru|Not|Kopya|Çalışmak|Kalem
-Kopya|Sınav|Hoca|Yakalanmak|Kağıt|Gizli
+Kopya|Sınav|Hoca|Yakalanmak|Kâğıt|Gizli
 Teneffüs|Zil|Ders|Ara|Bahçe|Okul
 Öğretmen|Okul|Ders|Sınıf|Hoca|Anlatmak
 Kütüphane|Kitap|Sessiz|Ödünç|Raf|Okumak
 Ödev|Okul|Teslim|Ders|Hoca|Yapmak
-Diploma|Mezuniyet|Okul|Kağıt|Bitirmek|Tören
+Diploma|Mezuniyet|Okul|Kâğıt|Bitirmek|Tören
 Yurt|Öğrenci|Oda|Ranza|Kalmak|Üniversite
 Staj|Şirket|Öğrenci|Deneyim|Yaz|Maaş
 Mülakat|İş|Soru|Görüşme|CV|Başvuru
@@ -94,15 +94,15 @@ Eczane|İlaç|Reçete|Nöbetçi|Eczacı|Hap
 Ambulans|Siren|Hastane|Acil|112|Sedye
 İtfaiye|Yangın|Su|Hortum|Kırmızı|110
 Polis|Hırsız|Karakol|Ceza|Düdük|155
-Avukat|Mahkeme|Dava|Hukuk|Hakim|Savunma
+Avukat|Mahkeme|Dava|Hukuk|Hâkim|Savunma
 Berber|Saç|Tıraş|Makas|Sakal|Kesmek
 Kuaför|Saç|Boya|Fön|Kadın|Makas
 Aşçı|Mutfak|Yemek|Şef|Restoran|Pişirmek
 Garson|Restoran|Sipariş|Bahşiş|Masa|Servis
-Kasap|Et|Kıyma|Bıçak|Dükkan|Tavuk
-Manav|Meyve|Sebze|Pazar|Domates|Dükkan
-Bakkal|Mahalle|Dükkan|Ekmek|Veresiye|Market
-Pazar|Tezgah|Sebze|Meyve|Pazarlık|Haftalık
+Kasap|Et|Kıyma|Bıçak|Dükkân|Tavuk
+Manav|Meyve|Sebze|Pazar|Domates|Dükkân
+Bakkal|Mahalle|Dükkân|Ekmek|Veresiye|Market
+Pazar|Tezgâh|Sebze|Meyve|Pazarlık|Haftalık
 Market|Alışveriş|Kasa|Sepet|Raf|Poşet
 Pazarlık|Fiyat|İndirim|Satıcı|Ucuz|Kapalıçarşı
 İndirim|Fiyat|Ucuz|Kampanya|Yüzde|Black Friday
@@ -133,7 +133,7 @@ Klavye|Tuş|Yazmak|Bilgisayar|Harf|Basmak
 Şifre|Gizli|Giriş|Hesap|Unutmak|Harf
 WiFi|İnternet|Kablosuz|Şifre|Modem|Bağlanmak
 Modem|İnternet|Işık|WiFi|Kablo|Bağlantı
-Instagram|Fotoğraf|Hikaye|Takipçi|Beğeni|Sosyal medya
+Instagram|Fotoğraf|Hikâye|Takipçi|Beğeni|Sosyal medya
 WhatsApp|Mesaj|Grup|Yeşil|Sesli|Mavi tik
 YouTube|Video|Kanal|Abone|İzlemek|Reklam
 Selfie|Fotoğraf|Kendi|Telefon|Çekmek|Poz
@@ -159,7 +159,7 @@ Yoga|Esneme|Mat|Nefes|Meditasyon|Poz
 Doğum günü|Pasta|Mum|Hediye|Kutlama|Yaş
 Pasta|Doğum günü|Mum|Krem|Dilim|Tatlı
 Hediye|Paket|Vermek|Sürpriz|Doğum günü|Kurdele
-Düğün|Gelin|Damat|Nikah|Halay|Takı
+Düğün|Gelin|Damat|Nikâh|Halay|Takı
 Kına gecesi|Gelin|Kına|Düğün|Ağlamak|Türkü
 Nişan|Yüzük|Söz|Düğün|Takmak|Kurdele
 Bayram|Şeker|El öpmek|Harçlık|Tatil|Kurban
@@ -177,7 +177,7 @@ Dizi|Bölüm|Sezon|Televizyon|Netflix|İzlemek
 Netflix|Dizi|Film|Abonelik|İzlemek|Platform
 Fragman|Film|Kısa|Tanıtım|Video|Sinema
 Kitap|Okumak|Sayfa|Yazar|Roman|Kapak
-Gazete|Haber|Manşet|Kağıt|Köşe yazısı|Okumak
+Gazete|Haber|Manşet|Kâğıt|Köşe yazısı|Okumak
 Hava durumu|Derece|Yağmur|Güneş|Sunucu|Tahmin
 Haberler|Televizyon|Spiker|Akşam|Gündem|Son dakika
 Fotoğraf makinesi|Çekmek|Lens|Fotoğraf|Deklanşör|Kamera
@@ -187,7 +187,7 @@ Havlu|Kurulanmak|Banyo|Islak|Plaj|Pamuk
 Yastık|Yatak|Uyku|Baş|Kılıf|Yumuşak
 Battaniye|Örtü|Soğuk|Kış|Yorgan|Isınmak
 Uyku|Yatak|Gece|Rüya|Yorgun|Horlamak
-Rüya|Uyku|Gece|Kabus|Görmek|Tabir
+Rüya|Uyku|Gece|Kâbus|Görmek|Tabir
 Horlamak|Uyku|Ses|Gece|Burun|Rahatsız
 Çalar saat|Sabah|Uyanmak|Alarm|Erteleme|Zil
 Kahve falı|Fincan|Telve|Kapatmak|Bakmak|Gelecek
@@ -269,7 +269,7 @@ Tarih|Geçmiş|Ders|Savaş|Yıl|Osmanlı
 Coğrafya|Harita|Ders|Dağ|İklim|Ülke
 Fizik|Ders|Kuvvet|Newton|Formül|Enerji
 Kimya|Element|Deney|Laboratuvar|Molekül|Ders
-Harita|Yol|Konum|Ülke|Kağıt|Pusula
+Harita|Yol|Konum|Ülke|Kâğıt|Pusula
 Pusula|Kuzey|Yön|İğne|Harita|Kaybolmak
 Kaybolmak|Yol|Bulmak|Harita|Şaşırmak|Arama
 Trafik|Araba|Sıkışmak|Yol|Korna|Kalabalık

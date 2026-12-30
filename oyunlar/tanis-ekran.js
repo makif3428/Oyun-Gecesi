@@ -5,8 +5,8 @@ import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import { bulunma } from '../yardim.js';
-import * as m from './tanis.js?v=4';
-import { SORU, KATEGORILER } from './tanis-sorular.js?v=4';
+import * as m from './tanis.js?v=5';
+import { SORU, KATEGORILER } from './tanis-sorular.js?v=5';
 
 const HARF = ['A', 'B', 'C', 'D'];
 let calinanSes = ''; // aynı sonucu iki kez çalmamak için
@@ -46,6 +46,7 @@ function ayarEkrani(c, s) {
         KATEGORILER.map((k) => secenek(s.ayar.kategori === k.id, `${k.simge} ${k.ad}`,
           () => c.hamle((s2) => m.ayarla(s2, { kategori: k.id })))),
       ),
+      h('p', { class: 'ipucu' }, 'Karışık: genel ve eğlenceli sorular. Sevgili soruları yalnız "Sevgililer" seçilince gelir.'),
       h('h3', {}, 'Kişi başı soru'),
       h('div', { class: 'cipler' },
         m.KISI_BASI_SECENEKLER.map((n) => secenek(s.ayar.kisiBasi === n, String(n),

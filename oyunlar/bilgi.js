@@ -5,7 +5,8 @@
 // Doğru cevap 500 puan + hız bonusu (en fazla 500): ne kadar çabuk, o kadar çok. Yanlış ya da boş 0.
 
 import { karistir } from '../yardim.js';
-import { SORULAR, KATEGORILER, ZORLUKLAR } from './bilgi-sorular.js?v=5';
+import { suan } from '../saat.js?v=1';
+import { SORULAR, KATEGORILER, ZORLUKLAR } from './bilgi-sorular.js?v=6';
 
 export const BILGI = {
   id: 'bilgi',
@@ -59,7 +60,7 @@ export function havuzSayisi(ayar) {
   return SORULAR.filter((q) => uygun(ayar, q)).length;
 }
 
-export function basla(s, oyuncular, simdi = Date.now()) {
+export function basla(s, oyuncular, simdi = suan()) {
   if (s.faz !== 'ayar' && s.faz !== 'bitti') return false;
   const havuz = [];
   SORULAR.forEach((q, i) => { if (uygun(s.ayar, q)) havuz.push(i); });
@@ -95,7 +96,13 @@ function sonrakiSoru(s, simdi) {
   s.bitis = s.baslangic + s.ayar.sure * 1000;
 }
 
-export function cevapla(s, id, sik, simdi = Date.now()) {
+// Odadaki bağlı oyuncuların hepsi cevapladı mı? (mevcutlar: beklenecek kimlikler)
+export function herkesBitti(s, mevcutlar = s.oyuncular) {
+  return Object.keys(s.cevaplar).length > 0
+    && s.oyuncular.every((o) => !mevcutlar.includes(o) || s.cevaplar[o] !== undefined);
+}
+
+export function cevapla(s, id, sik, mevcutlar = s.oyuncular, simdi = suan()) {
   if (s.faz !== 'soru') return false;
   if (!s.oyuncular.includes(id)) throw new Error('Bu oyuna sonradan katıldın, izliyorsun.');
   if (s.cevaplar[id]) return false; // ilk cevap geçerli
@@ -103,7 +110,7 @@ export function cevapla(s, id, sik, simdi = Date.now()) {
   if (simdi > s.bitis + 500) throw new Error('Süre doldu.');
   if (sik < 0 || sik > 3) return false;
   s.cevaplar[id] = { sik, ms: Math.max(0, Math.min(simdi, s.bitis) - s.baslangic) };
-  if (s.oyuncular.every((o) => s.cevaplar[o])) cevabiGoster(s);
+  if (herkesBitti(s, mevcutlar)) cevabiGoster(s);
 }
 
 export function puanHesapla(ms, sureSn) {
@@ -128,18 +135,24 @@ function cevabiGoster(s) {
   s.faz = 'cevap';
 }
 
-export function sureBitti(s, simdi = Date.now()) {
-  if (s.faz !== 'soru' || simdi < s.bitis) return false;
+// Süre dolduysa ya da beklenecek kimse kalmadıysa cevabı açar
+export function sureBitti(s, mevcutlar = s.oyuncular, simdi = suan()) {
+  if (s.faz !== 'soru' || (simdi < s.bitis && !herkesBitti(s, mevcutlar))) return false;
   cevabiGoster(s);
 }
 
-export function devam(s, simdi = Date.now()) {
+export function devam(s, simdi = suan()) {
   if (s.faz !== 'cevap') return false;
   sonrakiSoru(s, simdi);
 }
 
 export function siralama(s) {
   return [...s.oyuncular].sort((a, b) => s.puan[b] - s.puan[a]);
+}
+
+// Sıra numarası: aynı puanlılar aynı sırayı alır (1, 1, 3 …)
+export function siraNo(s, id) {
+  return 1 + s.oyuncular.filter((o) => s.puan[o] > s.puan[id]).length;
 }
 
 export function ayaraDon(s) {

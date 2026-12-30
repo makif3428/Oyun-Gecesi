@@ -3,13 +3,15 @@
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './tabu.js?v=3';
-import { KARTLAR } from './tabu-kartlar.js?v=2';
+import { suan } from '../saat.js?v=1';
+import * as m from './tabu.js?v=4';
+import { KARTLAR } from './tabu-kartlar.js?v=3';
 
 const TAKIM_RENK = ['#ec5a45', '#5b9cf0'];
 let sonBaglam = null;
 let sonDurum = null;
-let bitenTur = -1;
+let tetik = { anahtar: '', zaman: 0 }; // süre bitişi: hata olursa yeniden dene
+const TEKRAR_MS = 6000;
 let calinanSon = '';
 
 // ---------------------------------------------------------------- sayaç ve arka plan işleri
@@ -30,19 +32,12 @@ setInterval(() => {
   const el = document.getElementById('tabu-sure');
   if (!el || s.faz !== 'anlatim') return;
   const toplam = s.ayar.sure * 1000;
-  const kalan = s.duraklat ? s.duraklat.kalan : s.bitis - Date.now();
+  const kalan = s.duraklat ? s.duraklat.kalan : s.bitis - suan();
   const sn = Math.max(0, Math.ceil(kalan / 1000));
   el.querySelector('b').textContent = s.duraklat ? `⏸ ${sn}` : sn;
   el.querySelector('i').style.width = Math.max(0, Math.min(100, (kalan / toplam) * 100)) + '%';
   el.classList.toggle('az', !s.duraklat && kalan < 10000);
-  // Süre bitişini anlatıcının telefonu yazar (saat farkı turu erken bitirmesin); o yoksa kurucu
-  const anlatan = m.anlatici(s);
-  const yazan = c.cevrimici.has(anlatan) ? anlatan : c.kurucu;
-  if (!s.duraklat && kalan <= 0 && bitenTur !== s.turNo && yazan === c.ben.id) {
-    bitenTur = s.turNo;
-    c.ses.bildirim();
-    c.hamleSirali((s2) => m.sureBitti(s2));
-  }
+  if (!s.duraklat && kalan <= 0) sureyiBitir(c, s, `${s.turNo}-${s.bitis}`);
 }, 250);
 
 export function ciz(c, s) {
@@ -57,6 +52,31 @@ export function ciz(c, s) {
 
 const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
 const kurucuMu = (c) => c.kurucu === c.ben.id;
+const bagliOlanlar = (c, oyuncular = c.oyuncular) => oyuncular.filter((o) => c.cevrimici.has(o.id)).map((o) => o.id);
+
+// Süre bitişini anlatıcının telefonu yazar; o bağlı değilse bağlı ilk oyuncu
+function sureyiBitir(c, s, anahtar) {
+  const bagli = bagliOlanlar(c);
+  const anlatan = m.anlatici(s);
+  if ((bagli.includes(anlatan) ? anlatan : bagli[0]) !== c.ben.id) return;
+  const simdi = Date.now();
+  if (tetik.anahtar !== anahtar) c.ses.bildirim();
+  else if (simdi - tetik.zaman < TEKRAR_MS) return;
+  tetik = { anahtar, zaman: simdi };
+  c.hamleSirali((s2) => m.sureBitti(s2));
+}
+
+// .dugme tek satır; uzun uyarı yazıları dar ekranda taşmasın
+const sarDugme = (el) => { el.style.whiteSpace = 'normal'; return el; };
+
+function gecDugmesi(c, s) {
+  const anlatan = m.anlatici(s);
+  const bagli = bagliOlanlar(c);
+  if (!bagli.includes(c.ben.id) || bagli.includes(anlatan)) return null;
+  const beklenen = { turNo: s.turNo, takim: s.siraTakim, anlatan };
+  return sarDugme(dugme(`${anlatan ? c.kisi(anlatan).ad : 'Anlatıcı'} bağlı değil, sıradakine geç`,
+    () => c.hamle((s2, d) => m.anlaticiyiGec(s2, beklenen, bagliOlanlar(c, d.oyuncular))), 'birincil genis'));
+}
 
 function cipler(liste, aktif, sec, kilitli) {
   return h('div', { class: 'cipler' }, liste.map(([id, yazi]) =>
@@ -146,13 +166,14 @@ function hazirEkrani(c, s) {
     benim
       ? dugme(`▶ Başlat (${s.ayar.sure} sn)`, () => { c.ses.tik(); c.hamle((s2) => m.turuBaslat(s2, c.ben.id)); }, 'birincil genis')
       : h('div', { class: 'nokta-yukleme' }, h('i'), h('i'), h('i')),
+    gecDugmesi(c, s),
     takimListesi(c, s),
   );
 }
 
 // ---------------------------------------------------------------- anlatım
 function sureCubugu(s) {
-  const kalan = s.duraklat ? s.duraklat.kalan : s.bitis - Date.now();
+  const kalan = s.duraklat ? s.duraklat.kalan : s.bitis - suan();
   const sn = Math.max(0, Math.ceil(kalan / 1000));
   return h('div', { id: 'tabu-sure', class: 'tb-sure' + (s.duraklat ? ' durdu' : '') },
     h('div', { class: 'tb-sure-cubuk' }, h('i', { style: { width: Math.max(0, Math.min(100, (kalan / (s.ayar.sure * 1000)) * 100)) + '%' } })),
@@ -196,7 +217,9 @@ function anlatimEkrani(c, s) {
         : h('div', { class: 'tb-onay' },
           h('b', {}, `⏸ ${ad(c, d.kim)} "Tabu!" dedi`),
           h('p', { class: 'ipucu' }, 'Onaylamasını bekliyoruz, süre durdu.'),
-          benim ? h('button', { type: 'button', class: 'bag', onclick: () => c.hamle((s2) => m.tabuKarar(s2, c.ben.id, false)) }, 'Uzun sürdü, devam et') : null),
+          !bagliOlanlar(c).includes(d.kim)
+            ? sarDugme(dugme(`${c.kisi(d.kim).ad} bağlı değil, devam et`, () => c.hamle((s2, o) => m.duraklatmayiKaldir(s2, d.kim, bagliOlanlar(c, o.oyuncular))), 'birincil genis'))
+            : benim ? h('button', { type: 'button', class: 'bag', onclick: () => c.hamle((s2) => m.tabuKarar(s2, c.ben.id, false)) }, 'Uzun sürdü, devam et') : null),
     ];
   } else if (benim) {
     govde = [
@@ -254,7 +277,7 @@ function turSonuEkrani(c, s) {
           h('b', {}, SONUC_YAZI[x.sonuc], x.kim ? h('small', {}, x.kim === c.ben.id ? ' (sen bastın)' : ` (${c.kisi(x.kim).ad} bastı)`) : null)))
         : h('p', { class: 'ipucu' }, 'Bu tur hiç kart geçmedi.'),
     ),
-    h('p', { class: 'ipucu ortali' }, `Sırada ${m.TAKIM_ADLARI[sonraki]} takım: ${sonrakiAnlatan ? ad(c, sonrakiAnlatan) : '?'} anlatacak.`),
+    h('p', { class: 'ipucu ortali' }, `Sırada ${m.TAKIM_ADLARI[sonraki]} takım: ${sonrakiAnlatan === c.ben.id ? 'sen anlatacaksın' : `${sonrakiAnlatan ? ad(c, sonrakiAnlatan) : '?'} anlatacak`}.`),
     dugme('Sıradaki tur ▶', () => c.hamle((s2, d) => m.sonrakiTur(s2, d.oyuncular)), 'birincil genis'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
   );

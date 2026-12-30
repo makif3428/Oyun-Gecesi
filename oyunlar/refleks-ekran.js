@@ -41,7 +41,8 @@ function turuKur(c, s) {
     yerel.durum = 'yesil';
     sonBaglam.yenidenCiz();
     yerel.baslangic = performance.now();
-    z(m.ZAMAN_ASIMI, () => gonder(t.id, { durum: 'gec' }));
+    // Tur ortasında lobiye dönüldüyse arena artık yok: "geç kaldın" sesi ve sonucu gitmesin.
+    z(m.ZAMAN_ASIMI, () => { if (document.querySelector('.arena')) gonder(t.id, { durum: 'gec' }); });
   });
 }
 
@@ -54,7 +55,16 @@ function gonder(turId, sonuc) {
   const c = sonBaglam;
   if (sonuc.ms != null) c.ses.tik(); else c.ses.yanlis();
   c.yenidenCiz();
-  c.hamle((s2) => m.sonucGonder(s2, c.ben.id, turId, sonuc, mevcutlar()));
+  kaydet(turId, sonuc);
+}
+
+// Sonuç sıralı kuyruktan gider (başka hamle sürerken düşmez). Ağ hatasında undefined döner: yeniden dene.
+// Aynı sonuç iki kez yazılmaz, motor ikinciyi reddeder. Tur değiştiyse vazgeçilir.
+function kaydet(turId, sonuc) {
+  const c = sonBaglam;
+  c.hamleSirali((s2) => m.sonucGonder(s2, c.ben.id, turId, sonuc, mevcutlar())).then((yazildi) => {
+    if (yazildi === undefined) setTimeout(() => { if (yerel.anahtar === turId) kaydet(turId, sonuc); }, 1200);
+  });
 }
 
 function dokun(e, hedefeMi, s) {

@@ -2,8 +2,9 @@
 
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
+import { suan } from '../saat.js?v=1';
 import { ikon } from '../ikon.js?v=10';
-import * as m from './palavra.js?v=2';
+import * as m from './palavra.js?v=3';
 
 const HARFLER = ['A', 'B', 'C', 'Ç', 'D', 'E', 'F', 'G', 'H', 'I'];
 const YEDEK_BEKLE_MS = 4000; // yönetici telefon yoksa bitişten bu kadar sonra herkes aşamayı ilerletmeyi dener
@@ -12,10 +13,14 @@ const DOGRU_BEKLE_MS = 500; // doğru kart diğerleri gibi gelir, bu kadar sonra
 
 let sonBaglam = null;
 let sonDurum = null;
-const taslak = { tur: -1, metin: '' };   // yazılan yalan (ekran yenilense de kalsın)
-const secim = { tur: -1, idx: -1 };      // oy ekranında işaretlenen seçenek
+let sonEkran = null;
+const taslak = { tur: '', metin: '' };   // yazılan yalan (ekran yenilense de kalsın)
+const secim = { tur: '', idx: -1 };      // oy ekranında işaretlenen seçenek
 const tetik = { anahtar: '', zaman: 0 }; // aynı ilerletmeyi sık sık denemeyelim
 let calinanSon = '';
+
+// Aşamanın bitiş anı da katılır: oyun yeniden başlayınca önceki oyunun aynı numaralı turuyla karışmasın
+const asamaAnahtari = (s) => `${s.tur}-${s.faz}-${s.bitis}`;
 
 // Aşamayı ilerletmeyi öncelikle kurucu (çevrimdışıysa ilk çevrimiçi katılımcı) dener; olmazsa herkes biraz sonra.
 function yonetenMiyim(c, s) {
@@ -32,8 +37,8 @@ function herkesBitti(c, s) {
 setInterval(() => {
   const c = sonBaglam;
   const s = sonDurum;
-  if (!c || !s || !['yaz', 'oy', 'sonuc'].includes(s.faz)) return;
-  const simdi = Date.now();
+  if (!c || !s || !sonEkran?.isConnected || !['yaz', 'oy', 'sonuc'].includes(s.faz)) return;
+  const simdi = suan();
   const kalan = Math.max(0, s.bitis - simdi);
   if (s.faz === 'sonuc') {
     const el = document.getElementById('pl-devam');
@@ -52,7 +57,7 @@ setInterval(() => {
   const gecen = simdi - s.bitis;
   const benim = yonetenMiyim(c, s);
   if (!benim && gecen < YEDEK_BEKLE_MS) return;
-  const anahtar = `${s.tur}-${s.faz}`;
+  const anahtar = asamaAnahtari(s);
   if (tetik.anahtar === anahtar && simdi - tetik.zaman < TEKRAR_MS) return;
   tetik.anahtar = anahtar; tetik.zaman = simdi;
   const tur = s.tur; const faz = s.faz;
@@ -62,11 +67,12 @@ setInterval(() => {
 export function ciz(c, s) {
   sonBaglam = c;
   sonDurum = s;
-  if (s.faz === 'ayar') return ayarEkrani(c, s);
-  if (s.faz === 'yaz') return yazEkrani(c, s);
-  if (s.faz === 'oy') return oyEkrani(c, s);
-  if (s.faz === 'sonuc') return sonucEkrani(c, s);
-  return bitisEkrani(c, s);
+  sonEkran = s.faz === 'ayar' ? ayarEkrani(c, s)
+    : s.faz === 'yaz' ? yazEkrani(c, s)
+      : s.faz === 'oy' ? oyEkrani(c, s)
+        : s.faz === 'sonuc' ? sonucEkrani(c, s)
+          : bitisEkrani(c, s);
+  return sonEkran;
 }
 
 const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
@@ -101,7 +107,7 @@ function ust(s) {
 
 function sureCubugu(s) {
   const toplam = (s.faz === 'yaz' ? s.ayar.yazSure : s.ayar.oySure) * 1000;
-  const kalan = Math.max(0, s.bitis - Date.now());
+  const kalan = Math.max(0, s.bitis - suan());
   return h('div', { id: 'pl-sure', class: 'tb-sure' + (kalan < 5000 ? ' az' : '') },
     h('div', { class: 'tb-sure-cubuk' }, h('i', { style: { width: Math.min(100, (kalan / toplam) * 100) + '%' } })),
     h('b', {}, Math.ceil(kalan / 1000)));
@@ -158,7 +164,7 @@ function gonder(c, s) {
 
 function yazEkrani(c, s) {
   const q = m.soruAl(s);
-  if (taslak.tur !== s.tur) { taslak.tur = s.tur; taslak.metin = ''; }
+  if (taslak.tur !== asamaAnahtari(s)) { taslak.tur = asamaAnahtari(s); taslak.metin = ''; }
   const benimki = s.yazilar[c.ben.id];
   const yazanlar = odadakiler(c, s).filter((id) => s.yazilar[id] !== undefined);
   return h('div', { class: 'sayfa bq-sayfa' },
@@ -184,7 +190,7 @@ function yazEkrani(c, s) {
 // ---------------------------------------------------------------- oy
 function oyEkrani(c, s) {
   const q = m.soruAl(s);
-  if (secim.tur !== s.tur) { secim.tur = s.tur; secim.idx = -1; }
+  if (secim.tur !== asamaAnahtari(s)) { secim.tur = asamaAnahtari(s); secim.idx = -1; }
   const benimOyum = s.oylar[c.ben.id];
   const katilimci = katilimciMi(c, s);
   const verenler = odadakiler(c, s).filter((id) => s.oylar[id] !== undefined);
@@ -223,9 +229,9 @@ function oyEkrani(c, s) {
 function sonucEkrani(c, s) {
   const q = m.soruAl(s);
   const son = s.gecmis[s.gecmis.length - 1];
-  const gecen = Date.now() - (s.bitis - m.SONUC_SURESI * 1000);
+  const gecen = suan() - (s.bitis - m.SONUC_SURESI * 1000);
   const benOy = son.oylar[c.ben.id];
-  const anahtar = 'pl-' + s.tur;
+  const anahtar = 'pl-' + asamaAnahtari(s);
   if (calinanSon !== anahtar && katilimciMi(c, s)) {
     calinanSon = anahtar;
     if (benOy === undefined) c.ses.bildirim();
@@ -268,8 +274,8 @@ function sonucEkrani(c, s) {
       s.katilimcilar.map((id) => h('div', { class: 'cift' + (id === c.ben.id ? ' ben' : '') },
         avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
         h('b', {}, son.kazanc[id] ? `+${son.kazanc[id]}` : '0')))),
-    h('div', { class: 'puanlar pl-sonra', style: { animationDelay: sirali.length * 800 - gecen + 'ms' } }, sira.map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
-      h('span', {}, `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
+    h('div', { class: 'puanlar pl-sonra', style: { animationDelay: sirali.length * 800 - gecen + 'ms' } }, sira.map((id) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
+      h('span', {}, `${m.siraNo(s, id)}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
       h('b', {}, s.puan[id])))),
     h('p', { id: 'pl-devam', class: 'ipucu ortali' }, 'Sonraki soru birazdan…'),
     surucu ? dugme(s.tur + 1 >= s.sorular.length ? 'Sonuçlara geç ▶' : 'Hemen geç ▶', () => { const tur = s.tur; c.hamle((s2) => m.sonraki(s2, tur)); }, 'genis') : null,
@@ -280,18 +286,19 @@ function sonucEkrani(c, s) {
 function bitisEkrani(c, s) {
   const sira = m.siralama(s);
   const ilk = sira[0];
+  const birinciler = sira.filter((id) => s.puan[id] === s.puan[ilk]);
   const u = m.unvanlar(s);
   const anahtar = 'pl-bitti-' + s.sorulan.length;
   if (calinanSon !== anahtar && katilimciMi(c, s)) { calinanSon = anahtar; s.puan[c.ben.id] === s.puan[ilk] ? c.ses.kazandi() : c.ses.bildirim(); }
   const unvan = (simge, baslik, sonuc, yazi) => sonuc ? h('div', { class: 'pl-unvan' },
     h('span', { class: 'pl-unvan-simge' }, simge),
-    h('div', { class: 'esnek' }, h('small', { class: 'soluk' }, baslik), h('b', {}, adlar(c, sonuc.kisiler)), h('small', {}, yazi(sonuc.sayi))),
+    h('div', { class: 'esnek' }, h('small', { class: 'soluk' }, baslik), h('b', {}, adlar(c, sonuc.kisiler)), h('small', {}, yazi(sonuc.sayi) + (!sonuc.kisiler.includes(c.ben.id) ? '' : sonuc.kisiler.length > 1 ? 'nız' : 'n'))),
     h('div', { class: 'pl-unvan-av' }, sonuc.kisiler.map((id) => avatar(c.kisi(id), { kucuk: true })))) : null;
   return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'sonuc-baslik iyi' }, `🏆 ${adlar(c, sira.filter((id) => s.puan[id] === s.puan[ilk]))} kazandı!`),
-    kazananlar(c, sira.filter((id) => s.puan[id] === s.puan[ilk])),
-    h('div', { class: 'puanlar' }, sira.map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
-      h('span', {}, i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }),
+    h('div', { class: 'sonuc-baslik iyi' }, birinciler.length > 1 ? `🤝 Berabere: ${birinciler.map((id) => ad(c, id)).join(' & ')}` : ilk === c.ben.id ? '🏆 Sen kazandın!' : `🏆 ${ad(c, ilk)} kazandı!`),
+    kazananlar(c, birinciler),
+    h('div', { class: 'puanlar' }, sira.map((id) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
+      h('span', {}, ['🥇', '🥈', '🥉'][m.siraNo(s, id) - 1] || `${m.siraNo(s, id)}.`), avatar(c.kisi(id), { kucuk: true }),
       h('span', { class: 'esnek' }, ad(c, id)),
       h('small', { class: 'soluk' }, `${u.st[id].dogru} doğru`),
       h('b', {}, s.puan[id])))),

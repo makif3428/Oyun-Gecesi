@@ -3,14 +3,18 @@
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './vampir.js?v=1';
+import { belirtme } from '../yardim.js';
+import { suan } from '../saat.js?v=1';
+import * as m from './vampir.js?v=2';
 
 let sonBaglam = null;
 let sonDurum = null;
 let kart = { anahtar: '', acik: false };
 let kartZamani;
 const DONUS_MS = 350; // anim-kartlar.css'teki süreyle aynı
-let gonderilen = '';
+const YEDEK_BEKLE_MS = 4000; // yöneten telefon susarsa bitişten bu kadar sonra herkes dener
+const TEKRAR_MS = 6000;
+const tetik = { anahtar: '', zaman: 0 };
 let calinanSon = '';
 
 // ---------------------------------------------------------------- sayaçlar ve yöneten telefonun işleri
@@ -19,24 +23,34 @@ setInterval(() => {
   const s = sonDurum;
   if (!c || !s || !s.oyuncular) return;
   const el = document.getElementById('vk-sure');
-  if (el) {
-    const kalan = Number(el.dataset.bitis) - Date.now();
-    const sn = Math.max(0, Math.ceil(kalan / 1000));
-    el.textContent = `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
-    el.classList.toggle('az', kalan < 20000);
-  }
-  const yoneten = s.anlatici || c.kurucu;
-  if (yoneten !== c.ben.id) return;
-  const simdi = Date.now();
+  if (!el) return; // süre gerektiren bir ekran açık değil
+  const simdi = suan();
+  const kalan = Number(el.dataset.bitis) - simdi;
+  const sn = Math.max(0, Math.ceil(kalan / 1000));
+  el.textContent = `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
+  el.classList.toggle('az', kalan < 20000);
   let is = null;
-  if (s.avci && simdi > s.avci.bitis) is = ['avci', (s2) => m.avciSuresiDoldu(s2)];
-  else if (!s.anlatici && s.faz === 'gunduz' && simdi > s.bitis) is = ['oylama', (s2) => m.oylamayaGec(s2)];
+  let bitis = 0;
+  if (s.avci && simdi > s.avci.bitis) {
+    bitis = s.avci.bitis;
+    is = (s2) => m.avciSuresiDoldu(s2);
+  } else if (!s.anlatici && s.faz === 'gunduz' && simdi > s.bitis) {
+    bitis = s.bitis;
+    is = (s2) => (s2.bitis === s.bitis ? m.oylamayaGec(s2) : false);
+  }
   if (!is) return;
-  const anahtar = `${is[0]}-${s.gun}-${s.faz}`;
-  if (gonderilen === anahtar) return;
-  gonderilen = anahtar;
-  c.ses.bildirim();
-  c.hamleSirali(is[1]);
+  // Yöneten telefon çevrimdışıysa bağlı ilk oyuncu yazar
+  const asil = s.anlatici || c.kurucu;
+  const yoneten = c.cevrimici.has(asil) ? asil : c.oyuncular.find((o) => c.cevrimici.has(o.id))?.id;
+  const benim = yoneten === c.ben.id;
+  if (!benim && simdi - bitis < YEDEK_BEKLE_MS) return;
+  // Yazılamazsa (ağ hatası) durum değişmez, bir süre sonra yeniden denenir
+  const anahtar = String(bitis);
+  if (tetik.anahtar === anahtar && Date.now() - tetik.zaman < TEKRAR_MS) return;
+  if (benim && tetik.anahtar !== anahtar) c.ses.bildirim();
+  tetik.anahtar = anahtar;
+  tetik.zaman = Date.now();
+  c.hamleSirali(is);
 }, 400);
 
 export function ciz(c, s) {
@@ -71,7 +85,7 @@ function cipler(liste, aktif, sec, kilitli) {
 }
 
 function sureEtiketi(bitis) {
-  const sn = Math.max(0, Math.ceil((bitis - Date.now()) / 1000));
+  const sn = Math.max(0, Math.ceil((bitis - suan()) / 1000));
   return h('span', { id: 'vk-sure', class: 'sayac', 'data-bitis': bitis }, `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`);
 }
 
@@ -85,6 +99,27 @@ function rolOzeti(s, sayi) {
   const say = {};
   for (const x of r) say[x] = (say[x] || 0) + 1;
   return Object.entries(say).map(([k, n]) => (n > 1 ? `${n} ${m.ROLLER[k].ad.toLocaleLowerCase('tr')}` : m.ROLLER[k].ad)).join(', ');
+}
+
+// ---------------------------------------------------------------- bekleyenleri atlama (otomatik mod)
+const ATLA = {
+  rol: { yazi: 'Beklemeden geceyi başlat', soru: 'kişi henüz rolüne bakmadı. Beklemeden geceyi başlatalım mı?', evet: 'Başlat' },
+  gece: { yazi: 'Beklemeden sabahı aç', soru: 'kişi henüz seçmedi. Beklemeden sabahı açalım mı?', evet: 'Aç' },
+  oylama: { yazi: 'Beklemeden say', soru: 'kişi henüz oy vermedi. Beklemeden sayalım mı?', evet: 'Say' },
+};
+// Kurucuda her zaman; beklenenlerden biri çevrimdışı ya da odadan çıkmışsa herkeste
+function atlaNotu(c, s) {
+  const a = ATLA[s.faz];
+  if (s.anlatici || !a) return null;
+  const bekleyen = m.beklenenler(s);
+  if (!bekleyen.length) return null;
+  const kopuk = bekleyen.some((o) => !c.oyuncular.some((x) => x.id === o.id) || (c.cevrimici.size > 0 && !c.cevrimici.has(o.id)));
+  if (!kurucuMu(c) && !kopuk) return null;
+  const adim = m.adim(s);
+  return h('div', { class: 'alt-not' }, h('button', {
+    type: 'button', class: 'bag',
+    onclick: async () => { if (await onayla(`${bekleyen.length} ${a.soru}`, { evet: a.evet })) c.hamle((s2) => m.atla(s2, adim)); },
+  }, a.yazi));
 }
 
 // ---------------------------------------------------------------- ayar
@@ -193,6 +228,7 @@ function rolEkrani(c, s, ben) {
     gordum
       ? h('p', { class: 'ipucu ortali' }, s.anlatici ? 'Anlatıcının geceyi başlatmasını bekliyoruz…' : `Herkesin rolüne bakması bekleniyor (${s.gordu.length}/${s.oyuncular.length})`)
       : dugme('Rolümü gördüm ✓', () => c.hamle((s2) => m.rolGordum(s2, c.ben.id)), 'birincil genis'),
+    atlaNotu(c, s),
   );
 }
 
@@ -240,11 +276,7 @@ function geceEkrani(c, s, ben) {
         h('b', {}, ad(c, s.gece.gozcu.hedef)), s.gece.gozcu.vampir ? ' bir VAMPİR! 🧛' : ' vampir değil.')
       : null,
     secim ? h('p', { class: 'ipucu ortali' }, `Seçimin: ${ad(c, secim)}. ${bekleyen ? `${bekleyen} kişi bekleniyor…` : ''}${kilitli ? '' : ' Gece bitene kadar değiştirebilirsin.'}`) : null,
-    !s.anlatici && kurucuMu(c) && bekleyen ? h('div', { class: 'alt-not' },
-      h('button', {
-        type: 'button', class: 'bag',
-        onclick: async () => { if (await onayla(`${bekleyen} kişi henüz seçmedi. Beklemeden sabahı açalım mı?`, { evet: 'Aç' })) c.hamle((s2) => m.geceyiBitir(s2)); },
-      }, 'Beklemeden sabahı aç')) : null,
+    atlaNotu(c, s),
   );
 }
 
@@ -257,7 +289,7 @@ function sabahDuyurusu(c, s) {
   }
   return h('div', { class: 'vk-duyuru olum' }, h('div', { class: 'vk-duyuru-simge' }, '🩸'),
     avatar(c.kisi(sb.olen)),
-    h('b', {}, `${ad(c, sb.olen)} bu gece öldürüldü.`),
+    h('b', {}, sb.olen === c.ben.id ? 'Bu gece öldürüldün.' : `${ad(c, sb.olen)} bu gece öldürüldü.`),
     s.ayar.rolAcik ? h('small', {}, `Rolü: ${m.ROLLER[m.rolu(s, sb.olen)].ad}`) : null);
 }
 
@@ -282,7 +314,9 @@ function avciPaneli(c, s) {
 function avciSonucu(c, s) {
   const v = s.avciVurdu;
   if (!v || v.gun !== s.gun) return null;
-  return h('p', { class: 'ortali vurgu-yazi' }, `🏹 Avcı ${ad(c, v.avci)}, ${ad(c, v.hedef)} kişisini de götürdü${s.ayar.rolAcik ? ` (${m.ROLLER[m.rolu(s, v.hedef)].ad})` : ''}.`);
+  const kimi = v.hedef === c.ben.id ? 'seni' : belirtme(c.kisi(v.hedef).ad);
+  const yazi = v.avci === c.ben.id ? `🏹 Son nefesinde ${kimi} de götürdün` : `🏹 Avcı ${c.kisi(v.avci).ad}, ${kimi} de götürdü`;
+  return h('p', { class: 'ortali vurgu-yazi' }, `${yazi}${s.ayar.rolAcik ? ` (${m.ROLLER[m.rolu(s, v.hedef)].ad})` : ''}.`);
 }
 
 function sabahEkrani(c, s, ben) {
@@ -346,11 +380,7 @@ function oylamaEkrani(c, s, ben) {
     h('div', { class: 'bekleme' }, canli.map((o) => h('div', { class: 'bekleyen' + (s.oylar[o.id] ? ' tamam' : '') },
       avatar(c.kisi(o.id), { kucuk: true }), s.oylar[o.id] ? '✓' : '…'))),
     h('p', { class: 'ipucu ortali' }, 'Herkes oy verince sonuç açıklanır. Eşitlikte kimse asılmaz.'),
-    !s.anlatici && kurucuMu(c) && veren < canli.length ? h('div', { class: 'alt-not' },
-      h('button', {
-        type: 'button', class: 'bag',
-        onclick: async () => { if (await onayla('Oy vermeyenleri beklemeden sayalım mı?', { evet: 'Say' })) c.hamle((s2) => m.oylamayiBitir(s2)); },
-      }, 'Beklemeden say')) : null,
+    atlaNotu(c, s),
   );
 }
 
@@ -371,7 +401,7 @@ function asildiEkrani(c, s, ben) {
     ust(s, `⚖️ ${s.gun}. gün sonu`, null),
     a.asilan
       ? h('div', { class: 'vk-duyuru olum' }, h('div', { class: 'vk-duyuru-simge' }, '⚖️'), avatar(c.kisi(a.asilan)),
-        h('b', {}, `Köy ${ad(c, a.asilan)} kişisini astı.`),
+        h('b', {}, `Köy ${a.asilan === c.ben.id ? 'seni' : belirtme(c.kisi(a.asilan).ad)} astı.`),
         s.ayar.rolAcik ? h('small', {}, `Rolü: ${m.ROLLER[m.rolu(s, a.asilan)].ad}`) : null)
       : h('div', { class: 'vk-duyuru' }, h('div', { class: 'vk-duyuru-simge' }, '🤷'), h('b', {}, a.berabere ? 'Oylar eşit, kimse asılmadı.' : 'Kimse asılmadı.')),
     avciPaneli(c, s),
@@ -395,16 +425,19 @@ function rolTablosu(c, s, { secimler = false } = {}) {
 
 function izleyiciEkrani(c, s, not) {
   const fazYazi = { rol: 'Roller dağıtılıyor', gece: `🌙 ${s.gun}. gece`, sabah: `🌅 ${s.gun}. gün sabahı`, gunduz: `☀️ ${s.gun}. gün`, oylama: `🗳️ ${s.gun}. gün oylama`, asildi: `⚖️ ${s.gun}. gün sonu` }[s.faz];
+  // Avcı atışını yapana kadar rolleri ele veren hiçbir şeyi görmez
+  const atisim = s.avci?.id === c.ben.id;
   return h('div', { class: 'sayfa' },
     ust(s, fazYazi, s.faz === 'gunduz' ? sureEtiketi(s.bitis) : null),
     h('div', { class: 'kutu ortali' }, not
       ? h('p', {}, not)
-      : [h('b', {}, '✝ Öldün.'), h('p', { class: 'ipucu' }, 'Artık konuşamazsın, sadece izle. Herkesin rolünü görüyorsun, çaktırma!')]),
+      : [h('b', {}, '✝ Öldün.'), h('p', { class: 'ipucu' }, atisim ? 'Ama son bir atışın var.' : 'Artık konuşamazsın, sadece izle. Herkesin rolünü görüyorsun, çaktırma!')]),
     s.faz === 'sabah' ? sabahDuyurusu(c, s) : null,
     s.faz === 'asildi' && s.asilma ? oyDokumu(c, s) : null,
     s.avci ? avciPaneli(c, s) : null,
-    !not ? rolTablosu(c, s, { secimler: true }) : null,
-    gunluk(c, s),
+    atlaNotu(c, s),
+    !not && !atisim ? rolTablosu(c, s, { secimler: true }) : null,
+    atisim ? null : gunluk(c, s),
   );
 }
 
@@ -468,7 +501,7 @@ function bitisEkrani(c, s) {
   return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'sonuc-baslik' + (kazandim ? ' iyi' : '') }, KAZANAN_YAZI[s.kazanan]),
     kazananlar(c, s.oyuncular.filter((o) => m.kazandiMi(s, o.id)).map((o) => o.id)),
-    s.kazanan === 'deli' ? h('p', { class: 'ortali' }, `${ad(c, s.deliKazanan)} asılmak istiyordu, köy de astı 😄`) : null,
+    s.kazanan === 'deli' ? h('p', { class: 'ortali' }, `${s.deliKazanan === c.ben.id ? 'Asılmak istiyordun' : `${ad(c, s.deliKazanan)} asılmak istiyordu`}, köy de astı 😄`) : null,
     ben ? h('p', { class: 'ortali vurgu-yazi' }, kazandim ? 'Sen de kazananlar arasındasın!' : 'Bu sefer olmadı.') : null,
     rolTablosu(c, s),
     gunluk(c, s),

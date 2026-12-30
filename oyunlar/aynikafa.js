@@ -200,20 +200,36 @@ export function puanHesapla(s) {
   for (const g of s.gecmis) for (const grup of g.gruplar) for (const id of grup) s.puan[id] += grup.length - 1;
 }
 
-// Son turdaki iki grubu "aslında aynı cevap" diye birleştir.
-export function birlestir(s, i, j) {
-  if (s.faz !== 'sonuc' || i === j) return false;
+// Son turdaki iki grubu "aslında aynı cevap" diye birleştir. Gruplar sıra numarasıyla değil,
+// içindeki oyuncu kimlikleriyle tanınır: biri daha önce davrandıysa sıra kayar, yanlış gruplar birleşmesin.
+export function birlestir(s, a, b) {
+  if (s.faz !== 'sonuc') return false;
   const g = s.gecmis[s.gecmis.length - 1];
-  if (!g.gruplar[i] || !g.gruplar[j]) return false;
+  const bul = (ids) => g.gruplar.findIndex((gr) => gr.join() === ids.join());
+  const i = bul(a), j = bul(b);
+  if (i < 0 || j < 0) throw new Error('Cevaplar az önce değişti, tekrar dene.');
+  if (i === j) return false;
   const yeni = [...g.gruplar[i], ...g.gruplar[j]];
+  g.once = g.gruplar; // yalnız son birleştirme geri alınır
   g.gruplar = g.gruplar.filter((_, k) => k !== i && k !== j);
   g.gruplar.push(yeni);
-  g.gruplar.sort((a, b) => b.length - a.length);
+  g.gruplar.sort((x, y) => y.length - x.length);
+  puanHesapla(s);
+}
+
+// birlesen: geri alınmak istenen birleştirmenin oluşturduğu gruplar (ekranda görülen hal).
+export function geriAl(s, gorulen) {
+  if (s.faz !== 'sonuc') return false;
+  const g = s.gecmis[s.gecmis.length - 1];
+  if (!g.once || JSON.stringify(g.gruplar) !== JSON.stringify(gorulen)) return false;
+  g.gruplar = g.once;
+  delete g.once;
   puanHesapla(s);
 }
 
 export function sonraki(s) {
   if (s.faz !== 'sonuc') return false;
+  delete s.gecmis[s.gecmis.length - 1].once;
   s.tur++;
   s.cevaplar = {};
   s.faz = s.tur >= s.sorular.length ? 'bitti' : 'yaz';

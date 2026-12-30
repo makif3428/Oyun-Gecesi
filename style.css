@@ -60,6 +60,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 body.mesgul button { pointer-events: none; opacity: 0.75; }
 
 .yukleniyor { text-align: center; padding: 40vh 0; color: var(--soluk); }
+.yukleniyor.hata { padding: 34vh 24px 0; }
+.yukleniyor.hata .dugme { margin-top: 12px; }
 
 .sayfa {
   max-width: 520px;
@@ -139,6 +141,7 @@ body.mesgul button { pointer-events: none; opacity: 0.75; }
 .bag { background: none; border: none; color: var(--sari); text-decoration: underline; padding: 0; font-weight: 700; }
 
 .cipler { display: flex; flex-wrap: wrap; gap: 8px; }
+.cipler + .cipler { margin-top: 14px; }
 .cip {
   border: 2px solid var(--kart-sinir);
   background: rgba(0, 0, 0, 0.2);
@@ -189,7 +192,7 @@ body.mesgul button { pointer-events: none; opacity: 0.75; }
 .oyuncu + .oyuncu { border-top: 1px solid rgba(255, 255, 255, 0.06); }
 .oyuncu em { color: var(--soluk); font-style: normal; font-weight: 500; }
 .rozet { font-size: 0.72rem; background: color-mix(in srgb, var(--sari) 18%, transparent); color: var(--sari); padding: 3px 8px; border-radius: 999px; }
-.kucuk-x { border: none; background: rgba(255, 255, 255, 0.08); width: 30px; height: 30px; border-radius: 50%; font-size: 1.1rem; color: var(--soluk); }
+.kucuk-x { border: none; background: rgba(255, 255, 255, 0.08); flex: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.1rem; color: var(--soluk); }
 .davet { text-align: center; margin-top: 10px; color: var(--soluk); }
 .davet-kod { font-size: 2.6rem; font-weight: 700; letter-spacing: 0.3em; color: var(--sari); margin: 4px 0 10px; padding-left: 0.3em; }
 

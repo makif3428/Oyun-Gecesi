@@ -6,7 +6,7 @@
 // diğerleri onun ne seçtiğini tahmin eder. Doğru tahmin = +1 puan.
 
 import { karistir } from '../yardim.js';
-import { SORULAR } from './tanis-sorular.js?v=4';
+import { SORULAR } from './tanis-sorular.js?v=5';
 
 export const BILGI = {
   id: 'tanis',
@@ -33,7 +33,8 @@ export function basla(s, oyuncular) {
   if (s.faz !== 'ayar') return false;
   if (oyuncular.length < BILGI.enAz) throw new Error('En az 2 kişi gerekli. Kodu birine gönder!');
   const kat = s.ayar.kategori;
-  const havuz = SORULAR.filter((q) => kat === 'karisik' || q.k === kat).map((q) => q.id);
+  // "Karışık" sevgili sorularını içermez: arkadaş grubunda da açılıyor. Onlar yalnız "Sevgililer" seçilince gelir.
+  const havuz = SORULAR.filter((q) => (kat === 'karisik' ? q.k !== 'c' : q.k === kat)).map((q) => q.id);
   const katilimcilar = karistir(oyuncular.map((o) => o.id));
   const toplam = katilimcilar.length * s.ayar.kisiBasi;
   let sorular = [];

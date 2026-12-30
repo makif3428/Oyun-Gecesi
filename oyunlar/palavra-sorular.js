@@ -53,14 +53,14 @@ Lale soğanları 16. yüzyılda ___ topraklarından Hollanda'ya gitti.|Osmanlı|
 1912 ile 1948 arasında olimpiyatlarda resim, heykel ve edebiyat gibi ___ yarışmaları da vardı.|Sanat|Satranç|Yemek|Moda|sanat dalları;resim;heykel
 1900'den 1920'ye kadar olimpiyat spor dalları arasında ___ vardı.|Halat çekme|Yastık kavgası|Çuval yarışı|Kaşıkla yumurta taşıma|halat çekme yarışı
 Apollo 14'ün komutanı Alan Shepard Ay yüzeyinde ___ vurdu.|Golf topu|Beyzbol topu|Tenis topu|Futbol topu|golf
-2001'de Uluslararası Uzay İstasyonu'na ilk kez ısmarlanıp teslim edilen yemek ___ idi.|Pizza|Hamburger|Sushi|Hindi|
+2001'de Uluslararası Uzay İstasyonu'na ilk kez ısmarlanıp teslim edilen yemek ___ idi.|Pizza|Hamburger|Suşi|Hindi|
 Nepal bayrağı, dünyada ___ olmayan tek ulusal bayraktır.|Dikdörtgen|Bantlı|Renkli|Simetrik|dörtgen;kare
 İzlanda'da hiç ___ hattı yoktur.|Demiryolu|Otoyol|Havalimanı|Köprü|tren;demir yolu;tren yolu
 Dünyada en çok saat dilimine sahip ülke: ___.|Fransa|Rusya|ABD|Çin|
 Okyanustaki Nemo Noktası'na en yakın insanlar bazen Uzay İstasyonu'ndaki ___ oluyor.|Astronotlar|Balinacılar|Denizciler|Kaşifler|astronot
 Kosta Rika 1948'de ___ kaldırıp parasını eğitime ayırdı.|Ordusunu|Hapishanelerini|Gümrük vergilerini|Resmî tatilleri|ordu
 Fransa'da cumhurbaşkanı izniyle ___ biriyle evlenmek mümkündür.|Ölmüş|Rahip|Mahkûm|Askerî|ölü;ölmüş biriyle
-Kinder Sürpriz, çikolatanın içinde ___ olduğu için ABD'de satışı yasaktır.|Oyuncak|Alkol|Fıstık|Kafein|küçük oyuncak
+Kinder Sürpriz'in ABD'de satışı, çikolatanın içindeki ___ yüzünden yasaktır.|Oyuncak|Alkol|Fıstık|Kafein|küçük oyuncak
 Avustralya'da Burger King ___ adıyla bilinir.|Hungry Jack's|Kangaroo King|Burger Mate|Aussie Whopper|hungry jacks
 İngiltere'de her yıl Cooper's Hill'in dik yamacından aşağı koca bir ___ yuvarlanır, yarışmacılar da peşinden koşar.|Peynir|Kabak|Fıçı|Top|peynir tekeri
 1893'te ABD Yüksek Mahkemesi vergi açısından domatesin bir ___ olduğuna karar verdi.|Sebze|Meyve|Baklagil|Bitki|sebzedir
@@ -69,7 +69,7 @@ Japonya'da bazı çiftçiler karpuzu kutuda yetiştirip ___ şeklinde satar.|Kar
 Panama şapkasının asıl memleketi: ___.|Ekvador|Meksika|Küba|Brezilya|
 Olimpiyat altın madalyasının büyük kısmı aslında şu metaldir: ___.|Gümüş|Bakır|Pirinç|Bronz|gümüşten
 Avustralya vahşi ___ yakalayıp Orta Doğu'ya ihraç eder.|Deve|Lama|Fil|Zürafa|develer
-Singapur'da 1992'den beri ___ satışı yasaktır.|Sakız|Dondurma|Şeker|Gazoz|çiklet
+Singapur 1992'de ___ satışını yasakladı.|Sakız|Dondurma|Şeker|Gazoz|çiklet
 Yunanistan'da antik alanlara ___ ile girmek yasaktır.|Yüksek topuklu ayakkabı|Şapka|Çanta|Kamera|topuklu;topuklu ayakkabı;yüksek topuk
 İsviçre'de tek başına bir ___ beslemek yasa dışıdır, çünkü yalnız kalmaları hayvan hakkı ihlali sayılır.|Gine domuzu|Hamster|Kaplumbağa|Kedi|gine;gine domuzları
 İsveç, enerji üretmek için komşu ülkelerden ___ ithal eder.|Çöp|Buz|Gübre|Saman|çöp ithal eder
@@ -78,7 +78,7 @@ Japonya'da 2011'den sonra bebek bezinden çok ___ satılmaya başladı.|Yetişki
 Gine domuzu ne Gine'den ne domuzdan; aslında ___ kökenlidir.|Güney Amerika|Afrika|Asya|Avrupa|güney amerikalı
 Finlandiya'da trafik cezaları sürücünün ___ göre hesaplanır.|Gelirine|Yaşına|Araba fiyatına|Boyuna|gelir
 İzlanda'da Noel arifesinde insanlar birbirine ___ hediye eder ve gece okur.|Kitap|Çorap|Kuru balık|Mum|kitaplar
-Japonya'da milyonlarca insan Noel yemeği için ___ sipariş eder.|Kızartılmış tavuk|Hindi|Sushi|Pizza|tavuk;kfc;kızarmış tavuk
+Japonya'da milyonlarca insan Noel yemeği için ___ sipariş eder.|Kızartılmış tavuk|Hindi|Suşi|Pizza|tavuk;kfc;kızarmış tavuk
 İspanya'da yılbaşı gecesi çan sesine uyarak on iki tane ___ yenir.|Üzüm|Nar|Elma|Fındık|üzümler
 Danimarka'da 25. yaş gününde hâlâ bekâr olanın üzerine geleneksel olarak ___ serpilir.|Tarçın|Un|Şeker|Kakao|
 Finlandiya'daki Eş Taşıma Şampiyonası'nda birinciye, taşıdığı eşin ağırlığınca ___ verilir.|Bira|Altın|Süt|Balık|
@@ -93,13 +93,13 @@ Dünya'nın merkezine en uzak nokta Everest değil, Ekvador'daki ___ yanardağı
 1979'da Sahra Çölü'nde yarım saat boyunca ___ yağdı.|Kar|Dolu|Çekirge|Kurbağa|
 Dr. Seuss, "Green Eggs and Ham" kitabını yalnızca ___ farklı kelimeyle yazdı.|50|10|100|250|elli
 Muz, içindeki potasyum yüzünden çok az miktarda ___ yayar.|Radyasyon|Işık|Elektrik|Manyetizma|radyoaktivite;radyoaktif
-Yer fıstığı bir kuruyemiş değil, botanik olarak bir ___ sayılır.|Baklagil|Sebze|Yosun|Kök|baklagiller
+Yer fıstığı botanik açıdan fındık gibi sert kabuklu bir yemiş değil, bir ___ türüdür.|Baklagil|Sebze|Yosun|Kök|baklagiller
 Fransız simgesi kruvasanın atası, Viyana'daki hilal şeklindeki ___ adlı hamur işidir.|Kipferl|Strudel|Krapfen|Pretzel|kipfel
 Basketbol ilk oynandığında pota yerine ___ kullanıldı.|Şeftali sepeti|Çamaşır sepeti|Fıçı|Elek|şeftali;sepet
 Voleybolun ilk adı ___ idi.|Mintonette|Netball|Voleyto|Topnet|
 Günlük hayatta kullandığımız "Arap rakamları" aslında başka bir yerde icat edildi: ___.|Hindistan|Mısır|Çin|Yunanistan|hint;hindistanda
 Fransız ekmeği baget, 2022'de ___ listesine girdi.|UNESCO|Michelin|Guinness|Nobel|unesco kültürel miras
-Venüs'te bir gün, yani kendi çevresinde bir tur, Venüs'teki bir ___ süresinden bile uzundur.|Yıl|Ay|Hafta|Mevsim|venüs yılı
+Venüs'ün kendi çevresinde bir turu, Venüs'teki bir ___ süresinden bile uzundur.|Yıl|Ay|Hafta|Mevsim|venüs yılı
 Yeterince büyük bir havuz olsaydı Satürn suda ___.|Yüzerdi|Batardı|Erirdi|Kaynardı|yüzer
 Neptün, keşfinden sonra Güneş çevresindeki ilk turunu ___ yılında tamamladı.|2011|1999|1976|2024|iki bin on bir
 Google'ın ilk adı ___ idi.|BackRub|WebCrawl|PageFind|NetHound|back rub

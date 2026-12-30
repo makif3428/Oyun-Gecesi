@@ -25,7 +25,7 @@ Ayla
 Organize İşler
 Recep İvedik
 Düğün Dernek
-Arog
+A.R.O.G
 Yahşi Batı
 Kurtlar Vadisi
 Ezel
@@ -100,7 +100,7 @@ Yanarım
 Leylim Ley
 Dom Dom Kurşunu
 Arkadaşım Eşek
-Yüz Numaralı Adam
+Tamirci Çırağı
 Meyhaneci
 Unutamadım
 Senden Daha Güzel
@@ -114,7 +114,7 @@ Hadi Bakalım
 Elfida
 Dönence
 Gesi Bağları
-Ankaranın Bağları
+Ankara'nın Bağları
 Çanakkale İçinde
 Uzun İnce Bir Yoldayım
 Kara Toprak

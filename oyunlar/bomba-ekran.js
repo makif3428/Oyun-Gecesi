@@ -3,8 +3,9 @@
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { bulunma } from '../yardim.js';
+import { suan } from '../saat.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './bomba.js?v=3';
+import * as m from './bomba.js?v=4';
 import { KATEGORILER } from './bomba-kategoriler.js?v=2';
 
 let sonBaglam = null;
@@ -20,8 +21,9 @@ let katSecici = false; // kurucunun kategori değiştirme listesi açık mı
 setInterval(() => {
   const c = sonBaglam;
   const s = sonDurum;
-  if (!c || !s || s.faz !== 'tur') return;
-  const simdi = Date.now();
+  // Lobiye ya da başka oyuna geçildiyse bu ekran artık çizilmiyor: ses, titreşim ve hamle yok.
+  if (!c || !s || s.faz !== 'tur' || !document.querySelector('.bm-sayfa')) return;
+  const simdi = suan();
   const geri = document.getElementById('bomba-geri');
   if (geri) {
     const kalan = s.baslangic - simdi;
@@ -37,11 +39,16 @@ setInterval(() => {
     const bomba = document.querySelector('.bm-bomba');
     if (bomba) { bomba.classList.remove('tik'); void bomba.offsetWidth; bomba.classList.add('tik'); }
   }
-  if (simdi >= s.patlama && patlatilan !== s.patlama) {
-    patlatilan = s.patlama;
-    c.hamleSirali((s2) => m.patla(s2));
-  }
+  if (simdi >= s.patlama && patlatilan !== s.patlama) patlat(c, s.patlama);
 }, 60);
+
+// Patlama hamlesi ağ hatasına takılırsa 1,5 sn sonra yeniden denenir (hamleSirali hatada undefined döner).
+function patlat(c, an) {
+  patlatilan = an;
+  c.hamleSirali((s2) => m.patla(s2)).then((sonuc) => {
+    if (sonuc === undefined) setTimeout(() => { if (patlatilan === an) patlatilan = -1; }, 1500);
+  });
+}
 
 export function ciz(c, s) {
   sonBaglam = c;
@@ -137,7 +144,7 @@ function ayarEkrani(c, s) {
 
 // ---------------------------------------------------------------- tur
 function turEkrani(c, s) {
-  const simdi = Date.now();
+  const simdi = suan();
   const hazirlik = simdi < s.baslangic;
   const elimde = s.elde === c.ben.id;
   const oyuncuyum = m.oyunda(s, c.ben.id);
@@ -200,7 +207,7 @@ function bitisEkrani(c, s) {
   if (calinanSon !== anahtar) { calinanSon = anahtar; if (s.sira.includes(c.ben.id)) (kazandim ? c.ses.kazandi() : c.ses.yanlis()); }
   const sirali = [...s.sira].sort((a, b) => s.can[b] - s.can[a]);
   return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'sonuc-baslik iyi' }, k.length === 1 ? `🏆 ${ad(c, k[0])} kazandı!` : `🏆 Kazananlar: ${k.map((id) => ad(c, id)).join(', ')}`),
+    h('div', { class: 'sonuc-baslik iyi' }, k.length === 1 ? `🏆 ${ad(c, k[0])} ${k[0] === c.ben.id ? 'kazandın' : 'kazandı'}!` : `🏆 Kazananlar: ${k.map((id) => ad(c, id)).join(', ')}`),
     kazananlar(c, k),
     h('div', { class: 'puanlar' }, sirali.map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
       h('span', {}, `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),

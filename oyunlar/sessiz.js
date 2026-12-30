@@ -6,8 +6,9 @@
 // Eser ya hazır listeden gelir ya da karşı takım yazar (kurucu seçer).
 
 import { karistir } from '../yardim.js';
-import { takimim, takimlariDuzenle, karistirTakimlar, takimDegistir } from './tabu.js?v=3';
-import { ESERLER, TURLER } from './sessiz-eserler.js?v=1';
+import { suan } from '../saat.js?v=1';
+import { takimim, takimlariDuzenle, karistirTakimlar, takimDegistir, siradakineGec } from './tabu.js?v=4';
+import { ESERLER, TURLER } from './sessiz-eserler.js?v=2';
 
 export { takimim, takimlariDuzenle, karistirTakimlar, takimDegistir };
 
@@ -108,7 +109,24 @@ export function eserYaz(s, id, ad, tur) {
   s.faz = 'hazir';
 }
 
-export function turuBaslat(s, id, simdi = Date.now()) {
+// Anlatıcı bağlı değilse (bkz. tabu.js). Takım değişirse eser de yeniden belirlenir.
+export function anlaticiyiGec(s, beklenen, bagli) {
+  if (s.faz !== 'hazir' && s.faz !== 'yaziliyor') return false;
+  if (s.turNo !== beklenen.turNo || s.siraTakim !== beklenen.takim || anlatici(s) !== beklenen.anlatan) return false;
+  if (bagli.includes(beklenen.anlatan)) return false;
+  siradakineGec(s, bagli);
+  if (oyunBittiMi(s)) s.faz = 'bitti';
+  else if (s.siraTakim !== beklenen.takim) turaHazirla(s);
+}
+
+// Eseri yazacak takımdan kimse bağlı değilse hazır listeden verilir.
+export function eseriUygulamaVersin(s, bagli) {
+  if (s.faz !== 'yaziliyor' || s.takimlar[1 - s.siraTakim].some((id) => bagli.includes(id))) return false;
+  s.faz = 'hazir';
+  eserCek(s);
+}
+
+export function turuBaslat(s, id, simdi = suan()) {
   if (s.faz !== 'hazir') return false;
   if (id !== anlatici(s)) throw new Error('Turu anlatıcı başlatır.');
   s.faz = 'anlatim';
@@ -128,7 +146,7 @@ function turuKapat(s, bildi, saniye) {
 }
 
 // Takım bildi: anlatıcı basar
-export function bildiler(s, id, simdi = Date.now()) {
+export function bildiler(s, id, simdi = suan()) {
   if (s.faz !== 'anlatim') return false;
   if (id !== anlatici(s)) throw new Error('"Bildiler"e anlatıcı basar.');
   const saniye = Math.max(1, Math.ceil((simdi - s.baslangic) / 1000));
@@ -143,7 +161,7 @@ export function bilemediler(s, id) {
   turuKapat(s, false);
 }
 
-export function sureBitti(s, simdi = Date.now()) {
+export function sureBitti(s, simdi = suan()) {
   if (s.faz !== 'anlatim' || simdi < s.bitis) return false;
   turuKapat(s, false);
 }

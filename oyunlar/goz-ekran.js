@@ -2,18 +2,24 @@
 
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
+import { suan } from '../saat.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './goz.js?v=3';
+import * as m from './goz.js?v=4';
 
 const CEVAP_BEKLE_MS = 9000;
+const YEDEK_BEKLE_MS = 4000; // yöneten telefon geçiremezse bu kadar sonra herkes dener
+const TEKRAR_MS = 6000;
 let sonBaglam = null;
 let sonDurum = null;
-let gonderilen = '';
-let cevapGoruldu = { no: -1, zaman: 0 };
+let sonEkran = null;
+let tetik = { anahtar: '', zaman: 0 }; // aynı geçişi sık sık denemeyelim
+let cevapGoruldu = { anahtar: '', zaman: 0 };
 let calinanSon = '';
-let yenilenenSoru = -1;
 let taslak = '';
-let taslakSoru = -1;
+let taslakSoru = '';
+
+// Her sorunun başlangıç anı başkadır: aynı oyun yeniden başlasa da önceki oyunun sorusuyla karışmaz
+const soruAnahtari = (s) => s.no + '-' + s.baslangic;
 
 // Süre bitişini ve sonraki soruya geçişi tek bir telefon yazar: kurucu (bağlı değilse ilk bağlı oyuncu)
 function yonetenMiyim(c, s) {
@@ -21,19 +27,35 @@ function yonetenMiyim(c, s) {
   return yoneten === c.ben.id;
 }
 
+// Beklenecek kimlikler: odada ve bağlı olanlar. Bağlı listesi daha gelmediyse odadaki herkes.
+function mevcutlar(c, oyuncular = c.oyuncular) {
+  const idler = oyuncular.map((o) => o.id);
+  return c.cevrimici.has(c.ben.id) ? idler.filter((id) => c.cevrimici.has(id)) : idler;
+}
+
+// Hamle yalnız ekranda görülen soruya işlesin (geç kalan istek sonraki soruya kaymasın)
+const buSoruda = (s, fn) => (s2, d) => (soruAnahtari(s2) === soruAnahtari(s) ? fn(s2, d) : false);
+
+// Geçiş yazılana kadar aralıklarla yeniden dener: tek bir ağ hatası oyunu kilitlemesin
+function gecir(c, s, gecikme, fn) {
+  if (!yonetenMiyim(c, s) && gecikme < YEDEK_BEKLE_MS) return;
+  const anahtar = s.faz + '-' + soruAnahtari(s);
+  if (tetik.anahtar === anahtar && Date.now() - tetik.zaman < TEKRAR_MS) return;
+  tetik = { anahtar, zaman: Date.now() };
+  c.hamleSirali(buSoruda(s, fn));
+}
+
 setInterval(() => {
   const c = sonBaglam;
   const s = sonDurum;
-  if (!c || !s) return;
-  const simdi = Date.now();
+  if (!c || !s || !sonEkran?.isConnected) return; // lobiye dönüldü ya da odadan çıkıldı
   if (s.faz === 'soru') {
-    if (simdi >= s.baslangic && yenilenenSoru !== s.no) {
-      yenilenenSoru = s.no;
+    const simdi = suan();
+    const geri = document.getElementById('gk-geri');
+    if (geri && simdi >= s.baslangic) { // geri sayım bitti, soruyu aç
       c.yenidenCiz();
       setTimeout(() => document.getElementById('gk-girdi')?.focus(), 50);
-    }
-    const geri = document.getElementById('gk-geri');
-    if (geri) geri.textContent = Math.max(1, Math.ceil((s.baslangic - simdi) / 1000));
+    } else if (geri) geri.textContent = Math.max(1, Math.ceil((s.baslangic - simdi) / 1000));
     const el = document.getElementById('gk-sure');
     if (el) {
       const kalan = Math.max(0, s.bitis - simdi);
@@ -41,31 +63,27 @@ setInterval(() => {
       el.querySelector('b').textContent = Math.ceil(kalan / 1000);
       el.classList.toggle('az', kalan < 5000);
     }
-    const anahtar = 'sure-' + s.no;
-    if (simdi >= s.bitis && gonderilen !== anahtar && yonetenMiyim(c, s)) {
-      gonderilen = anahtar;
-      c.hamleSirali((s2) => m.sureBitti(s2));
+    if (simdi >= s.bitis || m.herkesBitti(s, mevcutlar(c))) {
+      gecir(c, s, simdi - s.bitis, (s2, d) => m.sureBitti(s2, mevcutlar(c, d.oyuncular)));
     }
   } else if (s.faz === 'cevap') {
-    if (cevapGoruldu.no !== s.no) cevapGoruldu = { no: s.no, zaman: simdi };
-    const kalan = CEVAP_BEKLE_MS - (simdi - cevapGoruldu.zaman);
+    const anahtar = soruAnahtari(s);
+    if (cevapGoruldu.anahtar !== anahtar) cevapGoruldu = { anahtar, zaman: Date.now() };
+    const kalan = CEVAP_BEKLE_MS - (Date.now() - cevapGoruldu.zaman);
     const el = document.getElementById('gk-devam');
     if (el) el.textContent = `Sonraki soru ${Math.max(1, Math.ceil(kalan / 1000))} sn içinde…`;
-    const anahtar = 'devam-' + s.no;
-    if (kalan <= 0 && gonderilen !== anahtar && yonetenMiyim(c, s)) {
-      gonderilen = anahtar;
-      c.hamleSirali((s2) => m.devam(s2));
-    }
+    if (kalan <= 0) gecir(c, s, -kalan, (s2) => m.devam(s2));
   }
 }, 200);
 
 export function ciz(c, s) {
   sonBaglam = c;
   sonDurum = s;
-  if (s.faz === 'ayar') return ayarEkrani(c, s);
-  if (s.faz === 'soru') return soruEkrani(c, s);
-  if (s.faz === 'cevap') return cevapEkrani(c, s);
-  return bitisEkrani(c, s);
+  sonEkran = s.faz === 'ayar' ? ayarEkrani(c, s)
+    : s.faz === 'soru' ? soruEkrani(c, s)
+      : s.faz === 'cevap' ? cevapEkrani(c, s)
+        : bitisEkrani(c, s);
+  return sonEkran;
 }
 
 const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
@@ -115,6 +133,12 @@ function ayarEkrani(c, s) {
 }
 
 // ---------------------------------------------------------------- soru
+// Beklenmeyenler (çıkan, bağlantısı kopan) sayıda görünmesin; cevap verdiyse kalsın
+function sayilanlar(c, s) {
+  const mevcut = mevcutlar(c);
+  return s.oyuncular.filter((id) => mevcut.includes(id) || s.cevaplar[id] !== undefined);
+}
+
 function ust(s) {
   const q = m.mevcutSoru(s);
   return h('div', { class: 'ilerleme' },
@@ -122,26 +146,31 @@ function ust(s) {
 }
 
 function gonder(c, s) {
-  const sayi = m.sayiOku(taslak);
+  const sayi = m.sayiOku(taslak, m.ondalikliMi(m.mevcutSoru(s)));
   if (!Number.isFinite(sayi)) { c.toast('Bir sayı yaz (örn. 85,7 ya da 1.400).'); return; }
   c.ses.tik();
-  c.hamleSirali((s2) => m.cevapla(s2, c.ben.id, sayi));
+  c.hamleSirali(buSoruda(s, (s2, d) => m.cevapla(s2, c.ben.id, sayi, mevcutlar(c, d.oyuncular))));
+}
+
+// Yazılan sayının nasıl anlaşıldığı: "= 42 bin 195" ya da "= 42,195"
+function onizlemeYaz(q) {
+  const n = m.sayiOku(taslak, m.ondalikliMi(q));
+  return Number.isFinite(n) && q.tip !== 'yil' && (n >= 1000 || /[.,]/.test(taslak)) ? '= ' + m.sayiAcik(n) : '';
 }
 
 function soruEkrani(c, s) {
-  const simdi = Date.now();
+  const simdi = suan();
   const q = m.mevcutSoru(s);
   const oyuncu = s.oyuncular.includes(c.ben.id);
   const cevabim = s.cevaplar[c.ben.id];
   const verenler = s.oyuncular.filter((id) => s.cevaplar[id] !== undefined);
-  if (taslakSoru !== s.no) { taslakSoru = s.no; taslak = ''; }
+  if (taslakSoru !== soruAnahtari(s)) { taslakSoru = soruAnahtari(s); taslak = ''; }
 
   if (simdi < s.baslangic) {
     return h('div', { class: 'sayfa bq-sayfa' }, ust(s),
       h('div', { class: 'bq-hazir' }, h('small', {}, katYazi(q.kategori)), h('b', { id: 'gk-geri' }, Math.ceil((s.baslangic - simdi) / 1000))));
   }
   const kalan = Math.max(0, s.bitis - simdi);
-  const onizleme = m.sayiOku(taslak);
   return h('div', { class: 'sayfa bq-sayfa' },
     ust(s),
     h('div', { id: 'gk-sure', class: 'tb-sure' },
@@ -159,16 +188,15 @@ function soruEkrani(c, s) {
               oninput: (e) => {
                 taslak = e.target.value;
                 const o = document.getElementById('gk-onizleme');
-                const n = m.sayiOku(taslak);
-                if (o) o.textContent = Number.isFinite(n) && q.tip !== 'yil' && n >= 1000 ? '= ' + m.sayiYaz(n) : '';
+                if (o) o.textContent = onizlemeYaz(q);
               },
             }),
             q.birim ? h('span', { class: 'gk-birim' }, q.birim) : null),
-          h('small', { id: 'gk-onizleme', class: 'gk-onizleme' }, Number.isFinite(onizleme) && q.tip !== 'yil' && onizleme >= 1000 ? '= ' + m.sayiYaz(onizleme) : ''),
+          h('small', { id: 'gk-onizleme', class: 'gk-onizleme' }, onizlemeYaz(q)),
           h('button', { type: 'submit', class: 'dugme birincil genis' }, 'Tahminimi gönder')),
-    h('div', { class: 'bekleme' }, s.oyuncular.map((id) =>
+    h('div', { class: 'bekleme' }, sayilanlar(c, s).map((id) =>
       h('div', { class: 'bekleyen' + (s.cevaplar[id] !== undefined ? ' tamam' : '') }, avatar(c.kisi(id), { kucuk: true }), s.cevaplar[id] !== undefined ? '✓' : '…'))),
-    h('p', { class: 'ipucu ortali' }, `${verenler.length}/${s.oyuncular.length} kişi tahmin etti`),
+    h('p', { class: 'ipucu ortali' }, `${verenler.length}/${sayilanlar(c, s).length} kişi tahmin etti`),
   );
 }
 
@@ -244,7 +272,7 @@ function cevapEkrani(c, s) {
   const q = m.mevcutSoru(s);
   const son = s.gecmis[s.gecmis.length - 1];
   const kazandim = son.kazanc[c.ben.id] || 0;
-  const anahtar = 'gk-' + s.no;
+  const anahtar = 'gk-' + soruAnahtari(s);
   if (calinanSon !== anahtar && s.oyuncular.includes(c.ben.id)) { calinanSon = anahtar; kazandim >= 600 ? c.ses.dogru() : kazandim ? c.ses.bildirim() : c.ses.yanlis(); }
   const yakinlik = [...s.oyuncular].sort((a, b) => (son.kazanc[b] || 0) - (son.kazanc[a] || 0));
   const sira = m.siralama(s);
@@ -267,11 +295,11 @@ function cevapEkrani(c, s) {
           h('small', { class: 'soluk' }, t === undefined ? 'cevap yok' : degerYaz(q, t)),
           h('b', { class: tam ? 'gk-tam' : '' }, son.kazanc[id] ? `+${son.kazanc[id]}` : '0'));
       })),
-    h('div', { class: 'puanlar' }, sira.slice(0, 8).map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
-      h('span', {}, `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
+    h('div', { class: 'puanlar' }, sira.slice(0, 8).map((id) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
+      h('span', {}, `${m.siraNo(s, id)}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
       h('b', {}, s.puan[id])))),
     h('p', { id: 'gk-devam', class: 'ipucu ortali' }, 'Sonraki soru birazdan…'),
-    kurucuMu(c) ? dugme('Hemen geç ▶', () => c.hamle((s2) => m.devam(s2)), 'genis') : null,
+    kurucuMu(c) ? dugme('Hemen geç ▶', () => c.hamle(buSoruda(s, (s2) => m.devam(s2))), 'genis') : null,
   );
 }
 
@@ -280,22 +308,23 @@ function bitisEkrani(c, s) {
   const sira = m.siralama(s);
   const ilk = sira[0];
   const birinciler = sira.filter((id) => s.puan[id] === s.puan[ilk]);
-  const anahtar = 'gk-bitti-' + s.sorulan.length;
+  const anahtar = 'gk-bitti-' + soruAnahtari(s);
   if (calinanSon !== anahtar && s.oyuncular.includes(c.ben.id)) { calinanSon = anahtar; s.puan[c.ben.id] === s.puan[ilk] ? c.ses.kazandi() : c.ses.bildirim(); }
   return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'sonuc-baslik iyi' }, birinciler.length > 1 ? `🤝 Berabere: ${birinciler.map((id) => ad(c, id)).join(' & ')}` : `🏆 ${ad(c, ilk)} kazandı!`),
+    h('div', { class: 'sonuc-baslik iyi' }, birinciler.length > 1 ? `🤝 Berabere: ${birinciler.map((id) => ad(c, id)).join(' & ')}` : ilk === c.ben.id ? '🏆 Sen kazandın!' : `🏆 ${ad(c, ilk)} kazandı!`),
     kazananlar(c, birinciler),
-    h('div', { class: 'puanlar' }, sira.map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
-      h('span', {}, i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }),
+    h('div', { class: 'puanlar' }, sira.map((id) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
+      h('span', {}, ['🥇', '🥈', '🥉'][m.siraNo(s, id) - 1] || `${m.siraNo(s, id)}.`), avatar(c.kisi(id), { kucuk: true }),
       h('span', { class: 'esnek' }, ad(c, id)),
       s.tamSayisi[id] ? h('small', { class: 'soluk' }, `${s.tamSayisi[id]} tam isabet`) : null,
       h('b', {}, s.puan[id])))),
     h('div', { class: 'kutu' }, h('h3', {}, 'Sorular'),
       s.gecmis.map((g, i) => {
         const q = m.mevcutSoru({ sorular: s.sorular, no: i });
-        const enIyi = [...s.oyuncular].sort((a, b) => g.kazanc[b] - g.kazanc[a])[0];
+        const enCok = Math.max(...s.oyuncular.map((id) => g.kazanc[id]));
+        const enYakin = s.oyuncular.filter((id) => g.kazanc[id] === enCok).map((id) => (id === c.ben.id ? 'sen' : ad(c, id)));
         return h('div', { class: 'gk-ozet' }, h('span', {}, q.soru),
-          h('small', { class: 'soluk' }, `Cevap: ${degerYaz(q, q.cevap)}`, g.kazanc[enIyi] ? ` · en yakın ${ad(c, enIyi)}` : ''));
+          h('small', { class: 'soluk' }, `Cevap: ${degerYaz(q, q.cevap)}`, enCok ? ` · en yakın: ${enYakin.join(', ')}` : ''));
       })),
     kurucuMu(c)
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')

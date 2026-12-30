@@ -5,7 +5,8 @@
 // Gece herkes telefonundan bir seçim yapar (köylüler de "şüphelendiği" kişiyi seçer; böylece kimin özel rolü
 // olduğu telefon kullanımından anlaşılmaz).
 
-import { karistir } from '../yardim.js';
+import { karistir, belirtme } from '../yardim.js';
+import { suan } from '../saat.js?v=1';
 
 export const BILGI = {
   id: 'vampir',
@@ -93,6 +94,7 @@ export function basla(s, oyuncular) {
   const dagit = karistir(roller);
   Object.assign(s, {
     faz: 'rol',
+    kimlik: Math.random().toString(36).slice(2), // eski oyundan kalan "atla" bu oyuna işlemesin
     oyuncular: idler.map((id, i) => ({ id, rol: dagit[i], canli: true })),
     anlatici: s.ayar.yonetim === 'anlatici' ? s.ayar.anlatici : null,
     kisiler: Object.fromEntries(oyuncular.map((o) => [o.id, { ad: o.ad, renk: o.renk }])),
@@ -129,6 +131,25 @@ function olay(s, metin) {
 const ad = (s, id) => s.kisiler[id]?.ad || '?';
 function rolEki(s, id) {
   return s.ayar.rolAcik ? ` (${ROLLER[rolu(s, id)].ad})` : '';
+}
+
+// ---------------------------------------------------------------- bekleyenleri atlama
+export function beklenenler(s) {
+  if (s.faz === 'rol') return s.oyuncular.filter((o) => !s.gordu.includes(o.id));
+  if (s.faz === 'gece') return canlilar(s).filter((o) => !s.gece.secim[o.id]);
+  if (s.faz === 'oylama') return canlilar(s).filter((o) => !s.oylar[o.id]);
+  return [];
+}
+
+export const adim = (s) => `${s.kimlik}-${s.gun}-${s.faz}`;
+
+// beklenen: düğmeye basıldığı andaki adım. Aynı adım iki kez atlanamaz.
+export function atla(s, beklenen) {
+  if (!s.oyuncular || adim(s) !== beklenen) return false;
+  if (s.faz === 'rol') return geceyiBaslat(s);
+  if (s.faz === 'gece') return geceyiBitir(s);
+  if (s.faz === 'oylama') return oylamayiBitir(s);
+  return false;
 }
 
 // ---------------------------------------------------------------- rol kartı
@@ -209,7 +230,7 @@ export function geceyiBitir(s, id) {
 }
 
 // ---------------------------------------------------------------- avcı
-function avciyiBekle(s, id, simdi = Date.now()) {
+function avciyiBekle(s, id, simdi = suan()) {
   s.avci = { id, bitis: simdi + AVCI_SURE * 1000 };
 }
 
@@ -220,7 +241,7 @@ export function avciAtes(s, id, hedef, { yetkili = false } = {}) {
   if (hedef != null) {
     if (!canliMi(s, hedef)) throw new Error('Bu kişi oyunda değil.');
     kim(s, hedef).canli = false;
-    olay(s, `Avcı ${ad(s, s.avci.id)} ölürken ${ad(s, hedef)}${rolEki(s, hedef)} kişisini de götürdü.`);
+    olay(s, `Avcı ${ad(s, s.avci.id)} ölürken ${belirtme(ad(s, hedef))}${rolEki(s, hedef)} de götürdü.`);
     s.avciVurdu = { avci: s.avci.id, hedef, gun: s.gun };
   }
   s.avci = null;
@@ -230,7 +251,7 @@ export function avciAtes(s, id, hedef, { yetkili = false } = {}) {
 }
 
 // ---------------------------------------------------------------- gündüz
-export function gunduzeGec(s, id, simdi = Date.now()) {
+export function gunduzeGec(s, id, simdi = suan()) {
   if (s.faz !== 'sabah') return false;
   if (s.avci) throw new Error('Önce avcı hedefini seçmeli.');
   if (!otomatik(s) && !yonetici(s, id)) throw new Error('Günü anlatıcı başlatır.');
@@ -278,7 +299,7 @@ export function oylamayiBitir(s, id) {
     return;
   }
   kim(s, asilan).canli = false;
-  olay(s, `${s.gun}. gün köy ${ad(s, asilan)}${rolEki(s, asilan)} kişisini astı.`);
+  olay(s, `${s.gun}. gün köy ${belirtme(ad(s, asilan))}${rolEki(s, asilan)} astı.`);
   if (rolu(s, asilan) === 'deli') {
     s.kazanan = 'deli';
     s.deliKazanan = asilan;
@@ -306,7 +327,7 @@ export function kazandiMi(s, id) {
 }
 
 // Süresi dolan avcı: yöneten telefon kimseyi götürmeden geçer
-export function avciSuresiDoldu(s, simdi = Date.now()) {
+export function avciSuresiDoldu(s, simdi = suan()) {
   if (!s.avci || simdi < s.avci.bitis) return false;
   avciAtes(s, null, null, { yetkili: true });
 }

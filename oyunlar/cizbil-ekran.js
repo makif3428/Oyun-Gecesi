@@ -5,7 +5,8 @@
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './cizbil.js?v=4';
+import { suan } from '../saat.js?v=1';
+import * as m from './cizbil.js?v=5';
 
 const RENKLER = ['#1d1d1f', '#e63946', '#1d6fe0', '#2a9d4b', '#f4b400', '#8b5a2b', '#ff7eb6'];
 const KALINLIK = [['İnce', 6], ['Orta', 14], ['Kalın', 30]];
@@ -25,7 +26,9 @@ const galeri = new Map();   // turAnahtar -> { resim, kelime, cizen, zor } (bu t
 let galeriOyunu = null;
 let taslak = '';
 let calinan = '';
-let otoBitir = '';
+const tetik = { anahtar: '', zaman: 0 }; // süre bitişini sık sık denemeyelim
+const YEDEK_BEKLE_MS = 2500; // yazacak telefon yazamadıysa bu kadar sonra herkes dener
+const TEKRAR_MS = 2000;
 let ipucuAcildi = '';
 let dinlemeKapat = null;
 
@@ -220,15 +223,24 @@ function sureYazi(ms) { return String(Math.max(0, Math.ceil(ms / 1000))); }
 setInterval(() => {
   const el = document.getElementById('cb-sure');
   if (!el || !sonBaglam || !sonDurum || sonDurum.faz !== 'ciz') return;
-  const kalan = sonDurum.bitis - Date.now();
+  const kalan = sonDurum.bitis - suan();
   el.textContent = sureYazi(kalan);
   el.classList.toggle('az', kalan < 15000);
   if (kalan < sonDurum.ayar.sure * 400 && ipucuAcildi !== sonDurum.turAnahtar) { ipucuAcildi = sonDurum.turAnahtar; sonBaglam.yenidenCiz(); }
-  if (kalan <= 0 && otoBitir !== sonDurum.turAnahtar) {
-    otoBitir = sonDurum.turAnahtar;
-    sonBaglam.hamleSirali((s2) => m.sureDoldu(s2, Date.now()));
-  }
+  if (kalan <= 0) sureBitir(sonBaglam, sonDurum, -kalan);
 }, 250);
+
+// Süre dolunca turu öncelikle kurucu (çevrimdışıysa bağlı ilk oyuncu) bitirir. Yazılamazsa (ağ hatası)
+// tur 'ciz' kalır ve aralıklarla yeniden denenir. Anahtar tura özel rastgele, oyunlar arasında çakışmaz.
+function sureBitir(c, s, gecen) {
+  const yoneten = c.cevrimici.has(c.kurucu) ? c.kurucu : s.katilimcilar.find((id) => c.cevrimici.has(id));
+  if (yoneten !== c.ben.id && gecen < YEDEK_BEKLE_MS) return;
+  const simdi = Date.now();
+  if (tetik.anahtar === s.turAnahtar && simdi - tetik.zaman < TEKRAR_MS) return;
+  tetik.anahtar = s.turAnahtar; tetik.zaman = simdi;
+  const tur = s.turAnahtar;
+  c.hamleSirali((s2) => (s2.turAnahtar === tur ? m.sureDoldu(s2) : false));
+}
 
 function maske(kelime, harfAc) {
   return h('div', { class: 'maske' }, [...kelime].map((ch, i) =>
@@ -290,20 +302,22 @@ function ayarEkrani(c, s) {
 // ---------------------------------------------------------------- kelime seçimi
 function secEkrani(c, s) {
   const benim = s.cizen === c.ben.id;
-  const cizenOdada = c.oyuncular.some((o) => o.id === s.cizen);
+  // Kelimeyi yalnız çizen seçebilir: odadan çıktıysa ya da telefonu kapalıysa herkes turu atlayabilir.
+  const cizenBurada = c.oyuncular.some((o) => o.id === s.cizen) && c.cevrimici.has(s.cizen);
+  const atla = () => c.hamle((s2) => (s2.faz === 'sec' && s2.turAnahtar === s.turAnahtar ? m.turBitir(s2) : false));
   return h('div', { class: 'sayfa' },
     ust(s, null),
     benim
       ? [h('div', { class: 'sonuc-baslik giris-anim' }, 'Sıra sende! Ne çizmek istersin? ✏️'),
         h('div', { class: 'secenekler' }, m.secenekler(s).map((o) => h('button', {
           type: 'button', class: 'secenek buyuk-secenek' + (o.z ? ' zor' : ''),
-          onclick: () => { c.ses.tik(); c.hamle((s2) => m.kelimeSec(s2, c.ben.id, o.k, Date.now())); },
+          onclick: () => { c.ses.tik(); c.hamle((s2) => m.kelimeSec(s2, c.ben.id, o.k)); },
         }, o.k, o.z ? h('span', { class: 'zor-etiket' }, '🔥 Zor · +1') : null)))]
       : h('div', { class: 'ortali' },
         avatar(c.kisi(s.cizen)),
         h('div', { class: 'sonuc-baslik' }, `${c.kisi(s.cizen).ad} kelime seçiyor…`),
         h('div', { class: 'nokta-yukleme' }, h('i'), h('i'), h('i')),
-        !cizenOdada ? dugme('Bu turu geç', () => c.hamle((s2) => m.turBitir(s2)), 'hayalet') : null),
+        !cizenBurada ? dugme('Bu turu atla', atla, 'hayalet') : null),
   );
 }
 
@@ -360,7 +374,7 @@ function cizEkrani(c, s) {
   const benim = s.cizen === c.ben.id;
   const izleyici = !s.katilimcilar.includes(c.ben.id);
   const bildim = s.bilenler.includes(c.ben.id);
-  const harfAc = s.bitis - Date.now() < s.ayar.sure * 400;
+  const harfAc = s.bitis - suan() < s.ayar.sure * 400;
   const cizenOdada = c.oyuncular.some((o) => o.id === s.cizen);
   const mevcutlar = c.oyuncular.map((o) => o.id);
 
@@ -380,7 +394,7 @@ function cizEkrani(c, s) {
   else ustBilgi = h('div', { class: 'cizen-serit' }, avatar(c.kisi(s.cizen), { kucuk: true }), ` ${c.kisi(s.cizen).ad} çiziyor`, maske(s.kelime, harfAc), s.zor ? h('span', { class: 'zor-etiket' }, '🔥') : null);
 
   return h('div', { class: 'sayfa cizim-sayfa' },
-    ust(s, h('span', { id: 'cb-sure', class: 'sayac' }, sureYazi(s.bitis - Date.now()))),
+    ust(s, h('span', { id: 'cb-sure', class: 'sayac' }, sureYazi(s.bitis - suan()))),
     ustBilgi,
     h('div', { class: 'tuval-cerceve' + (benim ? ' aktif' : '') }, tuval),
     benim ? araclar(c) : null,

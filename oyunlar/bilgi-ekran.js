@@ -2,17 +2,23 @@
 
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
+import { suan } from '../saat.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './bilgi.js?v=5';
+import * as m from './bilgi.js?v=6';
 
 const HARFLER = ['A', 'B', 'C', 'D'];
 const CEVAP_BEKLE_MS = 6000;
+const YEDEK_BEKLE_MS = 4000; // yöneten telefon geçiremezse bu kadar sonra herkes dener
+const TEKRAR_MS = 6000;
 let sonBaglam = null;
 let sonDurum = null;
-let gonderilen = '';
-let cevapGoruldu = { no: -1, zaman: 0 };
+let sonEkran = null;
+let tetik = { anahtar: '', zaman: 0 }; // aynı geçişi sık sık denemeyelim
+let cevapGoruldu = { anahtar: '', zaman: 0 };
 let calinanSon = '';
-let yenilenenSoru = -1;
+
+// Her sorunun başlangıç anı başkadır: aynı oyun yeniden başlasa da önceki oyunun sorusuyla karışmaz
+const soruAnahtari = (s) => s.no + '-' + s.baslangic;
 
 // Süre bitişini ve sonraki soruya geçişi tek bir telefon yazar: kurucu (bağlı değilse ilk bağlı oyuncu)
 function yonetenMiyim(c, s) {
@@ -20,15 +26,34 @@ function yonetenMiyim(c, s) {
   return yoneten === c.ben.id;
 }
 
+// Beklenecek kimlikler: odada ve bağlı olanlar. Bağlı listesi daha gelmediyse odadaki herkes.
+function mevcutlar(c, oyuncular = c.oyuncular) {
+  const idler = oyuncular.map((o) => o.id);
+  return c.cevrimici.has(c.ben.id) ? idler.filter((id) => c.cevrimici.has(id)) : idler;
+}
+
+// Hamle yalnız ekranda görülen soruya işlesin (geç kalan istek sonraki soruya kaymasın)
+const buSoruda = (s, fn) => (s2, d) => (soruAnahtari(s2) === soruAnahtari(s) ? fn(s2, d) : false);
+
+// Geçiş yazılana kadar aralıklarla yeniden dener: tek bir ağ hatası oyunu kilitlemesin
+function gecir(c, s, gecikme, fn) {
+  if (!yonetenMiyim(c, s) && gecikme < YEDEK_BEKLE_MS) return;
+  const anahtar = s.faz + '-' + soruAnahtari(s);
+  if (tetik.anahtar === anahtar && Date.now() - tetik.zaman < TEKRAR_MS) return;
+  tetik = { anahtar, zaman: Date.now() };
+  c.hamleSirali(buSoruda(s, fn));
+}
+
 setInterval(() => {
   const c = sonBaglam;
   const s = sonDurum;
-  if (!c || !s) return;
-  const simdi = Date.now();
+  if (!c || !s || !sonEkran?.isConnected) return; // lobiye dönüldü ya da odadan çıkıldı
   if (s.faz === 'soru') {
-    if (simdi >= s.baslangic && yenilenenSoru !== s.no) { yenilenenSoru = s.no; c.yenidenCiz(); }
+    const simdi = suan();
     const geri = document.getElementById('bq-geri');
-    if (geri) geri.textContent = Math.max(1, Math.ceil((s.baslangic - simdi) / 1000));
+    if (geri && simdi >= s.baslangic) { // geri sayım bitti, soruyu aç
+      c.yenidenCiz();
+    } else if (geri) geri.textContent = Math.max(1, Math.ceil((s.baslangic - simdi) / 1000));
     const el = document.getElementById('bq-sure');
     if (el) {
       const kalan = Math.max(0, s.bitis - simdi);
@@ -36,31 +61,27 @@ setInterval(() => {
       el.querySelector('b').textContent = Math.ceil(kalan / 1000);
       el.classList.toggle('az', kalan < 5000);
     }
-    const anahtar = 'sure-' + s.no;
-    if (simdi >= s.bitis && gonderilen !== anahtar && yonetenMiyim(c, s)) {
-      gonderilen = anahtar;
-      c.hamleSirali((s2) => m.sureBitti(s2));
+    if (simdi >= s.bitis || m.herkesBitti(s, mevcutlar(c))) {
+      gecir(c, s, simdi - s.bitis, (s2, d) => m.sureBitti(s2, mevcutlar(c, d.oyuncular)));
     }
   } else if (s.faz === 'cevap') {
-    if (cevapGoruldu.no !== s.no) cevapGoruldu = { no: s.no, zaman: simdi };
-    const kalan = CEVAP_BEKLE_MS - (simdi - cevapGoruldu.zaman);
+    const anahtar = soruAnahtari(s);
+    if (cevapGoruldu.anahtar !== anahtar) cevapGoruldu = { anahtar, zaman: Date.now() };
+    const kalan = CEVAP_BEKLE_MS - (Date.now() - cevapGoruldu.zaman);
     const el = document.getElementById('bq-devam');
     if (el) el.textContent = `Sonraki soru ${Math.max(1, Math.ceil(kalan / 1000))} sn içinde…`;
-    const anahtar = 'devam-' + s.no;
-    if (kalan <= 0 && gonderilen !== anahtar && yonetenMiyim(c, s)) {
-      gonderilen = anahtar;
-      c.hamleSirali((s2) => m.devam(s2));
-    }
+    if (kalan <= 0) gecir(c, s, -kalan, (s2) => m.devam(s2));
   }
 }, 200);
 
 export function ciz(c, s) {
   sonBaglam = c;
   sonDurum = s;
-  if (s.faz === 'ayar') return ayarEkrani(c, s);
-  if (s.faz === 'soru') return soruEkrani(c, s);
-  if (s.faz === 'cevap') return cevapEkrani(c, s);
-  return bitisEkrani(c, s);
+  sonEkran = s.faz === 'ayar' ? ayarEkrani(c, s)
+    : s.faz === 'soru' ? soruEkrani(c, s)
+      : s.faz === 'cevap' ? cevapEkrani(c, s)
+        : bitisEkrani(c, s);
+  return sonEkran;
 }
 
 const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
@@ -113,6 +134,12 @@ function ayarEkrani(c, s) {
 }
 
 // ---------------------------------------------------------------- soru
+// Beklenmeyenler (çıkan, bağlantısı kopan) sayıda görünmesin; cevap verdiyse kalsın
+function sayilanlar(c, s) {
+  const mevcut = mevcutlar(c);
+  return s.oyuncular.filter((id) => mevcut.includes(id) || s.cevaplar[id] !== undefined);
+}
+
 function ust(s) {
   const q = m.mevcutSoru(s);
   return h('div', { class: 'ilerleme' },
@@ -121,7 +148,7 @@ function ust(s) {
 }
 
 function soruEkrani(c, s) {
-  const simdi = Date.now();
+  const simdi = suan();
   const q = m.mevcutSoru(s);
   const oyuncu = s.oyuncular.includes(c.ben.id);
   const cevabim = s.cevaplar[c.ben.id];
@@ -142,11 +169,11 @@ function soruEkrani(c, s) {
       type: 'button',
       class: `bq-sik bq-${i}` + (cevabim ? (cevabim.sik === i ? ' secili' : ' soluk') : ''),
       disabled: !oyuncu || !!cevabim,
-      onclick: () => { c.ses.tik(); c.hamleSirali((s2) => m.cevapla(s2, c.ben.id, i)); },
+      onclick: () => { c.ses.tik(); c.hamleSirali(buSoruda(s, (s2, d) => m.cevapla(s2, c.ben.id, i, mevcutlar(c, d.oyuncular)))); },
     }, h('span', { class: 'bq-harf' }, HARFLER[i]), h('span', { class: 'esnek' }, sik)))),
     h('p', { class: 'ipucu ortali' },
       !oyuncu ? 'Bu oyuna sonradan geldin, izliyorsun.' : cevabim ? 'Cevabın alındı! ' : '',
-      `${verenler}/${s.oyuncular.length} kişi cevapladı`),
+      `${verenler}/${sayilanlar(c, s).length} kişi cevapladı`),
   );
 }
 
@@ -156,7 +183,7 @@ function cevapEkrani(c, s) {
   const son = s.gecmis[s.gecmis.length - 1];
   const benim = son.cevaplar[c.ben.id];
   const kazandim = son.kazanc[c.ben.id] || 0;
-  const anahtar = 'bq-' + s.no;
+  const anahtar = 'bq-' + soruAnahtari(s);
   if (calinanSon !== anahtar && s.oyuncular.includes(c.ben.id)) { calinanSon = anahtar; kazandim ? c.ses.dogru() : c.ses.yanlis(); }
   const kimler = (i) => s.oyuncular.filter((id) => son.cevaplar[id]?.sik === i);
   const sira = m.siralama(s);
@@ -171,12 +198,12 @@ function cevapEkrani(c, s) {
     s.oyuncular.includes(c.ben.id)
       ? h('div', { class: 'bq-sonuc' + (kazandim ? ' iyi' : '') }, kazandim ? `Doğru! +${kazandim}` : benim ? 'Yanlış 😕' : 'Süre doldu ⏰')
       : null,
-    h('div', { class: 'puanlar' }, sira.slice(0, 8).map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
-      h('span', {}, `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
+    h('div', { class: 'puanlar' }, sira.slice(0, 8).map((id) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
+      h('span', {}, `${m.siraNo(s, id)}.`), avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
       son.kazanc[id] ? h('small', { class: 'bq-artis' }, `+${son.kazanc[id]}`) : null,
       h('b', {}, s.puan[id])))),
     h('p', { id: 'bq-devam', class: 'ipucu ortali' }, 'Sonraki soru birazdan…'),
-    kurucuMu(c) ? dugme('Hemen geç ▶', () => c.hamle((s2) => m.devam(s2)), 'genis') : null,
+    kurucuMu(c) ? dugme('Hemen geç ▶', () => c.hamle(buSoruda(s, (s2) => m.devam(s2))), 'genis') : null,
   );
 }
 
@@ -184,14 +211,14 @@ function cevapEkrani(c, s) {
 function bitisEkrani(c, s) {
   const sira = m.siralama(s);
   const ilk = sira[0];
-  const anahtar = 'bq-bitti-' + s.sorulan.length;
+  const anahtar = 'bq-bitti-' + soruAnahtari(s);
   if (calinanSon !== anahtar && s.oyuncular.includes(c.ben.id)) { calinanSon = anahtar; s.puan[c.ben.id] === s.puan[ilk] ? c.ses.kazandi() : c.ses.bildirim(); }
   const birinciler = sira.filter((id) => s.puan[id] === s.puan[ilk]);
   return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'sonuc-baslik iyi' }, birinciler.length > 1 ? `🤝 Berabere: ${birinciler.map((id) => ad(c, id)).join(' & ')}` : `🏆 ${ad(c, ilk)} kazandı!`),
+    h('div', { class: 'sonuc-baslik iyi' }, birinciler.length > 1 ? `🤝 Berabere: ${birinciler.map((id) => ad(c, id)).join(' & ')}` : ilk === c.ben.id ? '🏆 Sen kazandın!' : `🏆 ${ad(c, ilk)} kazandı!`),
     kazananlar(c, birinciler),
-    h('div', { class: 'puanlar' }, sira.map((id, i) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
-      h('span', {}, i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`), avatar(c.kisi(id), { kucuk: true }),
+    h('div', { class: 'puanlar' }, sira.map((id) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
+      h('span', {}, ['🥇', '🥈', '🥉'][m.siraNo(s, id) - 1] || `${m.siraNo(s, id)}.`), avatar(c.kisi(id), { kucuk: true }),
       h('span', { class: 'esnek' }, ad(c, id)),
       h('small', { class: 'soluk' }, `${s.dogruSayisi[id]}/${s.sorular.length} doğru`),
       h('b', {}, s.puan[id])))),

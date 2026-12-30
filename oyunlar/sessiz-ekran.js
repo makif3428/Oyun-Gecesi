@@ -3,12 +3,14 @@
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './sessiz.js?v=2';
+import { suan } from '../saat.js?v=1';
+import * as m from './sessiz.js?v=3';
 
 const TAKIM_RENK = ['#ec5a45', '#5b9cf0'];
 let sonBaglam = null;
 let sonDurum = null;
-let bitenTur = -1;
+let tetik = { anahtar: '', zaman: 0 }; // süre bitişi: hata olursa yeniden dene
+const TEKRAR_MS = 6000;
 let calinanSon = '';
 let taslak = { ad: '', tur: null };
 
@@ -17,7 +19,7 @@ setInterval(() => {
   const c = sonBaglam;
   const s = sonDurum;
   if (!c || !s || s.faz !== 'anlatim') return;
-  const gecen = (Date.now() - s.baslangic) / 1000;
+  const gecen = (suan() - s.baslangic) / 1000;
   const kalan = Math.max(0, m.SURE - gecen);
   const el = document.getElementById('ss-sure');
   if (el) {
@@ -30,14 +32,7 @@ setInterval(() => {
     if (dog) dog.textContent = `✓ Bildiler (+${p || 0})`;
     el.dataset.dilim = p;
   }
-  // Süre bitişini anlatıcının telefonu yazar; o bağlı değilse kurucu
-  const anlatan = m.anlatici(s);
-  const yazan = c.cevrimici.has(anlatan) ? anlatan : c.kurucu;
-  if (kalan <= 0 && bitenTur !== s.turNo && yazan === c.ben.id) {
-    bitenTur = s.turNo;
-    c.ses.bildirim();
-    c.hamleSirali((s2) => m.sureBitti(s2));
-  }
+  if (kalan <= 0) sureyiBitir(c, s, `${s.turNo}-${s.baslangic}`);
 }, 250);
 
 export function ciz(c, s) {
@@ -53,6 +48,31 @@ export function ciz(c, s) {
 
 const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
 const kurucuMu = (c) => c.kurucu === c.ben.id;
+const bagliOlanlar = (c, oyuncular = c.oyuncular) => oyuncular.filter((o) => c.cevrimici.has(o.id)).map((o) => o.id);
+
+// Süre bitişini anlatıcının telefonu yazar; o bağlı değilse bağlı ilk oyuncu
+function sureyiBitir(c, s, anahtar) {
+  const bagli = bagliOlanlar(c);
+  const anlatan = m.anlatici(s);
+  if ((bagli.includes(anlatan) ? anlatan : bagli[0]) !== c.ben.id) return;
+  const simdi = Date.now();
+  if (tetik.anahtar !== anahtar) c.ses.bildirim();
+  else if (simdi - tetik.zaman < TEKRAR_MS) return;
+  tetik = { anahtar, zaman: simdi };
+  c.hamleSirali((s2) => m.sureBitti(s2));
+}
+
+// .dugme tek satır; uzun uyarı yazıları dar ekranda taşmasın
+const sarDugme = (el) => { el.style.whiteSpace = 'normal'; return el; };
+
+function gecDugmesi(c, s) {
+  const anlatan = m.anlatici(s);
+  const bagli = bagliOlanlar(c);
+  if (!bagli.includes(c.ben.id) || bagli.includes(anlatan)) return null;
+  const beklenen = { turNo: s.turNo, takim: s.siraTakim, anlatan };
+  return sarDugme(dugme(`${anlatan ? c.kisi(anlatan).ad : 'Anlatıcı'} bağlı değil, sıradakine geç`,
+    () => c.hamle((s2, d) => m.anlaticiyiGec(s2, beklenen, bagliOlanlar(c, d.oyuncular))), 'birincil genis'));
+}
 const turYazi = (t) => `${m.TURLER[t].simge} ${m.TURLER[t].ad}`;
 
 function cipler(liste, aktif, sec, kilitli) {
@@ -147,8 +167,11 @@ function yaziEkrani(c, s) {
       h('div', { class: 'tb-hazir', style: { '--takim': TAKIM_RENK[1 - t] } },
         h('small', {}, `${m.TAKIM_ADLARI[1 - t]} takım seçiyor`),
         h('h2', { class: 'sifir' }, 'Karşı takım ne anlatılacağını yazıyor…'),
-        h('p', { class: 'ipucu' }, `Sonra ${ad(c, anlatan)} anlatacak.`)),
-      h('div', { class: 'nokta-yukleme' }, h('i'), h('i'), h('i')));
+        h('p', { class: 'ipucu' }, anlatan === c.ben.id ? 'Sonra sen anlatacaksın.' : `Sonra ${c.kisi(anlatan).ad} anlatacak.`)),
+      h('div', { class: 'nokta-yukleme' }, h('i'), h('i'), h('i')),
+      gecDugmesi(c, s),
+      bagliOlanlar(c).some((id) => m.takimim(s, id) === 1 - t) ? null
+        : sarDugme(dugme('Karşı takım bağlı değil, eseri uygulama versin', () => c.hamle((s2, d) => m.eseriUygulamaVersin(s2, bagliOlanlar(c, d.oyuncular))), 'genis')));
   }
   const gonder = () => {
     if (!taslak.tur) { c.toast('Türünü seç.'); return; }
@@ -168,6 +191,7 @@ function yaziEkrani(c, s) {
       cipler(Object.keys(m.TURLER).map((tt) => [tt, turYazi(tt)]), taslak.tur, (tt) => { taslak.tur = tt; c.yenidenCiz(); }),
     ),
     dugme('Gönder ✓', gonder, 'birincil genis'),
+    gecDugmesi(c, s),
   );
 }
 
@@ -190,6 +214,7 @@ function hazirEkrani(c, s) {
     benim
       ? dugme('▶ Başlat (60 sn)', () => { c.ses.tik(); c.hamle((s2) => m.turuBaslat(s2, c.ben.id)); }, 'birincil genis')
       : h('div', { class: 'nokta-yukleme' }, h('i'), h('i'), h('i')),
+    gecDugmesi(c, s),
   );
 }
 
@@ -199,7 +224,7 @@ function anlatimEkrani(c, s) {
   const benim = anlatan === c.ben.id;
   const takimim = m.takimim(s, c.ben.id);
   const t = s.siraTakim;
-  const gecen = (Date.now() - s.baslangic) / 1000;
+  const gecen = (suan() - s.baslangic) / 1000;
   const kalan = Math.max(0, m.SURE - gecen);
   const p = m.puanHesapla(Math.max(1, Math.ceil(gecen)));
   const sure = h('div', { id: 'ss-sure', class: 'tb-sure ss-sure', 'data-dilim': p },
@@ -209,7 +234,7 @@ function anlatimEkrani(c, s) {
   const eserKarti = () => h('div', { class: 'tb-kart yeni' },
     h('div', { class: 'ss-tur' }, turYazi(s.eser.tur)),
     h('div', { class: 'tb-kelime' }, s.eser.ad),
-    s.eser.yazan ? h('p', { class: 'ss-yazan' }, `${ad(c, s.eser.yazan)} yazdı`) : null);
+    s.eser.yazan ? h('p', { class: 'ss-yazan' }, s.eser.yazan === c.ben.id ? 'Sen yazdın' : `${c.kisi(s.eser.yazan).ad} yazdı`) : null);
 
   let govde;
   if (benim) {
@@ -249,7 +274,7 @@ function turSonuEkrani(c, s) {
       h('div', { class: 'tb-kelime' }, son.eser.ad)),
     h('p', { class: 'ortali' }, `${m.TAKIM_ADLARI[son.takim]} takım `, h('b', { class: 'vurgu-yazi' }, `+${son.puan}`), son.anlatici === c.ben.id ? ' aldı (sen anlattın).' : ` aldı (${c.kisi(son.anlatici).ad} anlattı).`),
     skorSeridi(s),
-    h('p', { class: 'ipucu ortali' }, `Sırada ${m.TAKIM_ADLARI[sonraki]} takım: ${sonrakiAnlatan ? ad(c, sonrakiAnlatan) : '?'} anlatacak.`),
+    h('p', { class: 'ipucu ortali' }, `Sırada ${m.TAKIM_ADLARI[sonraki]} takım: ${sonrakiAnlatan === c.ben.id ? 'sen anlatacaksın' : `${sonrakiAnlatan ? ad(c, sonrakiAnlatan) : '?'} anlatacak`}.`),
     dugme('Sıradaki tur ▶', () => c.hamle((s2, d) => m.sonrakiTur(s2, d.oyuncular)), 'birincil genis'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
   );

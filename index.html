@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
   <link rel="stylesheet" href="anim-amiral.css?v=1">
   <link rel="stylesheet" href="anim-kazanma.css?v=1">
   <link rel="stylesheet" href="anim-kartlar.css?v=1">
@@ -26,6 +26,18 @@
   <div id="serit" class="serit" role="status" aria-live="polite"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <noscript>Bu site için JavaScript gerekli.</noscript>
-  <script type="module" src="app.js?v=34"></script>
+  <script>
+    // Uygulama dosyaları (ör. CDN'deki Supabase kitaplığı) gelmezse sayfa "Yükleniyor…"da kalmasın.
+    // Dosyalar geç gelirse app.js bu mesajın yerine kendi ekranını çizer.
+    function yuklenemedi() {
+      var y = document.querySelector('.yukleniyor:not(.hata)');
+      if (!y) return;
+      y.className = 'yukleniyor hata';
+      y.innerHTML = '<div role="alert">Oyun yüklenemedi. İnternetini kontrol et.</div>'
+        + '<button type="button" class="dugme birincil" onclick="location.reload()">Yeniden dene</button>';
+    }
+    setTimeout(yuklenemedi, 15000);
+  </script>
+  <script type="module" src="app.js?v=35" onerror="yuklenemedi()"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@
 // canı biten elenir, son kalan kazanır. Kategoriyi sadece oda kurucusu değiştirebilir.
 
 import { karistir } from '../yardim.js';
+import { suan } from '../saat.js?v=1';
 import { KATEGORILER } from './bomba-kategoriler.js?v=2';
 
 export const BILGI = {
@@ -50,7 +51,7 @@ function kategoriSec(secim, haric = null) {
   return k;
 }
 
-export function basla(s, oyuncular, simdi = Date.now()) {
+export function basla(s, oyuncular, simdi = suan()) {
   if (s.faz !== 'ayar' && s.faz !== 'bitti') return false;
   if (oyuncular.length < BILGI.enAz) throw new Error('Bomba için en az 2 kişi gerekli.');
   const sira = karistir(oyuncular.map((o) => o.id));
@@ -94,7 +95,7 @@ function sonraki(s, id) {
 }
 
 // Bombayı elinde tutan "söyledim" der, bomba sıradakine geçer.
-export function at(s, id, simdi = Date.now()) {
+export function at(s, id, simdi = suan()) {
   if (s.faz !== 'tur') throw new Error('Bomba şu an kimsede değil.');
   if (s.elde !== id) return false; // başkasına geçmiş, sessizce yok say
   if (simdi < s.baslangic) throw new Error('Daha başlamadı, bekle!');
@@ -103,7 +104,7 @@ export function at(s, id, simdi = Date.now()) {
   s.atis += 1;
 }
 
-export function patla(s, simdi = Date.now()) {
+export function patla(s, simdi = suan()) {
   if (s.faz !== 'tur' || simdi < s.patlama) return false;
   const id = s.elde;
   s.patlayan = id;
@@ -119,14 +120,14 @@ export function patla(s, simdi = Date.now()) {
 }
 
 // Aynı kategoriyle devam: bomba patlayandan (elendiyse yanındakinden) başlar.
-export function devam(s, simdi = Date.now()) {
+export function devam(s, simdi = suan()) {
   if (s.faz !== 'patladi') return false;
   const ilk = oyunda(s, s.patlayan) ? s.patlayan : sonraki(s, s.patlayan);
   bombayiKur(s, ilk, simdi);
 }
 
 // Masa "kategori bitti" derse sadece oda kurucusu değiştirir. Bomba yeniden kurulur, kimse can kaybetmez.
-export function kategoriDegistir(s, kim, kurucu, secim = RASTGELE, simdi = Date.now()) {
+export function kategoriDegistir(s, kim, kurucu, secim = RASTGELE, simdi = suan()) {
   if (s.faz !== 'tur' && s.faz !== 'patladi') return false;
   if (kim !== kurucu) throw new Error('Kategoriyi sadece oda kurucusu değiştirebilir.');
   s.kategori = kategoriSec(secim, s.kategori);

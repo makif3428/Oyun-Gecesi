@@ -3,10 +3,10 @@
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './aynikafa.js?v=2';
+import * as m from './aynikafa.js?v=3';
 
 let taslak = { tur: -1, metin: '' };
-let secili = null; // birleştirme için seçilen grup
+let secili = null; // birleştirme için seçilen grubun oyuncu kimlikleri (birleşik yazı)
 let calinan = '';
 
 const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
@@ -103,14 +103,17 @@ function sonucEkrani(c, s) {
   else if (eslestim) baslik = `Aynı kafa! +${benimGrup.length - 1} 🧠`;
   else baslik = 'Kimseyle eşleşmedin 😅';
 
-  const grupSec = async (i) => {
-    if (secili === null) { secili = i; c.yenidenCiz(); return; }
-    if (secili === i) { secili = null; c.yenidenCiz(); return; }
-    const a = secili;
+  // Seçilen grup bu arada başka biri tarafından birleştirildiyse seçim düşer.
+  const seciliGrup = g.gruplar.find((gr) => gr.join() === secili);
+  if (!seciliGrup) secili = null;
+
+  const grupSec = async (grup) => {
+    if (!seciliGrup) { secili = grup.join(); c.yenidenCiz(); return; }
+    if (seciliGrup === grup) { secili = null; c.yenidenCiz(); return; }
     secili = null;
     c.yenidenCiz();
-    const yazi = (k) => `"${g.cevaplar[g.gruplar[k][0]]}"`;
-    if (await onayla(`${yazi(a)} ile ${yazi(i)} aynı cevap sayılsın mı?`, { evet: 'Birleştir' })) c.hamle((s2) => m.birlestir(s2, a, i));
+    const yazi = (gr) => `"${g.cevaplar[gr[0]]}"`;
+    if (await onayla(`${yazi(seciliGrup)} ile ${yazi(grup)} aynı cevap sayılsın mı?`, { evet: 'Birleştir' })) c.hamle((s2) => m.birlestir(s2, seciliGrup, grup));
   };
 
   const sonMu = s.tur + 1 >= s.sorular.length;
@@ -118,16 +121,19 @@ function sonucEkrani(c, s) {
     ilerleme(s),
     h('div', { class: 'sonuc-baslik giris-anim' + (eslestim ? ' iyi' : '') }, baslik),
     h('div', { class: 'soru-karti kucuk' }, g.soru),
-    h('div', { class: 'gruplar' }, g.gruplar.map((grup, i) => h('button', {
+    h('div', { class: 'gruplar' }, g.gruplar.map((grup) => h('button', {
       type: 'button',
-      class: 'grup' + (grup.length > 1 ? ' eslesme' : '') + (secili === i ? ' secili' : ''),
-      onclick: () => grupSec(i),
+      class: 'grup' + (grup.length > 1 ? ' eslesme' : '') + (secili === grup.join() ? ' secili' : ''),
+      onclick: () => grupSec(grup),
     },
     h('span', { class: 'grup-cevap' }, g.cevaplar[grup[0]]),
     h('span', { class: 'tahminciler' }, grup.map((id) => avatar(c.kisi(id), { kucuk: true }))),
     grup.length > 1 ? h('b', { class: 'grup-puan' }, `+${grup.length - 1}`) : null,
     ))),
     h('p', { class: 'ipucu ortali' }, secili !== null ? 'Şimdi birleştirmek istediğin diğer cevaba dokun.' : 'Aynı şeyi farklı yazdıysanız iki cevaba sırayla dokunup birleştirin.'),
+    g.once ? h('div', { class: 'alt-not' }, h('button', {
+      type: 'button', class: 'bag', onclick: () => c.hamle((s2) => m.geriAl(s2, g.gruplar)),
+    }, 'Geri al (son birleştirme)')) : null,
     h('div', { class: 'puanlar' }, [...s.katilimcilar].sort((a, b) => s.puan[b] - s.puan[a]).map((id) =>
       h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') }, avatar(c.kisi(id), { kucuk: true }),
         h('span', { class: 'esnek' }, ad(c, id)), h('b', {}, s.puan[id])))),

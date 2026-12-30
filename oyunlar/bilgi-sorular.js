@@ -31,14 +31,14 @@ Dünya'nın tek doğal uydusu hangisidir?|Ay|Phobos|Titan|Europa
 "Romeo ve Juliet" kimin eseridir?|Shakespeare|Goethe|Cervantes|Victor Hugo
 Bir yılda kaç mevsim vardır?|4|3|5|6
 Bir arı kovanında yumurtlayan arıya ne denir?|Kraliçe arı|İşçi arı|Erkek arı|Asker arı
-Termometre neyi ölçer?|Sıcaklık|Basınç|Nem|Rüzgar hızı
+Termometre neyi ölçer?|Sıcaklık|Basınç|Nem|Rüzgâr hızı
 Güneş'e en yakın gezegen hangisidir?|Merkür|Venüs|Mars|Dünya
 Periyodik tabloda "O" simgesi hangi elementi gösterir?|Oksijen|Osmiyum|Altın|Ozon
 "Kürk Mantolu Madonna" romanı kime aittir?|Sabahattin Ali|Orhan Kemal|Yaşar Kemal|Reşat Nuri Güntekin
 Su deniz seviyesinde kaç santigrat derecede kaynar?|100|90|80|120
 Kanı vücuda pompalayan organ hangisidir?|Kalp|Böbrek|Dalak|Mide
-Maymun olmadığı halde parmak izi insanınkine çok benzeyen hayvan hangisidir?|Koala|Kanguru|Panda|Ayı
-Kutup ayısının derisi hangi renktir?|Siyah|Beyaz|Pembe|Gri
+Karada en hızlı koşan hayvan hangisidir?|Çita|Aslan|Tazı|Zebra
+Dünyanın en büyük hayvanı hangisidir?|Mavi balina|Afrika fili|Balina köpekbalığı|Zürafa
 Dünya atmosferinde en çok bulunan gaz hangisidir?|Azot|Oksijen|Karbondioksit|Argon
 Botanik açıdan domates nedir?|Meyve|Sebze|Kök|Yaprak
 Çikolata hangi bitkinin tohumundan yapılır?|Kakao|Kahve|Vanilya|Fındık
@@ -48,8 +48,8 @@ Kanı süzüp idrar oluşturan organımız hangisidir?|Böbrek|Karaciğer|Mide|D
 CD ve DVD'ler hangi ışınla okunur?|Lazer|Ultraviyole|Radyo dalgası|X ışını
 Yunan mitolojisinde şimşeği elinde tutan tanrı kimdir?|Zeus|Poseidon|Hades|Apollon
 Devenin hörgücünde ağırlıklı olarak ne depolanır?|Yağ|Su|Süt|Kan
-Sushi'yi saran yeşil-siyah yosun yaprağına ne denir?|Nori|Wasabi|Tofu|Miso
-Güneş Sistemi'nin en sıcak gezegeni hangisidir?|Venüs|Merkür|Mars|Jüpiter
+"Suç ve Ceza" kimin romanıdır?|Dostoyevski|Lev Tolstoy|Çehov|Gogol
+Atom numarası 1 olan element hangisidir?|Hidrojen|Helyum|Oksijen|Karbon
 `,
     orta: `
 Güneş Sistemi'ndeki en büyük gezegen hangisidir?|Jüpiter|Satürn|Neptün|Uranüs
@@ -74,7 +74,7 @@ Mehmet Akif Ersoy'un şiirlerini topladığı eserin adı nedir?|Safahat|Çile|K
 "Dört Mevsim" keman konçertolarının bestecisi kimdir?|Antonio Vivaldi|Johann Sebastian Bach|Mozart|Beethoven
 "Tutunamayanlar" romanının yazarı kimdir?|Oğuz Atay|Yusuf Atılgan|Sait Faik Abasıyanık|Peyami Safa
 2015'te Nobel Kimya Ödülü'nü alan Türk bilim insanı kimdir?|Aziz Sancar|Oktay Sinanoğlu|Feza Gürsey|Cahit Arf
-Muz, içindeki hangi elementten dolayı çok hafif radyoaktiftir?|Potasyum|Kalsiyum|Sodyum|Magnezyum
+"Sinekli Bakkal" romanının yazarı kimdir?|Halide Edip Adıvar|Reşat Nuri Güntekin|Yakup Kadri Karaosmanoğlu|Refik Halit Karay
 Havada asılı kalıp geriye doğru da uçmasıyla ünlü kuş hangisidir?|Sinekkuşu|Kırlangıç|Kartal|Güvercin
 Charles Darwin'in dünya turunda bindiği geminin adı nedir?|HMS Beagle|HMS Endeavour|HMS Bounty|HMS Challenger
 Kolonya adını hangi şehirden alır?|Köln|Kopenhag|Cenevre|Lyon
@@ -91,13 +91,13 @@ Işık boşlukta saniyede yaklaşık kaç kilometre yol alır?|300.000|30.000|3.
 Penisilini kim keşfetmiştir?|Alexander Fleming|Louis Pasteur|Marie Curie|Isaac Newton
 "Genel verici" olarak bilinen kan grubu hangisidir?|0 Rh−|AB Rh+|A Rh+|B Rh−
 "Sefiller" romanının yazarı kimdir?|Victor Hugo|Charles Dickens|Lev Tolstoy|Dostoyevski
-"Suç ve Ceza" kimin romanıdır?|Dostoyevski|Lev Tolstoy|Çehov|Gogol
+Suşiyi saran yeşil-siyah yosun yaprağına ne denir?|Nori|Wasabi|Tofu|Miso
 Elektriksel direncin birimi nedir?|Ohm|Amper|Volt|Joule
 Hangisi yumurtlayan bir memelidir?|Ornitorenk|Kanguru|Yarasa|Balina
 Standart bir piyanoda kaç tuş bulunur?|88|76|96|64
 İnsanın kaç süt dişi olur?|20|28|32|16
 İnsan vücudundaki en uzun kemik hangisidir?|Uyluk kemiği (femur)|Kaval kemiği|Pazu kemiği|Köprücük kemiği
-Atom numarası 1 olan element hangisidir?|Hidrojen|Helyum|Oksijen|Karbon
+Güneş Sistemi'nin en sıcak gezegeni hangisidir?|Venüs|Merkür|Mars|Jüpiter
 Ahtapotun kaç kalbi vardır?|3|1|2|4
 "Don Kişot" romanının yazarı kimdir?|Cervantes|Shakespeare|Dante|Goethe
 Elmas hangi elementten oluşur?|Karbon|Silisyum|Azot|Kalsiyum
@@ -127,7 +127,7 @@ Bir futbol takımı sahaya kaç oyuncuyla çıkar?|11|10|9|12
 Basketbolda bir takım sahada kaç oyuncuyla oynar?|5|6|7|4
 Voleybolda bir takım sahada kaç oyuncuyla oynar?|6|5|7|9
 Olimpiyat halkaları kaç tanedir?|5|4|6|7
-Olimpiyat Oyunları kaç yılda bir düzenlenir?|4|2|3|5
+Yaz Olimpiyatları kaç yılda bir düzenlenir?|4|2|3|5
 Basketbolda üç sayı çizgisinin dışından atılan basket kaç sayıdır?|3|2|4|1
 Bir futbol maçının normal süresi kaç dakikadır?|90|80|100|120
 Futbolda bir oyuncunun bir maçta 3 gol atmasına ne denir?|Hat-trick|Rövaşata|Frikik|Ofsayt
@@ -137,23 +137,23 @@ Futbolda bir oyuncunun bir maçta 3 gol atmasına ne denir?|Hat-trick|Rövaşata
 "Cimbom" lakabıyla bilinen takım hangisidir?|Galatasaray|Fenerbahçe|Beşiktaş|Göztepe
 Michael Jordan hangi sporun efsanesidir?|Basketbol|Beyzbol|Amerikan futbolu|Tenis
 Formula 1'de yarışın bittiğini hangi bayrak gösterir?|Damalı bayrak|Kırmızı bayrak|Sarı bayrak|Mavi bayrak
-Satrançta oyunu bitiren hamleye ne denir?|Şah mat|Rok|Pat|Gambit
+Satrançta tehdit altındaki şahın hiçbir kaçışı kalmayınca oyunu bitiren duruma ne denir?|Şah mat|Rok|Pat|Gambit
 Futbolda penaltı noktası kaleye kaç metre uzaklıktadır?|11|9|12|16
 Satranç tahtasında kaç kare vardır?|64|49|81|100
-Hangi spor dalında "ippon" maçı anında kazandırır?|Judo|Güreş|Boks|Tekvando
+"Cep Herkülü" lakaplı sporcu kimdir?|Naim Süleymanoğlu|Hamza Yerlikaya|Rıza Kayaalp|Halil Mutlu
 Futbolda aynı maçta ikinci sarı kartı gören oyuncuya ne olur?|Kırmızı kartla oyundan atılır|Takımına penaltı verilir|10 dakika oyun dışı kalır|Uyarı alır, oyuna devam eder
 Voleybolda bir maçı kazanmak için kaç set almak gerekir?|3|2|4|5
 Wimbledon'da oyuncuların neredeyse tamamen hangi renkte giyinmesi zorunludur?|Beyaz|Yeşil|Krem|Gri
 Hakan Şükür'ün lakabı nedir?|Boğa|Kartal|Aslan|Kurt
 Bursaspor'un simgesi ve lakabı olan hayvan hangisidir?|Timsah|Kaplan|Kartal|Aslan
 Teniste sıfır puana ne denir?|Love|Deuce|Ace|Let
-Badmintonda oyuncuların karşıya vurduğu tüylü nesnenin adı nedir?|Shuttlecock|Frisbee|Bumerang|Diabolo
+Voleybolda bir set (beşinci set hariç) kaç sayıda biter?|25|21|15|30
 Pehlivanların zeytinyağı sürünüp tuttuğu geleneksel güreş türü hangisidir?|Yağlı güreş|Karakucak|Aba güreşi|Sumo
 Türk sporlarından cirit hangi hayvanın üzerinde oynanır?|At|Deve|Eşek|Boğa
 Teniste sayıyı başlatan ilk vuruşa ne denir?|Servis|Volley|Lob|Bekhend
 Bayrak yarışında takım arkadaşına elden ele geçirilen nesne nedir?|Baton|Kemer|Top|Kurdele
 Olimpiyat meşalesi hangi antik kentte yakılır?|Olimpiya|Atina|Delfi|Sparta
-Sumo güreşçilerinin yarıştığı yükseltilmiş yuvarlak alana ne denir?|Dohyo|Dojo|Tatami|Kumite
+Maraton koşusu yaklaşık kaç kilometredir?|42|21|50|36
 Boks ringi hangi şekildedir?|Kare|Yuvarlak|Altıgen|Sekizgen
 `,
     orta: `
@@ -184,9 +184,9 @@ Türkiye, Euro 2008 yarı finalinde hangi takıma 3-2 yenildi?|Almanya|İspanya|
 Michael Jordan'ın altı NBA şampiyonluğunu da yaşadığı takım hangisidir?|Chicago Bulls|Los Angeles Lakers|Boston Celtics|Detroit Pistons
 Bowling'de üst üste üç strike yapmaya hangi hayvanın adı verilir?|Hindi|Kartal|Kaz|Güvercin
 Basketbolu icat eden James Naismith hangi ülkede doğdu?|Kanada|ABD|İskoçya|İngiltere
-Voleybolun ilk adı neydi?|Mintonette|Volleyboard|Netpong|Handtennis
+Dekatlonda sporcular kaç branşta yarışır?|10|7|5|12
 Trabzonspor'un renkleri hangisidir?|Bordo-mavi|Sarı-kırmızı|Yeşil-beyaz|Siyah-beyaz
-Kriketle sıfır sayıyla oyundan çıkmaya hangi hayvanın adı verilir?|Ördek|Kaz|Horoz|Baykuş
+Krikette sıfır sayıyla oyundan çıkmaya hangi hayvanın adı verilir?|Ördek|Kaz|Horoz|Baykuş
 Maçtan önce haka yapmasıyla ünlü All Blacks hangi ülkenin rugby takımıdır?|Yeni Zelanda|Avustralya|Güney Afrika|Fiji
 Golf toplarının üzerinde neden küçük çukurlar vardır?|Havada daha uzağa gitmesi için|Daha rahat tutulması için|Suda yüzebilmesi için|Gece parlaması için
 1966 Dünya Kupası'nın maskotu hangi hayvandı?|Aslan|Kartal|Boğa|Ayı
@@ -198,12 +198,12 @@ Hangisi bir Grand Slam tenis turnuvası değildir?|Miami Açık|Wimbledon|Roland
 Wimbledon hangi zeminde oynanır?|Çim|Toprak|Sert kort|Halı
 Roland Garros hangi zeminde oynanır?|Toprak|Çim|Sert kort|Halı
 Rafael Nadal en çok hangi Grand Slam turnuvasını kazanmıştır?|Roland Garros|Wimbledon|ABD Açık|Avustralya Açık
-Maraton koşusu yaklaşık kaç kilometredir?|42|21|50|36
+Sumo güreşçilerinin yarıştığı yükseltilmiş yuvarlak alana ne denir?|Dohyo|Dojo|Tatami|Kumite
 Golfte bir deliği parın bir vuruş altında bitirmeye ne denir?|Birdie|Eagle|Bogey|Albatros
-"Cep Herkülü" lakaplı sporcu kimdir?|Naim Süleymanoğlu|Hamza Yerlikaya|Rıza Kayaalp|Halil Mutlu
+Hangi spor dalında "ippon" maçı anında kazandırır?|Judo|Güreş|Boks|Tekvando
 Türkiye Erkek Basketbol Milli Takımı 2010 Dünya Şampiyonası'nda hangi madalyayı kazandı?|Gümüş|Altın|Bronz|Madalya alamadı
 Türkiye'ye ilk olimpiyat altın madalyasını kazandıran sporcu kimdir?|Yaşar Erkan|Hamit Kaplan|Yaşar Doğu|Naim Süleymanoğlu
-Voleybolda bir set (beşinci set hariç) kaç sayıda biter?|25|21|15|30
+Badmintonda oyuncuların karşıya vurduğu tüylü nesnenin adı nedir?|Shuttlecock|Frisbee|Bumerang|Diabolo
 Masa tenisinde bir set kaç sayıya oynanır?|11|21|15|25
 İlk FIFA Dünya Kupası hangi yıl düzenlendi?|1930|1950|1924|1934
 Standart bir golf turunda kaç delik oynanır?|18|9|12|24
@@ -216,10 +216,10 @@ Fenerbahçe Beko 2017'de EuroLeague şampiyonu olurken finalde hangi takımı ye
 Maratonun 42,195 km'lik mesafesi ilk kez hangi Olimpiyat'ta uygulandı?|1908 Londra|1896 Atina|1912 Stockholm|1924 Paris
 Euro 2008 çeyrek finalinde Türkiye, Hırvatistan'ı penaltılarda kaç-kaç yendi?|3-1|4-3|5-4|4-2
 1936 Berlin Olimpiyatları'nda 4 altın madalya kazanan Amerikalı atlet kimdir?|Jesse Owens|Carl Lewis|Paavo Nurmi|Emil Zátopek
-İlk basketbol maçında pota olarak ne kullanıldı?|Şeftali sepeti|Çamaşır sepeti|Fıçı|Kova
+Modern Olimpiyat Oyunları'nın kurucusu sayılan Fransız kimdir?|Pierre de Coubertin|Alice Milliat|Henri Delaunay|Henri Desgrange
 Kayak ve atıcılığı bir arada yapan kış sporu hangisidir?|Biatlon|Triatlon|Pentatlon|Dekatlon
 Super Bowl'un numarası neden Romen rakamıyla yazılır?|Yıl ile karışmaması için|Kuralların Latince yazılması yüzünden|Kurucusunun İtalyan olması yüzünden|Sponsorun isteği yüzünden
-Apollo 14 görevinde Ay'da golf topuna vuran astronot kimdir?|Alan Shepard|Neil Armstrong|Buzz Aldrin|Pete Conrad
+Dünya Kupası'nda 1970'e kadar verilen kupa hangi FIFA başkanının adını taşıyordu?|Jules Rimet|João Havelange|Stanley Rous|Sepp Blatter
 1997'de dünya şampiyonu Kasparov'u yenen satranç bilgisayarı hangisidir?|Deep Blue|Watson|AlphaGo|Stockfish
 Voleybolda farklı renk forma giyen ve yalnız arka sırada oynayan oyuncuya ne denir?|Libero|Pasör|Smaçör|Korner
 Her yıl takvimdeki ilk Grand Slam tenis turnuvası hangisidir?|Avustralya Açık|Roland Garros|Wimbledon|ABD Açık
@@ -292,7 +292,7 @@ Ayasofya'yı yaptıran Bizans imparatoru kimdir?|Justinianus|Konstantin|Heraklei
 Antik Dünyanın Yedi Harikası'ndan günümüze ayakta kalan hangisidir?|Giza'daki Büyük Piramit|Rodos Heykeli|Babil Asma Bahçeleri|İskenderiye Feneri
 Dünyanın en kurak çöllerinden biri sayılan Atacama hangi ülkededir?|Şili|Arjantin|Peru|Meksika
 Venedik'teki binalar hangi malzemeden kazıklar üzerine kurulmuştur?|Ahşap|Taş|Demir|Beton
-Divriği Ulu Camii ve Darüşşifası hangi ildedir?|Sivas|Erzurum|Kayseri|Malatya
+Efes Antik Kenti hangi ildedir?|İzmir|Aydın|Muğla|Denizli
 UNESCO listesindeki tarihi evleriyle ünlü Safranbolu hangi ilimizdedir?|Karabük|Bartın|Bolu|Zonguldak
 `,
     zor: `
@@ -303,7 +303,7 @@ Yüzölçümü en küçük ilimiz hangisidir?|Yalova|Kilis|Bartın|Düzce
 Brezilya'nın başkenti neresidir?|Brasília|Rio de Janeiro|São Paulo|Salvador
 Afrika'nın en yüksek dağı hangisidir?|Kilimanjaro|Kenya Dağı|Atlas Dağları|Ruwenzori
 Sümela Manastırı hangi ildedir?|Trabzon|Rize|Giresun|Artvin
-Efes Antik Kenti hangi ildedir?|İzmir|Aydın|Muğla|Denizli
+Divriği Ulu Camii ve Darüşşifası hangi ildedir?|Sivas|Erzurum|Kayseri|Malatya
 Dev heykelleriyle ünlü Nemrut Dağı hangi ildedir?|Adıyaman|Malatya|Şanlıurfa|Diyarbakır
 Göbeklitepe hangi ildedir?|Şanlıurfa|Mardin|Adıyaman|Gaziantep
 Büyük Taarruz hangi tarihte başladı?|26 Ağustos 1922|30 Ağustos 1922|9 Eylül 1922|23 Ağustos 1921
@@ -318,7 +318,7 @@ Anadolu Selçuklularının 1243'te Moğollara yenildiği savaş hangisidir?|Kös
 Büyük İskender'in MÖ 333'te Pers Kralı III. Darius'u yendiği, bugünkü Hatay yakınlarındaki savaş hangisidir?|İssos Savaşı|Gaugamela Savaşı|Granikos Savaşı|Termopylae Savaşı
 Tarihin en kısa savaşı olarak bilinen, yaklaşık 40 dakika süren 1896 savaşında İngiltere hangi yerle savaştı?|Zanzibar|Madagaskar|Zululand|Hawaii
 Kleopatra hangi hanedana mensuptu?|Ptolemaios Hanedanı|Selevkos Hanedanı|Antigonos Hanedanı|Ahameniş Hanedanı
-Denizaşırı toprakları sayesinde dünyada en çok zaman dilimine sahip ülke hangisidir?|Fransa|Rusya|ABD|Birleşik Krallık
+Kendisi gibi bütün komşularının da denize kıyısı olmayan iki ülkeden biri Lihtenştayn'dır. Diğeri hangisidir?|Özbekistan|Moğolistan|Nepal|Bolivya
 UNESCO'ya göre Göbeklitepe'deki yapılar yaklaşık kaç yıl önce inşa edilmeye başlandı?|11.500|7.000|8.500|5.000
 Dünyanın en yüksek kesintisiz şelalesi sayılan Angel Şelalesi hangi ülkededir?|Venezuela|Brezilya|Kolombiya|Peru
 Hitit başkenti Hattuşa bugün hangi ilimizin sınırları içindedir?|Çorum|Yozgat|Kırşehir|Çankırı
@@ -350,7 +350,7 @@ Jon Snow hangi dizinin karakteridir?|Game of Thrones|Vikings|The Witcher|House o
 "Thriller" albümü kime aittir?|Michael Jackson|Prince|Madonna|Elvis Presley
 "Kibar Feyzo" filminde Maho Ağa'yı kim canlandırdı?|Şener Şen|Münir Özkul|İlyas Salman|Halit Akçatepe
 "Kurtlar Vadisi"nde Polat Alemdar'ı kim canlandırdı?|Necati Şaşmaz|Oktay Kaynarca|Gürkan Uygun|Kenan İmirzalıoğlu
-"Gül Pembe" ve "Dağlar Dağlar" şarkıları kime aittir?|Barış Manço|Cem Karaca|Erkin Koray|Fikret Kızılok
+"Gülpembe" ve "Dağlar Dağlar" şarkıları kime aittir?|Barış Manço|Cem Karaca|Erkin Koray|Fikret Kızılok
 "Aşk-ı Memnu" dizisinde Bihter'i kim canlandırdı?|Beren Saat|Hazal Kaya|Nebahat Çehre|Tuba Büyüküstün
 "Ezel" dizisinde Ramiz Dayı'yı kim canlandırdı?|Tuncel Kurtiz|Haluk Bilginer|Çetin Tekindor|Şener Şen
 Barbie filmi hangi filmle aynı gün vizyona girip "Barbenheimer" akımını doğurdu?|Oppenheimer|Dune|Indiana Jones|Mission: Impossible
@@ -363,7 +363,7 @@ Pac-Man hangi renktedir?|Sarı|Kırmızı|Mavi|Yeşil
 Doge memindeki köpek hangi ırktandır?|Shiba Inu|Akita|Husky|Corgi
 "Rickroll" şakasında kullanılan şarkıyı kim söylüyor?|Rick Astley|Michael Jackson|Elton John|Rick James
 Among Us'ta mürettebattan biri gibi davranan düşman rol hangisidir?|Impostor|Casus|Hırsız|Haydut
-"Emoji" sözcüğü hangi dilden gelir?|Japonca|Korece|Çince|İngilizce
+Gitar tellerine vurmak için kullanılan küçük üçgen parçaya ne denir?|Pena|Arşe|Baget|Kapodastro
 Standart bir gitarda kaç tel bulunur?|6|4|5|7
 Sünger Bob hangi sualtı kasabasında yaşar?|Bikini Bottom|Atlantis|Coral Bay|Aqua City
 `,
@@ -394,9 +394,9 @@ Disney'in ilk uzun metrajlı animasyon filmi hangisidir?|Pamuk Prenses ve Yedi C
 "Yüzüklerin Efendisi" film üçlemesinin yönetmeni kimdir?|Peter Jackson|Christopher Nolan|Steven Spielberg|Ridley Scott
 Zelda serisinde oyuncunun yönettiği kahramanın adı nedir?|Link|Zelda|Ganon|Epona
 YouTube'a yüklenen ilk video nerede çekildi?|Hayvanat bahçesinde|Plajda|Üniversitede|Havalimanında
-Squid Game'de oynanan ilk oyun hangisidir?|Kırmızı ışık yeşil ışık|Misket|İple çekme|Şeker oyma
+Squid Game'de oynanan ilk oyun hangisidir?|Kırmızı ışık yeşil ışık|Misket|Halat çekme|Şeker oyma
 Rubik küpü hangi ülkede icat edildi?|Macaristan|Almanya|Japonya|Çin
-LEGO adı Danca hangi ifadeden türemiştir?|İyi oyna|Hepsini birleştir|Küçük tuğla|Yap ve yık
+"The Simpsons" ailesi hangi kurgusal şehirde yaşar?|Springfield|Quahog|South Park|Bikini Bottom
 Ekşi Sözlük hangi yıl kuruldu?|1999|2003|1995|2008
 Şirinler hangi ülkenin çizgi romanında doğdu?|Belçika|Fransa|ABD|Japonya
 Mario ve Zelda'nın yaratıcılarından biri olan oyun tasarımcısı kimdir?|Shigeru Miyamoto|Hideo Kojima|Satoru Iwata|Gunpei Yokoi
@@ -434,7 +434,7 @@ Do-re-mi nota adları hangi dildeki bir ilahinin dizelerinden türetilmiştir?|L
 Yeşilçam Sokağı İstanbul'un hangi ilçesindedir?|Beyoğlu|Kadıköy|Üsküdar|Beşiktaş
 "Jaws" çekilirken mekanik köpekbalığına ekip hangi adı taktı?|Bruce|Sammy|Moby|Chomp
 Doctor Who'nun zaman makinesi TARDIS neye benzer?|Mavi polis kulübesine|Kırmızı telefon kulübesine|Sarı taksiye|Mavi trene
-Gitar tellerine vurmak için kullanılan küçük üçgen parçaya ne denir?|Pena|Arşe|Baget|Kapodastro
+"Emoji" sözcüğü hangi dilden gelir?|Japonca|Korece|Çince|İngilizce
 `,
   },
 };

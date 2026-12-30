@@ -8,7 +8,7 @@
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=9';
-import { depo } from '../yardim.js';
+import { depo, belirtme } from '../yardim.js';
 import * as m from './amiral.js?v=1';
 
 const TASLAK_ANAHTAR = 'og_amiral_taslak';
@@ -27,6 +27,8 @@ function bosYerel(oyunId) {
 
 const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
 const kisiAdi = (c, id) => c.kisi(id).ad;
+// "Ali" -> "Ali'nin", "Akif" -> "Akif'in" (belirtme ekinden türetilir: "Ali'yi", "Akif'i")
+const tamlayan = (isim) => belirtme(isim).replace(/'y(?=.$)/, "'n") + 'n';
 
 // ---------------------------------------------------------------- yerel taslak
 function taslakKaydet(c) {
@@ -225,7 +227,7 @@ const sonKare = (s, hedefId) => (s.son && m.rakibi(s, s.son.kim) === hedefId ? s
 function oyuncuBaslik(c, id, ek) {
   return h('div', { class: 'am-baslik' },
     avatar(c.kisi(id), { kucuk: true }),
-    h('b', { class: 'esnek' }, ad(c, id) === 'Sen' ? 'Senin filon' : `${kisiAdi(c, id)} (filo)`),
+    h('b', { class: 'esnek' }, ad(c, id) === 'Sen' ? 'Senin filon' : `${tamlayan(kisiAdi(c, id))} filosu`),
     ek || null);
 }
 
@@ -406,7 +408,7 @@ function izleyenSavas(c, s) {
     h('div', { class: 'am-sira' }, `İzliyorsun 👀 Sıra: ${kisiAdi(c, s.sira)}`),
     h('div', { class: 'am-son' }, sonAtisYazisi(c, s)),
     s.oyuncular.map((id) => [
-      h('div', { class: 'am-baslik' }, avatar(c.kisi(id), { kucuk: true }), h('b', { class: 'esnek' }, `${kisiAdi(c, id)} (filo)`), filoSeridi(s, id)),
+      h('div', { class: 'am-baslik' }, avatar(c.kisi(id), { kucuk: true }), h('b', { class: 'esnek' }, `${tamlayan(kisiAdi(c, id))} filosu`), filoSeridi(s, id)),
       tahta({ atis: s.tahta[id].atis, son: sonKare(s, id), boyut: 'am-orta', anim: tahtaAnimi(id) }),
     ]),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
@@ -431,7 +433,7 @@ function bitisEkrani(c, s) {
         h('small', { class: 'soluk' }, `${ist.atis} atış · ${ist.isabet} isabet`));
     })),
     s.oyuncular.map((id) => [
-      h('div', { class: 'am-baslik' }, avatar(c.kisi(id), { kucuk: true }), h('b', { class: 'esnek' }, id === ben ? 'Senin tahtan' : `${kisiAdi(c, id)} tahtası`)),
+      h('div', { class: 'am-baslik' }, avatar(c.kisi(id), { kucuk: true }), h('b', { class: 'esnek' }, id === ben ? 'Senin tahtan' : `${tamlayan(kisiAdi(c, id))} tahtası`)),
       tahta({ atis: s.tahta[id].atis, gemiler: gemiKumesi(s, id), son: sonKare(s, id), boyut: 'am-orta', anim: tahtaAnimi(id) }),
     ]),
     oynuyor && !eksik

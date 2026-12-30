@@ -7,7 +7,8 @@
 // Puan: casus kaçarsa ya da kelimeyi bilirse casus +2; yakalanıp bilemezse diğer herkes +1.
 
 import { karistir } from '../yardim.js';
-import { KATEGORILER } from './casus-kelimeler.js?v=2';
+import { suan } from '../saat.js?v=1';
+import { KATEGORILER } from './casus-kelimeler.js?v=3';
 
 export const BILGI = {
   id: 'casus',
@@ -30,7 +31,7 @@ export function ayarla(s, degisiklik) {
   Object.assign(s.ayar, degisiklik);
 }
 
-export function basla(s, oyuncular, simdi = Date.now()) {
+export function basla(s, oyuncular, simdi = suan()) {
   if (s.faz !== 'ayar' && s.faz !== 'sonuc') return false;
   if (oyuncular.length < BILGI.enAz) throw new Error('Casus için en az 3 kişi gerekli.');
 
@@ -106,6 +107,15 @@ export function tahminEt(s, id, kelime) {
   if (dogru) s.puan[s.casus] += 2;
   else for (const k of s.katilimcilar) if (k !== s.casus) s.puan[k] += 1;
   Object.assign(s.sonuc, { tahmin: kelime, dogru });
+  s.faz = 'sonuc';
+}
+
+// Yakalanan casus çevrimdışı ya da odadan çıkmış: tahmin yanlış sayılır.
+// tur: düğmeye basıldığı andaki s.bitis (eski turdan kalan basış yeni tura işlemesin)
+export function tahminiGec(s, tur) {
+  if (s.faz !== 'tahmin' || s.bitis !== tur) return false;
+  for (const k of s.katilimcilar) if (k !== s.casus) s.puan[k] += 1;
+  Object.assign(s.sonuc, { dogru: false, kacti: true });
   s.faz = 'sonuc';
 }
 

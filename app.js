@@ -2,8 +2,8 @@
 
 import { h, toast, serit, avatar, dugme, onayla } from './ui.js?v=4';
 import { depo } from './yardim.js';
-import * as ag from './ag.js?v=4';
-import { OYUNLAR, oyunBul } from './oyunlar.js?v=33';
+import * as ag from './ag.js?v=5';
+import { OYUNLAR, oyunBul } from './oyunlar.js?v=34';
 import { ses } from './ses.js';
 import { ikon, logoIsareti, kodTaslari } from './ikon.js?v=10';
 
@@ -25,6 +25,8 @@ let oda = null;               // { kod, durum, surum }
 let cevrimici = new Set();
 let mesgul = false;
 let katildim = false;        // odaya kaydımız yazıldı mı
+let bagli = false;           // anlık bağlantı açık mı
+let baglanamayanKod = '';    // bağlantı hatası yüzünden girilemeyen oda: girişte "Yeniden dene" çıkar
 let sirali = Promise.resolve(); // hamleSirali kuyruğu
 let davetKodu = (new URLSearchParams(location.search).get('oda') || '').toUpperCase().slice(0, 4);
 
@@ -146,6 +148,12 @@ function girisEkrani() {
         }),
       ),
     ),
+    baglanamayanKod
+      ? h('div', { class: 'kutu vurgulu' },
+        h('h2', {}, `${baglanamayanKod} odasına bağlanılamadı`),
+        h('p', { class: 'ipucu' }, 'İnternetini kontrol et, sonra yeniden dene.'),
+        dugme('Yeniden dene', () => odayaGir(baglanamayanKod), 'birincil genis'))
+      : null,
     davetKodu
       ? null
       : h('div', { class: 'kutu' },
@@ -157,7 +165,7 @@ function girisEkrani() {
       h('h2', {}, davetKodu ? 'Seni bir odaya çağırdılar!' : 'Odaya katıl'),
       h('div', { class: 'satir' }, kodGirdi, dugme('Katıl', katil, davetKodu ? 'birincil' : '')),
     ),
-    sonOda && !davetKodu
+    sonOda && !davetKodu && sonOda !== baglanamayanKod
       ? dugme(`↩ Son odana dön (${sonOda})`, () => odayaGir(sonOda), 'hayalet genis')
       : null,
     davetKodu ? dugme('Kendi odamı kurmak istiyorum', () => { davetKodu = ''; ciz(); }, 'hayalet genis') : null,
@@ -265,11 +273,21 @@ function odayaGir(kod) {
 }
 
 async function baglanVeKatil(kod) {
+  baglanamayanKod = '';
+  cevrimici = new Set();
+  bagli = false;
+  kurucuYokSure = 0;
   try {
     await ag.baglan(kod, ben, {
-      degisim: (yeni) => { oda = yeni; kontrolEt(); ciz(); },
-      cevrimici: (idler) => { cevrimici = new Set(idler); if (oda) ciz(); },
+      degisim: (yeni) => { const once = oda; oda = yeni; kurucuBildir(once); kontrolEt(); ciz(); },
+      cevrimici: (idler) => {
+        cevrimici = new Set(idler);
+        if (!kurucuKopuk()) kurucuYokSure = 0;
+        if (oda) ciz();
+      },
       baglanti: (durum) => {
+        bagli = durum === 'SUBSCRIBED';
+        kurucuYokSure = 0;
         if (durum === 'SUBSCRIBED') serit('');
         else if (durum === 'CHANNEL_ERROR' || durum === 'TIMED_OUT') serit('Bağlantı koptu, yeniden bağlanılıyor…');
       },
@@ -282,7 +300,7 @@ async function baglanVeKatil(kod) {
         if (ben.emoji) kayit.emoji = ben.emoji; else delete kayit.emoji;
         return;
       }
-      if (d.oyuncular.length >= EN_COK_OYUNCU) throw new Error('Oda dolu.');
+      if (d.oyuncular.length >= EN_COK_OYUNCU) throw ag.hata('Oda dolu.', 'dolu');
       const kullanilan = new Set(d.oyuncular.map((o) => o.renk));
       const renk = (ben.renk && !kullanilan.has(ben.renk) ? ben.renk : null)
         || RENKLER.find((r) => !kullanilan.has(r)) || RENKLER[d.oyuncular.length % RENKLER.length];
@@ -296,10 +314,59 @@ async function baglanVeKatil(kod) {
     katildim = false;
     await ag.ayril();
     oda = null;
-    if (depo.al('og_son') === kod) depo.sil('og_son');
+    if (e.kod === 'yok' || e.kod === 'dolu') {
+      if (depo.al('og_son') === kod) depo.sil('og_son');
+    } else if (!e.kod) baglanamayanKod = kod;
     ciz();
     throw e;
   }
+}
+
+// ------------------------------------------------------------------ kurucu devri
+// Kurucu kesintisiz bu kadar çevrimdışı kalırsa sıradaki çevrimiçi oyuncu kurucu olur.
+const KURUCU_BEKLEME = 30000;
+const DENETIM_ARASI = 5000;
+let kurucuYokSure = 0;
+let sonDenetim = 0;
+let devrediliyor = false;
+
+// Kendimizi listede görmüyorsak liste boş ya da eskidir: kimse hakkında karar verme.
+function kurucuKopuk() {
+  return !!oda && katildim && bagli && cevrimici.has(ben.id) && !cevrimici.has(oda.durum.kurucu);
+}
+const siradakiKurucu = (d) => d.oyuncular.find((o) => cevrimici.has(o.id))?.id;
+
+function kurucuDenetle() {
+  const gecen = Date.now() - sonDenetim;
+  sonDenetim = Date.now();
+  // Arada büyük boşluk varsa telefon uyumuştur: baştan say.
+  if (!kurucuKopuk() || gecen < 0 || gecen > DENETIM_ARASI * 3) { kurucuYokSure = 0; return; }
+  kurucuYokSure += gecen;
+  if (kurucuYokSure >= KURUCU_BEKLEME && siradakiKurucu(oda.durum) === ben.id) kurucuyuDevral();
+}
+
+async function kurucuyuDevral() {
+  if (devrediliyor) return;
+  devrediliyor = true;
+  const eski = oda.durum.kurucu;
+  try {
+    if (await ag.baglantiCanliMi(ben) && kurucuKopuk()) {
+      await ag.guncelle((d) => {
+        if (d.kurucu !== eski || cevrimici.has(eski) || siradakiKurucu(d) !== ben.id) return false;
+        d.kurucu = ben.id;
+      });
+    }
+  } catch { /* bir süre sonra yeniden denenir */ }
+  kurucuYokSure = 0;
+  devrediliyor = false;
+}
+setInterval(kurucuDenetle, DENETIM_ARASI);
+
+function kurucuBildir(once) {
+  const d = oda.durum;
+  if (!katildim || !once || once.kod !== oda.kod || once.durum.kurucu === d.kurucu) return;
+  const yeni = d.oyuncular.find((o) => o.id === d.kurucu);
+  if (yeni) toast(yeni.id === ben.id ? 'Artık oda kurucusu sensin.' : `Yeni oda kurucusu: ${yeni.ad}`);
 }
 
 // Odadan çıkarıldıysak ana ekrana dön.
@@ -481,7 +548,7 @@ function lobi() {
     o.id === d.kurucu ? h('span', { class: 'rozet' }, 'kurucu') : null,
     kurucuyum && o.id !== ben.id
       ? h('button', {
-        type: 'button', class: 'kucuk-x', title: 'Odadan çıkar',
+        type: 'button', class: 'kucuk-x', title: 'Odadan çıkar', 'aria-label': `Odadan çıkar: ${o.ad}`,
         onclick: async () => {
           if (!(await onayla(`${o.ad} odadan çıkarılsın mı?`, { evet: 'Çıkar' }))) return;
           mesgulIken(() => ag.guncelle((t) => { t.oyuncular = t.oyuncular.filter((x) => x.id !== o.id); }));

@@ -102,7 +102,7 @@ export const YADA = [
   ['Geçmişe gitmek', 'Geleceğe gitmek'], ['Bir ay internetsiz', 'Bir yıl tatlısız'], ['Sabahçı olmak', 'Gece kuşu olmak'],
   ['Film', 'Dizi'], ['Pizza', 'Döner'], ['Yaz', 'Kış'], ['Şehirde yaşamak', 'Köyde yaşamak'],
   ['Herkesin aklını okumak', 'Hiç yalan söyleyememek'], ['Ünlü olmak', 'Zengin olmak'], ['Tek başına tatil', 'Kalabalık tatil'],
-  ['Sınırsız yemek', 'Sınırsız uyku'], ['Hayvanlarla konuşmak', 'Bütün dilleri konuşmak'], ['Kitabı', 'Filmi'],
+  ['Sınırsız yemek', 'Sınırsız uyku'], ['Hayvanlarla konuşmak', 'Bütün dilleri konuşmak'], ['Önce kitabını okumak', 'Önce filmini izlemek'],
   ['Mesajlaşmak', 'Telefonla konuşmak'], ['Plaj tatili', 'Şehir turu'], ['Konser', 'Maç'], ['Tatlı', 'Tuzlu'],
   ['Bir gün hiç konuşamamak', 'Bir gün hiç susamamak'], ['Erken kalkıp spor', 'Geç kalkıp kahvaltı'],
   ['Her yere 10 dk geç kalmak', 'Her yere 1 saat erken gitmek'], ['Sürpriz parti', 'Planlı kutlama'],

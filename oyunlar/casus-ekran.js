@@ -3,14 +3,16 @@
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { kutlama } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './casus.js?v=2';
-import { KATEGORILER } from './casus-kelimeler.js?v=2';
+import { suan } from '../saat.js?v=1';
+import * as m from './casus.js?v=3';
+import { KATEGORILER } from './casus-kelimeler.js?v=3';
 
 let kart = { tur: 0, acik: false };
 let kartZamani;
 const DONUS_MS = 350; // anim-kartlar.css'teki süreyle aynı
 let sonBaglam = null;
-let otoOylama = 0;
+const TEKRAR_MS = 6000;
+const otoOylama = { tur: 0, zaman: 0 }; // tur = s.bitis: yeni oyunda da çakışmaz
 let calinan = '';
 
 function sureYazi(ms) {
@@ -22,15 +24,16 @@ function sureYazi(ms) {
 setInterval(() => {
   const el = document.getElementById('casus-sure');
   if (!el || !sonBaglam) return;
-  const kalan = Number(el.dataset.bitis) - Date.now();
+  const tur = Number(el.dataset.bitis);
+  const kalan = tur - suan();
   el.textContent = sureYazi(kalan);
   el.classList.toggle('az', kalan < 30000);
-  const tur = Number(el.dataset.tur);
-  if (kalan <= 0 && otoOylama !== tur) {
-    otoOylama = tur;
-    sonBaglam.ses.bildirim();
-    sonBaglam.hamle((s) => m.oylamayaGec(s));
-  }
+  // Yazılamazsa (ağ hatası) ekran konuşmada kalır, bir süre sonra yeniden denenir
+  if (kalan > 0 || (otoOylama.tur === tur && Date.now() - otoOylama.zaman < TEKRAR_MS)) return;
+  if (otoOylama.tur !== tur) sonBaglam.ses.bildirim();
+  otoOylama.tur = tur;
+  otoOylama.zaman = Date.now();
+  sonBaglam.hamleSirali((s) => (s.bitis === tur ? m.oylamayaGec(s) : false));
 }, 500);
 
 export function ciz(c, s) {
@@ -43,6 +46,8 @@ export function ciz(c, s) {
 }
 
 const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
+// Odadan çıkmış ya da çevrimdışı
+const kopuk = (c, id) => !c.oyuncular.some((o) => o.id === id) || (c.cevrimici.size > 0 && !c.cevrimici.has(id));
 
 function ust(s, ek) {
   return h('div', { class: 'ilerleme' }, h('span', {}, `🕵️ Tur ${s.turNo}`), h('div', { class: 'esnek' }), ek);
@@ -119,7 +124,7 @@ function rolKarti(c, s) {
 function konusmaEkrani(c, s) {
   const izleyici = !s.katilimcilar.includes(c.ben.id);
   return h('div', { class: 'sayfa' },
-    ust(s, h('span', { id: 'casus-sure', class: 'sayac', 'data-bitis': s.bitis, 'data-tur': s.turNo }, sureYazi(s.bitis - Date.now()))),
+    ust(s, h('span', { id: 'casus-sure', class: 'sayac', 'data-bitis': s.bitis }, sureYazi(s.bitis - suan()))),
     izleyici
       ? h('div', { class: 'kutu ortali' }, h('p', {}, 'Bu tura sonradan geldin, izliyorsun. Bir sonraki turda sen de varsın!'))
       : rolKarti(c, s),
@@ -141,6 +146,8 @@ function oylamaEkrani(c, s) {
   const oyum = s.oylar[c.ben.id];
   const mevcutlar = c.oyuncular.map((o) => o.id);
   const eksikVar = s.katilimcilar.some((k) => !s.oylar[k]);
+  const kopukBekleniyor = s.katilimcilar.some((k) => !s.oylar[k] && kopuk(c, k));
+  const tur = s.bitis;
   return h('div', { class: 'sayfa' },
     ust(s, h('span', { class: 'sayac' }, '🗳️')),
     h('div', { class: 'sonuc-baslik giris-anim' }, 'Sence casus kim?'),
@@ -152,11 +159,11 @@ function oylamaEkrani(c, s) {
     ),
     h('div', { class: 'bekleme' }, s.katilimcilar.map((id) =>
       h('div', { class: 'bekleyen' + (s.oylar[id] ? ' tamam' : '') }, avatar(c.kisi(id), { kucuk: true }), s.oylar[id] ? '✓' : '…'))),
-    oyum && eksikVar
-      ? h('div', { class: 'alt-not' }, 'Oyunu değiştirebilirsin. ',
+    eksikVar && (oyum || kopukBekleniyor)
+      ? h('div', { class: 'alt-not' }, oyum ? 'Oyunu değiştirebilirsin. ' : null,
         h('button', {
           type: 'button', class: 'bag',
-          onclick: async () => { if (await onayla('Oy vermeyenleri beklemeden sayalım mı?', { evet: 'Say' })) c.hamle((s2) => m.say(s2)); },
+          onclick: async () => { if (await onayla('Oy vermeyenleri beklemeden sayalım mı?', { evet: 'Say' })) c.hamle((s2) => (s2.bitis === tur ? m.say(s2) : false)); },
         }, 'Beklemeden say'))
       : null,
   );
@@ -165,12 +172,19 @@ function oylamaEkrani(c, s) {
 // ---------------------------------------------------------------- casusun son şansı
 function tahminEkrani(c, s) {
   if (s.casus !== c.ben.id) {
+    const tur = s.bitis;
     return h('div', { class: 'sayfa ortali' },
       h('div', { class: 'buyuk-simge' }, '😱'),
       h('div', { class: 'sonuc-baslik' }, `${c.kisi(s.casus).ad} yakalandı!`),
       avatar(c.kisi(s.casus)),
       h('p', { class: 'ipucu' }, 'Son şansı: kelimeyi tahmin ediyor… Bilirse yine kazanır.'),
       h('div', { class: 'nokta-yukleme' }, h('i'), h('i'), h('i')),
+      kopuk(c, s.casus) ? [
+        h('p', { class: 'ipucu' }, 'Casus bağlı görünmüyor.'),
+        dugme('Beklemeden bitir', async () => {
+          if (await onayla('Casusu beklemeden bitirelim mi? Tahmini yanlış sayılır.', { evet: 'Bitir' })) c.hamle((s2) => m.tahminiGec(s2, tur));
+        }, 'genis'),
+      ] : null,
     );
   }
   return h('div', { class: 'sayfa' },
@@ -197,6 +211,7 @@ function sonucEkrani(c, s) {
   else if (!r.yakalandi && r.secilen) aciklama = `Yanlış kişiyi seçtiniz: ${ad(c, r.secilen)}.`;
   else if (!r.yakalandi) aciklama = 'Kimse oy vermedi, casus kaçtı.';
   else if (r.dogru) aciklama = 'Yakalandı ama kelimeyi bildi!';
+  else if (r.kacti) aciklama = 'Yakalandı ve tahmin etmeden oyundan koptu. Tahmin yanlış sayıldı.';
   else aciklama = `Yakalandı ve "${r.tahmin}" dedi. Yanlış!`;
 
   const sayi = m.oySayilari(s);

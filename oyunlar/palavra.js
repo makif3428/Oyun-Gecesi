@@ -6,7 +6,8 @@
 // Gerçeği bulan 2 puan, yalanına kanan her kişi için yazan 1 puan. Kimse kendi yalanına oy veremez.
 
 import { karistir } from '../yardim.js';
-import { SORULAR } from './palavra-sorular.js?v=2';
+import { suan } from '../saat.js?v=1';
+import { SORULAR } from './palavra-sorular.js?v=3';
 
 export const BILGI = {
   id: 'palavra',
@@ -102,7 +103,7 @@ export function ayarla(s, degisiklik, kimId, kurucuId) {
   }
 }
 
-export function basla(s, oyuncular, kimId, kurucuId, simdi = Date.now()) {
+export function basla(s, oyuncular, kimId, kurucuId, simdi = suan()) {
   if (s.faz !== 'ayar' && s.faz !== 'bitti') return false;
   if (kurucuId && kimId !== kurucuId) throw new Error('Oyunu oda kurucusu başlatır.');
   if (oyuncular.length < BILGI.enAz) throw new Error(`En az ${BILGI.enAz} kişi gerekli.`);
@@ -138,7 +139,7 @@ function turBaslat(s, simdi) {
 // ---------------------------------------------------------------- yaz
 // tur: ekranın çizildiği tur (bayat hamle gelirse sessizce yok sayılır).
 // mevcutlar: şu an odada olan oyuncuların kimlikleri (taze taslaktan).
-export function yaz(s, id, metin, tur, mevcutlar, simdi = Date.now()) {
+export function yaz(s, id, metin, tur, mevcutlar, simdi = suan()) {
   if (s.faz !== 'yaz' || s.tur !== tur) return false;
   if (!s.katilimcilar.includes(id)) throw new Error('Bu oyunda izleyicisin.');
   if (s.yazilar[id] !== undefined) return false; // ilk gönderim geçerli
@@ -186,7 +187,7 @@ function oyaGec(s, simdi) {
 }
 
 // ---------------------------------------------------------------- oy
-export function oyVer(s, id, secim, tur, mevcutlar, simdi = Date.now()) {
+export function oyVer(s, id, secim, tur, mevcutlar, simdi = suan()) {
   if (s.faz !== 'oy' || s.tur !== tur) return false;
   if (!s.katilimcilar.includes(id)) throw new Error('Bu oyunda izleyicisin.');
   if (s.oylar[id] !== undefined) return false; // ilk oy geçerli
@@ -214,7 +215,7 @@ function sonucaGec(s, simdi) {
 // ---------------------------------------------------------------- ilerleme
 // Süre dolduysa ya da (odadakilerin hepsi bittiyse) sıradaki aşamaya geçirir.
 // Çok telefon aynı anda çağırsa da faz ve tur denetimi sayesinde yalnız biri işler.
-export function ilerle(s, tur, faz, mevcutlar, simdi = Date.now()) {
+export function ilerle(s, tur, faz, mevcutlar, simdi = suan()) {
   if (s.faz !== faz || s.tur !== tur) return false;
   if (faz === 'yaz') {
     if (simdi < s.bitis && !yazmayanYok(s, mevcutlar)) return false;
@@ -230,7 +231,7 @@ export function ilerle(s, tur, faz, mevcutlar, simdi = Date.now()) {
 }
 
 // Kurucu "sonraki" düğmesi: süre beklemeden
-export function sonraki(s, tur, simdi = Date.now()) {
+export function sonraki(s, tur, simdi = suan()) {
   if (s.faz !== 'sonuc' || s.tur !== tur) return false;
   turBaslat(s, simdi);
 }
@@ -243,6 +244,11 @@ export function ayaraDon(s) {
 // ---------------------------------------------------------------- istatistik
 export function siralama(s) {
   return [...s.katilimcilar].sort((a, b) => s.puan[b] - s.puan[a]);
+}
+
+// Sıra numarası: aynı puanlılar aynı sırayı alır (1, 1, 3 …)
+export function siraNo(s, id) {
+  return 1 + s.katilimcilar.filter((o) => s.puan[o] > s.puan[id]).length;
 }
 
 // Oyuncu başına: doğru bulduğu, kandırdığı kişi sayısı, kendisinin kandığı yalan sayısı

@@ -3,7 +3,7 @@
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { kutlama } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './hangisi.js?v=2';
+import * as m from './hangisi.js?v=3';
 
 let calinan = '';
 const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
@@ -154,7 +154,7 @@ function bitisEkrani(c, s) {
     yadaVar && siraDisi.length
       ? h('div', { class: 'kutu ortali' }, h('p', { class: 'ipucu' }, '🦄 En sıra dışı'),
         h('h2', {}, siraDisi.map((id) => ad(c, id)).join(', ')),
-        h('p', { class: 'ipucu' }, `"Ya da" sorularında ${enAzinlik} kez azınlıkta kaldı.`))
+        h('p', { class: 'ipucu' }, `"Ya da" sorularında ${enAzinlik} kez azınlıkta ${!siraDisi.includes(c.ben.id) ? 'kaldı' : siraDisi.length > 1 ? 'kaldınız' : 'kaldın'}.`))
       : null,
     dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
     dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),

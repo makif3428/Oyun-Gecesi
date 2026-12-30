@@ -6,7 +6,8 @@
 // Puanlar eşitse, kelimeleri toplamda daha kısa sürede bulan önde olur.
 
 import { karistir } from '../yardim.js';
-import { GIZLI } from './wordle-kelimeler.js?v=1';
+import { suan } from '../saat.js?v=1';
+import { GIZLI } from './wordle-kelimeler.js?v=2';
 
 export const BILGI = {
   id: 'wordle',
@@ -44,7 +45,7 @@ export function ayarla(s, degisiklik) {
   Object.assign(s.ayar, degisiklik);
 }
 
-export function basla(s, oyuncular, simdi = Date.now()) {
+export function basla(s, oyuncular, simdi = suan()) {
   if (s.faz !== 'ayar' && s.faz !== 'bitti') return false;
   Object.assign(s, {
     oyuncular: oyuncular.map((o) => o.id),
@@ -93,7 +94,7 @@ export function renkler(tahmin, kelime) {
   return sonuc;
 }
 
-export function tahminEt(s, id, metin, simdi = Date.now()) {
+export function tahminEt(s, id, metin, simdi = suan()) {
   if (s.faz !== 'tur') throw new Error('Tur bitti.');
   if (!s.oyuncular.includes(id)) throw new Error('Bu oyuna sonradan katıldın, izliyorsun.');
   if (s.sonuc[id]) return false;
@@ -123,7 +124,7 @@ export function turuBitir(s) {
   s.faz = s.turNo >= s.ayar.tur ? 'bitti' : 'turSonu';
 }
 
-export function sonrakiTur(s, simdi = Date.now()) {
+export function sonrakiTur(s, simdi = suan()) {
   if (s.faz !== 'turSonu') return false;
   turBaslat(s, simdi);
 }

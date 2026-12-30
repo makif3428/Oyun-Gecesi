@@ -3,8 +3,8 @@
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
-import * as m from './wordle.js?v=1';
-import { SOZLUK } from './wordle-kelimeler.js?v=1';
+import * as m from './wordle.js?v=2';
+import { SOZLUK } from './wordle-kelimeler.js?v=2';
 
 const KLAVYE = [
   ['e', 'r', 't', 'y', 'u', 'ı', 'o', 'p', 'ğ', 'ü'],
@@ -213,7 +213,7 @@ function sonucListesi(c, s, son) {
     [...s.oyuncular].sort((a, b) => son.sonuc[b].puan - son.sonuc[a].puan || son.sonuc[a].ms - son.sonuc[b].ms).map((id) => {
       const r = son.sonuc[id];
       return h('div', { class: 'cift' }, avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
-        h('small', { class: 'soluk' }, r.cozdu ? `${r.deneme}. deneme · ${Math.round(r.ms / 1000)} sn` : 'bulamadı'),
+        h('small', { class: 'soluk' }, r.cozdu ? `${r.deneme}. deneme · ${Math.round(r.ms / 1000)} sn` : id === c.ben.id ? 'bulamadın' : 'bulamadı'),
         h('b', {}, r.puan ? `+${r.puan}` : '0'));
     }));
 }
@@ -247,11 +247,15 @@ function turSonuEkrani(c, s) {
 function bitisEkrani(c, s) {
   const sira = m.siralama(s);
   const anahtar = 'wd-bitti-' + s.gecmis.length;
-  if (calinanSon !== anahtar && s.oyuncular.includes(c.ben.id)) { calinanSon = anahtar; sira[0] === c.ben.id ? c.ses.kazandi() : c.ses.bildirim(); }
+  // Kimse tek kelime bulamadıysa kazanan yok.
+  const bulunamadi = sira.every((id) => !s.puan[id]);
+  if (calinanSon !== anahtar && s.oyuncular.includes(c.ben.id)) { calinanSon = anahtar; !bulunamadi && sira[0] === c.ben.id ? c.ses.kazandi() : c.ses.bildirim(); }
   return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'sonuc-baslik iyi' }, `🏆 ${ad(c, sira[0])} kazandı!`),
-    kazananlar(c, [sira[0]]),
-    genelSiralama(c, s, { kupa: true }),
+    bulunamadi
+      ? h('div', { class: 'sonuc-baslik' }, 'Kimse bulamadı 😅')
+      : h('div', { class: 'sonuc-baslik iyi' }, `🏆 ${ad(c, sira[0])} ${sira[0] === c.ben.id ? 'kazandın' : 'kazandı'}!`),
+    bulunamadi ? null : kazananlar(c, [sira[0]]),
+    genelSiralama(c, s, { kupa: !bulunamadi }),
     h('div', { class: 'kutu' }, h('h3', {}, 'Kelimeler'),
       s.gecmis.map((g) => h('div', { class: 'cift' }, h('span', { class: 'esnek' }, `${g.tur}. ${buyuk(g.kelime)}`),
         h('small', { class: 'soluk' }, `${s.oyuncular.filter((id) => g.sonuc[id].cozdu).length}/${s.oyuncular.length} buldu`)))),

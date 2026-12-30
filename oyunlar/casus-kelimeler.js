@@ -14,7 +14,7 @@ export const KATEGORILER = {
   },
   yemek: {
     ad: 'Yiyecekler', simge: '🍕',
-    kelimeler: ['Lahmacun', 'Mantı', 'Baklava', 'Sushi', 'Pizza', 'Kumpir', 'Kokoreç', 'Menemen', 'Simit',
+    kelimeler: ['Lahmacun', 'Mantı', 'Baklava', 'Suşi', 'Pizza', 'Kumpir', 'Kokoreç', 'Menemen', 'Simit',
       'Çiğ köfte', 'Hamburger', 'Künefe', 'Dondurma', 'İskender', 'Karnıyarık', 'Midye dolma', 'Pide',
       'Waffle', 'Kuru fasulye', 'Sucuklu yumurta', 'Mercimek çorbası', 'Döner',
       'Gözleme', 'Su böreği', 'Poğaça', 'Köfte', 'Adana kebap', 'Tavuk şiş', 'Patates kızartması', 'Etli ekmek',
