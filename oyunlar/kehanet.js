@@ -1,10 +1,11 @@
 // "2027 Kehanetleri" oyun motoru. DOM yok, ağ yok: sadece kurallar.
 //
-// Akış: ayar → yaz → tahmin → acilis → tahmin → … → (yeni tur) yaz → … → bitti
+// Akış: ayar → yaz → tahmin (kart kart) → acilis (tur sonu) → (yeni tur) yaz → … → bitti
 // Her turda herkese gizlice bir hedef düşer, onun için "2027'de …" kehaneti yazar. Kehanetler
-// karışık sırayla tek tek açılır; herkes kimin yazdığını tahmin eder. Yazan da bir isme dokunur
-// (ekranı onu ele vermesin diye), ama o dokunuş sayılmaz.
-// Üç kişide yazarı bulmak çok kolay olacağı için "Kristal Küre" de herkese birer kehanet yazar.
+// karışık sırayla tek tek gelir; herkes kimin yazdığını tahmin eder. Yazan da bir isme dokunur
+// (ekranı onu ele vermesin diye), ama o dokunuş sayılmaz. Yazarlar ve puanlar tur sonunda hep
+// birlikte açılır: tek tek açılsaydı son yazarlar elemeyle bulunurdu.
+// Az kişiyle yazarı bulmak çok kolay olacağı için desteye "Kristal Küre" kehanetleri karışır.
 
 import { karistir } from '../yardim.js';
 import { suan } from '../saat.js?v=1';
@@ -23,19 +24,74 @@ export const BILGI = {
 export const TUR_SECENEKLER = [1, 2, 3, 4];
 export const YAZ_SURELERI = [60, 90, 120];
 export const TAHMIN_SURELERI = [20, 30, 45];
-export const ACILIS_SURESI = 15;     // sn: yazar açıklanınca otomatik geçiş
+export const GEC_PAYI = 3000;        // ms: süre bitince geç gelen yazı ve tahmin bu kadar beklenir
 export const DOGRU_PUANI = 2;        // yazarı bilen
 export const KANDIRMA_PUANI = 1;     // yazara, onu bulamayan her tahminci için
 export const GIZEM_PUANI = 1;        // yazara ek: kimse bulamadıysa
 export const EN_COK_UZUNLUK = 100;
 export const KURE = 'kure';          // Kristal Küre'nin yazar kimliği
-export const KURE_SINIRI = 3;        // bu kadar ya da daha az kişi bağlıysa küre de yazar
+const KURE_AYRILAN = 10;             // ipuçlarından bu kadarı o turda yalnız küreye kalır
+
+// Turda oynayan kişi sayısına göre kürenin yazacağı kart: 3 ve altı herkese bir, 4 kişide iki.
+export const kureAdedi = (kisi) => (kisi <= 3 ? kisi : kisi === 4 ? 2 : 0);
+export const kartSayisi = (kisi) => kisi + kureAdedi(kisi);
+// sn: tur sonu açılışı kendiliğinden geçmeden önce okunacak süre
+export const acilisSuresi = (kart) => Math.min(90, 12 + 7 * kart);
 
 // Yazıyı temizle: baştaki "2027'de" ekranda zaten var, iki kez yazılmasın.
+// "2027 TL kazanacak" gibi yazılara dokunulmaz: yalnız ek ya da iki nokta varsa atılır.
 export function temizle(metin) {
-  return String(metin ?? '').replace(/\s+/g, ' ').trim()
-    .replace(/^2027\s*(?:['’]\s*)?(?:y[ıi]l[ıi]nda|de|da)?(?=[\s.,:…]|$)[\s.,:…]*/i, '')
-    .slice(0, EN_COK_UZUNLUK).trim();
+  const duz = String(metin ?? '').replace(/\s+/g, ' ').trim()
+    .replace(/^2027(?:\s*['’]?\s*(?:y[ıi]l[ıi]nda|de|da)(?=[\s.,:…]|$)|\s*(?=[:…]))[\s.,:…]*/i, '');
+  return harfler(duz).slice(0, EN_COK_UZUNLUK).join('').trim();
+}
+
+// Emoji ortadan bölünmesin diye görünen harflere ayır
+function harfler(metin) {
+  return typeof Intl.Segmenter === 'function'
+    ? Array.from(new Intl.Segmenter('tr').segment(metin), (p) => p.segment)
+    : Array.from(metin);
+}
+
+export const gecerliMi = (metin) => /[\p{L}\p{N}]/u.test(temizle(metin));
+
+// Ekrandaki biçim herkesinkinde aynı olsun (küre belli olmasın): büyük harfle başlar, noktayla biter.
+export function gosterim(metin) {
+  let t = String(metin).replace(/'/g, '’').replace(/[\s.,;:!?…]+$/u, '');
+  if (!/^\p{Ll}\p{L}*\p{Lu}/u.test(t)) { // "iPhone" gibi adlar olduğu gibi kalır
+    t = t.replace(/^\p{Ll}/u, (h) => h.toLocaleUpperCase('tr-TR'));
+  }
+  return t + '.';
+}
+
+// Herkesin telefonunda aynı çıkan karıştırma
+function tohumluKaristir(liste, tohum) {
+  let x = 2166136261;
+  for (const h of tohum) x = Math.imul(x ^ h.charCodeAt(0), 16777619);
+  const rastgele = () => {
+    x = (x + 0x6d2b79f5) | 0;
+    let y = Math.imul(x ^ (x >>> 15), 1 | x);
+    y ^= y + Math.imul(y ^ (y >>> 7), 61 | y);
+    return ((y ^ (y >>> 14)) >>> 0) / 4294967296;
+  };
+  const sonuc = [...liste];
+  for (let i = sonuc.length - 1; i > 0; i--) {
+    const j = Math.floor(rastgele() * (i + 1));
+    [sonuc[i], sonuc[j]] = [sonuc[j], sonuc[i]];
+  }
+  return sonuc;
+}
+
+const ipucuSirasi = (s) => tohumluKaristir(IPUCLARI, `${s.no}-${s.tur}`);
+
+// Bir oyuncuya önerilecek ipuçları. Kimsenin payı ötekiyle ya da kürenin payıyla çakışmaz.
+export function onerilenler(s, id) {
+  const yazar = yazarlar(s);
+  const sira = yazar.indexOf(id);
+  if (sira < 0) return [];
+  return ipucuSirasi(s).slice(0, -KURE_AYRILAN)
+    .filter((i) => !s.kullanilan.includes(i))
+    .filter((_, i) => i % yazar.length === sira);
 }
 
 // Hamle yalnız ekranda görülen aşamaya işlesin: oyun, tur, kart ve faz birlikte.
@@ -73,9 +129,11 @@ export function basla(s, oyuncular, kimId, kurucuId, beklenen, simdi = suan()) {
     tur: -1,
     sira: 0,
     gorevler: {},
-    gecmis: [],       // açılmış kehanetler
+    gecmis: [],       // tahmini biten kehanetler
     kullanilan: [],   // kürenin kullandığı ipuçları
   });
+  delete s.sebep;
+  delete s.uyari;
   const odada = oyuncular.map((o) => o.id);
   turBaslat(s, { odada, beklenen: beklenen || odada }, simdi);
 }
@@ -101,13 +159,17 @@ export function hedefDagit(kisiler, gecmisGorevler = []) {
 
 function turBaslat(s, kim, simdi) {
   const kalanlar = s.katilimcilar.filter((id) => kim.odada.includes(id));
-  if (s.tur + 1 >= s.ayar.turSayisi || kalanlar.length < BILGI.enAz) { bitir(s); return; }
+  if (s.tur + 1 >= s.ayar.turSayisi) { bitir(s); return; }
+  if (kalanlar.length < BILGI.enAz) {
+    s.sebep = `Masada ${BILGI.enAz} kişiden az kaldı, oyun erken bitti.`;
+    bitir(s);
+    return;
+  }
   s.tur += 1;
   s.sira = 0;
   s.eskiGorevler = s.tur === 0 ? [] : [...s.eskiGorevler, s.gorevler]; // önceki turlarda kim kime yazdı
   s.gorevler = hedefDagit(kalanlar, s.eskiGorevler);
-  s.kure = kalanlar.filter((id) => kim.beklenen.includes(id)).length <= KURE_SINIRI;
-  s.adaylar = s.kure ? [...kalanlar, KURE] : kalanlar;
+  s.adaylar = kalanlar; // küre desteye girerse desteKur ekler
   s.yazilar = {};
   s.deste = [];
   s.oylar = {};
@@ -122,31 +184,35 @@ function bitir(s) {
 }
 
 // ---------------------------------------------------------------- kim bekleniyor
-const yazarlar = (s) => Object.keys(s.gorevler);
-export function yazmayanYok(s, beklenen) {
-  return yazarlar(s).every((k) => !beklenen.includes(k) || s.yazilar[k] !== undefined);
+// Turda oynayanlar: tur başında odada olanlar. Sonradan dönen o turu izler.
+export const yazarlar = (s) => Object.keys(s.gorevler);
+// Beklenen oyunculardan hiçbiri turda değilse "herkes bitirdi" sayılmaz, süre beklenir.
+function hepsiVerdi(s, beklenen, alan) {
+  const ilgili = yazarlar(s).filter((k) => beklenen.includes(k));
+  return ilgili.length > 0 && ilgili.every((k) => alan[k] !== undefined);
 }
-export function oyuYok(s, beklenen) {
-  return s.katilimcilar.every((k) => !beklenen.includes(k) || s.oylar[k] !== undefined);
-}
+export const yazmayanYok = (s, beklenen) => hepsiVerdi(s, beklenen, s.yazilar);
+export const oyuYok = (s, beklenen) => hepsiVerdi(s, beklenen, s.oylar);
 
 // ---------------------------------------------------------------- yaz
 export function yaz(s, id, metin, anahtar, kim, simdi = suan()) {
   if (s.faz !== 'yaz' || asama(s) !== anahtar) return false;
   if (!s.gorevler[id]) throw new Error('Bu turda izleyicisin.');
   if (s.yazilar[id] !== undefined) return false; // ilk gönderim geçerli
-  if (simdi > s.bitis + 3000) return false;
-  const temiz = temizle(metin);
-  if (!/[\p{L}\p{N}]/u.test(temiz)) throw new Error('Bir kehanet yazmalısın 🙂');
-  s.yazilar[id] = temiz;
+  if (simdi > s.bitis + GEC_PAYI) return false;
+  if (!gecerliMi(metin)) throw new Error('Bir kehanet yazmalısın 🙂');
+  s.yazilar[id] = temizle(metin);
   if (yazmayanYok(s, kim.beklenen)) desteKur(s, kim, simdi);
 }
 
-// Kürenin yazacağı kehanetler: oyun boyunca tekrar etmesin, kimsenin yazdığıyla çakışmasın.
-function kureKartlari(s) {
-  const hedefler = Object.values(s.gorevler);
+// Kürenin kehanetleri: yalnız bu turda oynayanlar için, oyun boyunca tekrarsız,
+// kimsenin yazdığıyla ve kimseye önerilenle çakışmadan.
+function kureKartlari(s, hedefler) {
   const alinmis = new Set([...s.kullanilan, ...Object.values(s.yazilar)]);
-  const havuz = karistir(IPUCLARI.filter((i) => !alinmis.has(i))).slice(0, hedefler.length);
+  const bos = (liste) => liste.filter((i) => !alinmis.has(i));
+  let havuz = bos(ipucuSirasi(s).slice(-KURE_AYRILAN));
+  if (havuz.length < hedefler.length) havuz = bos(IPUCLARI);
+  havuz = karistir(havuz).slice(0, hedefler.length);
   s.kullanilan.push(...havuz);
   return havuz.map((metin, i) => ({ yazan: KURE, hedef: hedefler[i], metin }));
 }
@@ -155,8 +221,17 @@ function desteKur(s, kim, simdi) {
   const kartlar = yazarlar(s)
     .filter((id) => s.yazilar[id] !== undefined)
     .map((id) => ({ yazan: id, hedef: s.gorevler[id], metin: s.yazilar[id] }));
-  if (!kartlar.length) { turBaslat(s, kim, simdi); return; } // kimse yazmadı: turu atla
-  s.deste = karistir(s.kure ? [...kartlar, ...kureKartlari(s)] : kartlar);
+  if (!kartlar.length) { // kimse yazmadı: turu atla ve söyle
+    const atlanan = s.tur + 1;
+    turBaslat(s, kim, simdi);
+    s.uyari = `${atlanan}. turda kimse yazmadı, tur atlandı.`;
+    return;
+  }
+  delete s.uyari;
+  const oynayan = yazarlar(s).filter((id) => s.yazilar[id] !== undefined || kim.beklenen.includes(id));
+  const kure = kureKartlari(s, karistir(oynayan).slice(0, kureAdedi(oynayan.length)));
+  if (kure.length) s.adaylar = [...s.adaylar, KURE];
+  s.deste = karistir([...kartlar, ...kure]);
   s.sira = 0;
   tahmineGec(s, simdi);
 }
@@ -164,7 +239,6 @@ function desteKur(s, kim, simdi) {
 function tahmineGec(s, simdi) {
   s.faz = 'tahmin';
   s.oylar = {};
-  s.tutar = {};
   s.bitis = simdi + s.ayar.tahminSure * 1000;
 }
 
@@ -179,67 +253,77 @@ export function secenekler(s, id) {
 
 export function oyVer(s, id, aday, anahtar, kim, simdi = suan()) {
   if (s.faz !== 'tahmin' || asama(s) !== anahtar) return false;
-  if (!s.katilimcilar.includes(id)) throw new Error('Bu oyunda izleyicisin.');
+  if (!s.gorevler[id]) throw new Error('Bu turda izleyicisin.');
   if (s.oylar[id] !== undefined) return false; // ilk tahmin geçerli
   if (!secenekler(s, id).includes(aday)) throw new Error('Böyle bir seçenek yok.');
-  if (simdi > s.bitis + 3000) return false;
+  if (simdi > s.bitis + GEC_PAYI) return false;
   s.oylar[id] = aday;
-  if (oyuYok(s, kim.beklenen)) acilisaGec(s, simdi);
+  if (oyuYok(s, kim.beklenen)) kartiKapat(s, kim, simdi);
 }
 
-function acilisaGec(s, simdi) {
+// Kartın sonucu saklanır ama puana tur sonunda eklenir. Oy vermeyen de "bulamadı" sayılır
+// (bağlantısı kopuk olan sayılmaz).
+function kartiKapat(s, kim, simdi) {
   const k = kart(s);
   const oylar = { ...s.oylar };
   delete oylar[k.yazan]; // yazanın göstermelik dokunuşu
-  const tahminciler = Object.keys(oylar);
+  const tahminciler = yazarlar(s).filter((id) => id !== k.yazan && (oylar[id] !== undefined || kim.beklenen.includes(id)));
   const bilenler = tahminciler.filter((id) => oylar[id] === k.yazan);
   const kazanc = {};
-  for (const id of bilenler) { kazanc[id] = DOGRU_PUANI; s.dogru[id] += 1; }
+  for (const id of bilenler) kazanc[id] = DOGRU_PUANI;
   if (k.yazan !== KURE && tahminciler.length) {
     const p = (tahminciler.length - bilenler.length) * KANDIRMA_PUANI + (bilenler.length ? 0 : GIZEM_PUANI);
     if (p) kazanc[k.yazan] = p;
   }
-  for (const [id, p] of Object.entries(kazanc)) s.puan[id] += p;
-  s.gecmis.push({ ...k, tur: s.tur, oylar, kazanc, tutar: {} });
-  s.faz = 'acilis';
-  s.bitis = simdi + ACILIS_SURESI * 1000;
+  s.gecmis.push({ ...k, tur: s.tur, oylar, tahminciler, kazanc, tutar: {} });
+  if (s.sira + 1 < s.deste.length) { s.sira += 1; tahmineGec(s, simdi); } else acilisaGec(s, simdi);
 }
 
-// ---------------------------------------------------------------- açılış
+// ---------------------------------------------------------------- tur sonu açılışı
+export const turKartlari = (s) => s.gecmis.filter((g) => g.tur === s.tur);
+
+function acilisaGec(s, simdi) {
+  for (const g of turKartlari(s)) {
+    for (const [id, p] of Object.entries(g.kazanc)) {
+      s.puan[id] += p;
+      if (g.oylar[id] === g.yazan) s.dogru[id] += 1;
+    }
+  }
+  s.oylar = {};
+  s.faz = 'acilis';
+  s.bitis = simdi + acilisSuresi(s.deste.length) * 1000;
+}
+
 // "Tutar mı?" oyu: puansız, fikir değiştirilebilir.
-export function tutarOyu(s, id, tutar, anahtar) {
+export function tutarOyu(s, id, sira, tutar, anahtar) {
   if (s.faz !== 'acilis' || asama(s) !== anahtar) return false;
   if (!s.katilimcilar.includes(id)) throw new Error('Bu oyunda izleyicisin.');
-  const son = s.gecmis[s.gecmis.length - 1];
-  if (son.tutar[id] === !!tutar) return false;
-  son.tutar[id] = !!tutar;
-}
-
-function siradaki(s, kim, simdi) {
-  if (s.sira + 1 < s.deste.length) { s.sira += 1; tahmineGec(s, simdi); } else turBaslat(s, kim, simdi);
+  const g = turKartlari(s)[sira];
+  if (!g || g.tutar[id] === !!tutar) return false;
+  g.tutar[id] = !!tutar;
 }
 
 // ---------------------------------------------------------------- ilerleme
-// Süre dolduysa ya da beklenen herkes bitirdiyse sıradaki aşamaya geçirir.
+// Herkes bitirdiyse hemen, süre dolduysa geç payından sonra sıradaki aşamaya geçirir.
 // Çok telefon aynı anda çağırsa da aşama anahtarı sayesinde yalnız biri işler.
 export function ilerle(s, anahtar, kim, simdi = suan()) {
   if (s.faz === 'ayar' || s.faz === 'bitti' || asama(s) !== anahtar) return false;
   if (s.faz === 'yaz') {
-    if (simdi < s.bitis && !yazmayanYok(s, kim.beklenen)) return false;
+    if (simdi < s.bitis + GEC_PAYI && !yazmayanYok(s, kim.beklenen)) return false;
     desteKur(s, kim, simdi);
   } else if (s.faz === 'tahmin') {
-    if (simdi < s.bitis && !oyuYok(s, kim.beklenen)) return false;
-    acilisaGec(s, simdi);
+    if (simdi < s.bitis + GEC_PAYI && !oyuYok(s, kim.beklenen)) return false;
+    kartiKapat(s, kim, simdi);
   } else {
     if (simdi < s.bitis) return false;
-    siradaki(s, kim, simdi);
+    turBaslat(s, kim, simdi);
   }
 }
 
 // Kurucu "devam" düğmesi: süre beklemeden
 export function sonraki(s, anahtar, kim, simdi = suan()) {
   if (s.faz !== 'acilis' || asama(s) !== anahtar) return false;
-  siradaki(s, kim, simdi);
+  turBaslat(s, kim, simdi);
 }
 
 export function ayaraDon(s) {

@@ -1,7 +1,7 @@
-// "2027 Kehanetleri" ekranları: ayar → yaz → tahmin → açılış → … → bitti.
+// "2027 Kehanetleri" ekranları: ayar → yaz → tahmin (kart kart) → tur sonu açılışı → … → bitti.
 
 import { h, avatar, dugme } from '../ui.js?v=4';
-import { karistir } from '../yardim.js';
+import { depo } from '../yardim.js';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { suan } from '../saat.js?v=1';
 import { ikon } from '../ikon.js?v=11';
@@ -9,19 +9,42 @@ import * as m from './kehanet.js?v=1';
 import { IPUCLARI } from './kehanet-ipuclari.js?v=1';
 
 const YEDEK_BEKLE_MS = 4000;  // yöneten telefon geçiremezse bu kadar sonra herkes dener
-const TEKRAR_MS = 6000;
+const TEKRAR_MS = 3000;
+const TESLIM_TEKRAR_MS = 1000; // süre bitince gönderilen yazı/tahmin ulaşmadıysa yeniden
 const KOPMA_BEKLE_MS = 5000;  // yeni kopan bu kadar beklenir
 const IZLEME_BOSLUGU_MS = 3000;
-const OTO_GONDER_MS = 1500;   // süre biterken yazılmış taslak kendiliğinden gider
+const ACILMA_MS = 800;        // tur sonunda yazarlar bu kadar sonra görünür
 const IPUCU_ADEDI = 3;
+const TASLAK_KAYDI = 'og_kehanet';
 
 let sonBaglam = null;
 let sonDurum = null;
 let sonEkran = null;
-let tetik = { anahtar: '', zaman: 0 };
+let tetik = { anahtar: '', zaman: 0, hazir: 0 };
+let teslimDeneme = { anahtar: '', zaman: 0 };
 let calinanSon = '';
-const taslak = { tur: '', metin: '', ipuclari: [], yer: 0, otoGitti: false }; // oyun ve tura bağlı
+let gorunenKart = { anahtar: '', zaman: 0 };
+let ayarSayisi = 0;
+let taslak = null;            // { anahtar, metin, yer }: oyuna ve tura bağlı
 const secim = { anahtar: '', aday: '' };
+
+// Yarım yazı yeni tura sızmaz, sayfa yenilenirse geri gelir
+const taslakAnahtari = (c, s) => `${c.ben.id}|${turAnahtari(s)}`;
+
+function taslakAl(c, s) {
+  const anahtar = taslakAnahtari(c, s);
+  if (taslak?.anahtar !== anahtar) {
+    let kayit = null;
+    try { kayit = JSON.parse(depo.al(TASLAK_KAYDI)); } catch { /* bozuk kayıt: boş başla */ }
+    taslak = kayit?.anahtar === anahtar ? kayit : { anahtar, metin: '', yer: 0 };
+  }
+  return taslak;
+}
+
+function taslakYaz(c, s, metin) {
+  taslakAl(c, s).metin = metin;
+  depo.koy(TASLAK_KAYDI, JSON.stringify(taslak));
+}
 
 // ---------------------------------------------------------------- bağlantı takibi
 const kopuslar = new Map(); // kimlik → kopuk görüldüğü an
@@ -48,6 +71,11 @@ function kimler(c, oyuncular = c.oyuncular) {
   return { odada, beklenen };
 }
 
+// Başlarsa kaç kişi oynar: uzun süredir kopuk olan sayılmaz
+function oynayacakSayisi(c) {
+  return Math.max(m.BILGI.enAz, Math.min(m.BILGI.enCok, kimler(c).beklenen.length));
+}
+
 function yonetenMiyim(c, s) {
   const yoneten = c.cevrimici.has(c.kurucu) ? c.kurucu : (s.katilimcilar || []).find((id) => c.cevrimici.has(id));
   return yoneten === c.ben.id;
@@ -58,16 +86,41 @@ function sureToplami(s) {
   return (s.faz === 'yaz' ? s.ayar.yazSure : s.ayar.tahminSure) * 1000;
 }
 
+// Süre bitti: yazılan ama gönderilmeyen kehanet ya da seçilip kilitlenmeyen tahmin kendiliğinden gider.
+// Ağ hatasında geç payı dolana kadar yeniden denenir.
+function teslimiDene(c, s) {
+  const simdi = suan();
+  if (simdi < s.bitis || simdi > s.bitis + m.GEC_PAYI || !s.gorevler[c.ben.id]) return;
+  const anahtar = m.asama(s);
+  let hamle = null;
+  if (s.faz === 'yaz' && s.yazilar[c.ben.id] === undefined) {
+    const { metin } = taslakAl(c, s);
+    if (m.gecerliMi(metin)) hamle = (s2, d) => m.yaz(s2, c.ben.id, metin, anahtar, kimler(c, d.oyuncular));
+  } else if (s.faz === 'tahmin' && s.oylar[c.ben.id] === undefined && secim.anahtar === anahtar && secim.aday) {
+    const { aday } = secim;
+    hamle = (s2, d) => m.oyVer(s2, c.ben.id, aday, anahtar, kimler(c, d.oyuncular));
+  }
+  if (!hamle) return;
+  if (teslimDeneme.anahtar === anahtar && Date.now() - teslimDeneme.zaman < TESLIM_TEKRAR_MS) return;
+  teslimDeneme = { anahtar, zaman: Date.now() };
+  c.hamleSirali(hamle);
+}
+
 setInterval(() => {
   const c = sonBaglam;
   const s = sonDurum;
-  if (!c || !s || !sonEkran?.isConnected || !['yaz', 'tahmin', 'acilis'].includes(s.faz)) return; // lobi ya da odadan çıkış
+  if (!c || !s || !sonEkran?.isConnected) return; // lobi ya da odadan çıkış
   kopuslariIzle(c);
+  if (s.faz === 'ayar') { // uzun süredir kopuk olan hesaptan düşünce ekran yenilensin
+    if (oynayacakSayisi(c) !== ayarSayisi) c.yenidenCiz();
+    return;
+  }
+  if (!['yaz', 'tahmin', 'acilis'].includes(s.faz)) return;
   const simdi = suan();
   const kalan = Math.max(0, s.bitis - simdi);
   if (s.faz === 'acilis') {
     const el = document.getElementById('kh-devam');
-    if (el) el.textContent = `${sonrakiAdi(s)} ${Math.max(1, Math.ceil(kalan / 1000))} sn içinde…`;
+    if (el) el.textContent = devamYazisi(s);
   } else {
     const el = document.getElementById('kh-sure');
     if (el) {
@@ -75,21 +128,25 @@ setInterval(() => {
       el.querySelector('b').textContent = Math.ceil(kalan / 1000);
       el.classList.toggle('az', kalan < 5000);
     }
-  }
-  if (s.faz === 'yaz' && kalan > 0 && kalan < OTO_GONDER_MS && !taslak.otoGitti && taslak.tur === turAnahtari(s)
-    && s.gorevler[c.ben.id] && s.yazilar[c.ben.id] === undefined && m.temizle(taslak.metin)) {
-    taslak.otoGitti = true;
-    gonder(c, s);
+    if (kalan <= 0) {
+      const gec = document.getElementById('kh-gec');
+      if (gec) gec.hidden = false;
+      const girdi = document.getElementById('kh-girdi');
+      if (girdi) girdi.readOnly = true;
+      teslimiDene(c, s);
+    }
   }
   const k = kimler(c);
-  const hazir = kalan <= 0
-    || (s.faz === 'yaz' && m.yazmayanYok(s, k.beklenen))
+  const herkesTamam = (s.faz === 'yaz' && m.yazmayanYok(s, k.beklenen))
     || (s.faz === 'tahmin' && m.oyuYok(s, k.beklenen));
-  if (!hazir) return;
-  if (!yonetenMiyim(c, s) && simdi - s.bitis < YEDEK_BEKLE_MS) return;
+  const sinir = s.faz === 'acilis' ? s.bitis : s.bitis + m.GEC_PAYI;
+  if (!herkesTamam && simdi < sinir) return;
+  // Yedek telefonlar: süre dolmadan "herkes tamam" olduysa da biraz sonra onlar dener
   const anahtar = m.asama(s);
-  if (tetik.anahtar === anahtar && Date.now() - tetik.zaman < TEKRAR_MS) return;
-  tetik = { anahtar, zaman: Date.now() };
+  if (tetik.anahtar !== anahtar) tetik = { anahtar, zaman: 0, hazir: Date.now() };
+  if (!yonetenMiyim(c, s) && Date.now() - tetik.hazir < YEDEK_BEKLE_MS) return;
+  if (Date.now() - tetik.zaman < TEKRAR_MS) return;
+  tetik.zaman = Date.now();
   c.hamleSirali((s2, d) => m.ilerle(s2, anahtar, kimler(c, d.oyuncular)));
 }, 200);
 
@@ -113,10 +170,12 @@ const kurucuMu = (c) => c.kurucu === c.ben.id;
 const odadakiler = (c, ids) => ids.filter((id) => c.oyuncular.some((o) => o.id === id));
 const turAnahtari = (s) => `${s.no}-${s.tur}`;
 
-function sonrakiAdi(s) {
-  if (s.sira + 1 < s.deste.length) return 'Sıradaki kehanet';
-  return s.tur + 1 < s.ayar.turSayisi ? 'Yeni tur' : 'Sonuçlar';
+function devamYazisi(s) {
+  const sn = Math.max(1, Math.ceil((s.bitis - suan()) / 1000));
+  return `${s.tur + 1 < s.ayar.turSayisi ? 'Yeni tur' : 'Sonuçlar'} ${sn} sn içinde…`;
 }
+
+const oyunlaraDon = (c) => (kurucuMu(c) ? dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis') : null);
 
 function ust(s, sag) {
   return h('div', { class: 'ilerleme' },
@@ -135,12 +194,12 @@ function bekleme(c, ids, alan) {
     h('div', { class: 'bekleyen' + (alan[id] !== undefined ? ' tamam' : '') }, avatar(c.kisi(id), { kucuk: true }), alan[id] !== undefined ? '✓' : '…')));
 }
 
-// Krem taş üstünde kehanet: hem tahmin hem açılış ekranında
+// Krem taş üstünde kehanet: hem tahmin hem tur sonu ekranında
 function kehanetKarti(c, k) {
   return h('div', { class: 'kh-kart' },
     h('div', { class: 'kh-kime' }, avatar(c.kisi(k.hedef), { kucuk: true }),
       h('span', {}, k.hedef === c.ben.id ? 'Senin için kehanet' : `${c.kisi(k.hedef).ad} için kehanet`)),
-    h('p', {}, h('b', {}, '2027’de '), k.metin));
+    h('p', {}, h('b', {}, '2027’de'), m.gosterim(k.metin)));
 }
 
 function cipler(liste, aktif, sec, kilitli) {
@@ -156,9 +215,10 @@ function ayarEkrani(c, s) {
   const kurucu = kurucuMu(c);
   const kilit = !kurucu;
   const ayarla = (deg) => c.hamle((s2) => m.ayarla(s2, deg, c.ben.id, c.kurucu));
-  const kisiSayisi = Math.max(m.BILGI.enAz, Math.min(m.BILGI.enCok, c.oyuncular.length));
-  const kartSayisi = kisiSayisi <= m.KURE_SINIRI ? kisiSayisi * 2 : kisiSayisi;
-  const dakika = Math.round((s.ayar.turSayisi * (60 + kartSayisi * 30)) / 60);
+  ayarSayisi = oynayacakSayisi(c);
+  const kart = m.kartSayisi(ayarSayisi);
+  const dakika = Math.ceil((s.ayar.turSayisi * (s.ayar.yazSure + kart * s.ayar.tahminSure + m.acilisSuresi(kart))) / 60);
+  const kure = m.kureAdedi(ayarSayisi);
   return h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'oyun-baslik' }, h('div', { class: 'buyuk-simge' }, ikon(m.BILGI.id)), h('h1', {}, m.BILGI.ad),
       h('div', { class: 'kh-isiklar', 'aria-hidden': 'true' })),
@@ -166,15 +226,18 @@ function ayarEkrani(c, s) {
       h('h3', {}, 'Nasıl oynanır?'),
       h('ol', { class: 'kurallar' },
         h('li', {}, 'Sana gizlice biri düşer, onun için bir ', h('b', {}, '2027 kehaneti'), ' yazarsın.'),
-        h('li', {}, 'Kehanetler tek tek açılır, herkes ', h('b', {}, 'kimin yazdığını'), ' tahmin eder. Yazan da bir isme dokunur ki belli olmasın.'),
-        h('li', {}, 'Yazarı bilene ', h('b', {}, `+${m.DOGRU_PUANI}`), '. Yazana, bulamayan her kişi için ', h('b', {}, `+${m.KANDIRMA_PUANI}`), '; kimse bulamazsa ', h('b', {}, `+${m.GIZEM_PUANI}`), ' daha.'),
-        kisiSayisi <= m.KURE_SINIRI ? h('li', {}, 'Üç kişi olunca ', h('b', {}, 'Kristal Küre'), ' de kehanet yazar. Araya karışanı yakalayın!') : null,
+        h('li', {}, 'Kehanetler tek tek gelir, herkes ', h('b', {}, 'kimin yazdığını'), ' tahmin eder. Yazan da bir isme dokunur ki belli olmasın.'),
+        h('li', {}, 'Yazarlar ve puanlar ', h('b', {}, 'tur sonunda hep birlikte'), ' açılır.'),
+        h('li', {}, 'Yazarı bilene ', h('b', {}, `+${m.DOGRU_PUANI}`), '. Yazana, bulamayan (ya da oy vermeyen) her kişi için ', h('b', {}, `+${m.KANDIRMA_PUANI}`), '; kimse bulamazsa ', h('b', {}, `+${m.GIZEM_PUANI}`), ' daha.'),
+        kure ? h('li', {}, ayarSayisi === 4
+          ? ['4 kişide araya ', h('b', {}, 'Kristal Küre'), '’nin ', h('b', {}, `${kure} kehaneti`), ' karışır. “Küre” de bir şık!']
+          : ['3 kişide ', h('b', {}, 'Kristal Küre'), ' de herkese birer kehanet yazar. “Küre” de bir şık!']) : null,
       ),
     ),
     h('div', { class: 'kutu' },
       h('h3', {}, 'Kaç tur?'),
       cipler(m.TUR_SECENEKLER.map((n) => [n, `${n} tur`]), s.ayar.turSayisi, (v) => ayarla({ turSayisi: v }), kilit),
-      h('p', { class: 'ipucu' }, `${kisiSayisi} kişiyle yaklaşık ${dakika} dakika.`),
+      h('p', { class: 'ipucu' }, `${ayarSayisi} kişiyle en çok ${dakika} dakika.`),
       h('h3', {}, 'Yazma süresi'),
       cipler(m.YAZ_SURELERI.map((n) => [n, `${n} sn`]), s.ayar.yazSure, (v) => ayarla({ yazSure: v }), kilit),
       h('h3', {}, 'Tahmin süresi'),
@@ -184,58 +247,68 @@ function ayarEkrani(c, s) {
     kurucu
       ? dugme('Başla 🔮', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular, c.ben.id, d.kurucu, kimler(c, d.oyuncular).beklenen)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusunun başlatmasını bekliyoruz…'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    oyunlaraDon(c),
   );
 }
 
 // ---------------------------------------------------------------- yaz
 function gonder(c, s) {
-  const metin = m.temizle(taslak.metin);
-  if (!metin) { c.toast('Önce bir kehanet yaz 🙂'); return; }
+  const { metin } = taslakAl(c, s);
+  if (!m.gecerliMi(metin)) { c.toast('Önce bir kehanet yaz 🙂'); return; }
   const anahtar = m.asama(s);
   c.ses.tik();
   c.hamleSirali((s2, d) => m.yaz(s2, c.ben.id, metin, anahtar, kimler(c, d.oyuncular)));
 }
 
-function ipucuSec(c, metin) {
-  const su = taslak.metin.trim();
+function ipucuSec(c, s, metin) {
+  if (suan() >= s.bitis) return;
+  const su = taslakAl(c, s).metin.trim();
   if (su && !IPUCLARI.includes(su)) { c.toast('Yazdığın silinmesin: önce kutuyu boşalt 🙂'); return; }
-  taslak.metin = metin;
+  taslakYaz(c, s, metin);
   c.ses.tik();
   c.yenidenCiz();
 }
 
+const gecYazisi = (s, yazi) => h('p', { id: 'kh-gec', class: 'ipucu ortali sifir', hidden: suan() < s.bitis }, yazi);
+
 function yazEkrani(c, s) {
-  if (taslak.tur !== turAnahtari(s)) {
-    Object.assign(taslak, { tur: turAnahtari(s), metin: '', ipuclari: karistir(IPUCLARI), yer: 0, otoGitti: false });
-  }
   const hedef = s.gorevler[c.ben.id];
   const benimki = s.yazilar[c.ben.id];
-  const yazarlar = Object.keys(s.gorevler);
-  const oneriler = Array.from({ length: IPUCU_ADEDI }, (_, i) => taslak.ipuclari[(taslak.yer + i) % taslak.ipuclari.length]);
+  const yazarlar = m.yazarlar(s);
+  const t = hedef ? taslakAl(c, s) : null;
+  const havuz = hedef ? m.onerilenler(s, c.ben.id) : [];
+  const oneriler = havuz.length
+    ? Array.from({ length: Math.min(IPUCU_ADEDI, havuz.length) }, (_, i) => havuz[(t.yer + i) % havuz.length]) : [];
   return h('div', { class: 'sayfa bq-sayfa' },
     ust(s, '✍️ Kehanetini yaz'),
     sureCubugu(s),
-    !hedef ? h('p', { class: 'ipucu ortali' }, 'Bu turu izliyorsun.')
+    s.uyari ? h('div', { class: 'kh-uyari' }, s.uyari) : null,
+    !hedef ? h('p', { class: 'ipucu ortali' }, s.katilimcilar.includes(c.ben.id)
+      ? 'Bu tur başlarken odada yoktun, bu turu izliyorsun.' : 'Bu oyuna sonradan geldin, izliyorsun.')
       : h('div', { class: 'kh-hedef' }, avatar(c.kisi(hedef)),
         h('small', {}, 'Gizli görevin'),
         h('b', {}, `${c.kisi(hedef).ad} için kehanet yaz`)),
     !hedef ? null
       : benimki !== undefined
-        ? h('div', { class: 'pl-verdim' }, h('small', {}, 'Kehanetin'), h('b', {}, `2027’de ${benimki}`), h('small', {}, 'Kimse görmeden küreye girdi. Diğerlerini bekleyelim…'))
+        ? h('div', { class: 'pl-verdim' }, h('small', {}, 'Kehanetin'), h('b', {}, `2027’de… ${m.gosterim(benimki)}`), h('small', {}, 'Kimse görmeden küreye girdi. Diğerlerini bekleyelim…'))
         : h('form', { class: 'pl-form', onsubmit: (e) => { e.preventDefault(); gonder(c, s); } },
           h('label', { class: 'kh-on', for: 'kh-girdi' }, '2027’de…'),
           h('textarea', {
             id: 'kh-girdi', class: 'pl-girdi kh-girdi', rows: '3', maxlength: String(m.EN_COK_UZUNLUK),
-            placeholder: '…ne yapacak?', value: taslak.metin,
-            oninput: (e) => { taslak.metin = e.target.value; },
+            placeholder: '…ne yapacak?', value: t.metin, readonly: suan() >= s.bitis,
+            oninput: (e) => taslakYaz(c, s, e.target.value),
             onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); gonder(c, s); } },
           }),
+          gecYazisi(s, 'Süre doldu, yazdığın gönderiliyor…'),
           h('button', { type: 'submit', class: 'dugme birincil genis' }, 'Küreye gönder 🔮'),
           h('p', { class: 'ipucu' }, 'Aklına gelmiyorsa birine dokun, istediğin gibi değiştir:'),
           h('div', { class: 'kh-oneriler' }, oneriler.map((o) =>
-            h('button', { type: 'button', class: 'kh-oneri', onclick: () => ipucuSec(c, o) }, o))),
-          dugme('Başka öneriler ↻', () => { taslak.yer += IPUCU_ADEDI; c.yenidenCiz(); }, 'hayalet genis')),
+            h('button', { type: 'button', class: 'kh-oneri', onclick: () => ipucuSec(c, s, o) }, o))),
+          dugme('Başka öneriler ↻', () => {
+            t.yer += IPUCU_ADEDI;
+            depo.koy(TASLAK_KAYDI, JSON.stringify(t));
+            c.yenidenCiz();
+          }, 'hayalet genis')),
     bekleme(c, yazarlar, s.yazilar),
     h('p', { class: 'ipucu ortali' }, `${odadakiler(c, yazarlar).filter((id) => s.yazilar[id] !== undefined).length}/${odadakiler(c, yazarlar).length} kişi yazdı`),
   );
@@ -247,23 +320,30 @@ function tahminEkrani(c, s) {
   const k = m.kart(s);
   const anahtar = m.asama(s);
   if (secim.anahtar !== anahtar) { secim.anahtar = anahtar; secim.aday = ''; }
-  const katilimci = s.katilimcilar.includes(c.ben.id);
+  if (gorunenKart.anahtar !== anahtar) { // yeni karta yukarıdan başla (uygulama kaydırmayı koruduğu için çizimden sonra)
+    gorunenKart = { anahtar, zaman: Date.now() };
+    requestAnimationFrame(() => window.scrollTo(0, 0));
+  }
+  const oynuyor = !!s.gorevler[c.ben.id];
   const oyum = s.oylar[c.ben.id];
-  const verenler = odadakiler(c, s.katilimcilar);
+  const kartOgesi = kehanetKarti(c, k);
+  kartOgesi.classList.add('kh-yeni');
+  kartOgesi.style.animationDelay = gorunenKart.zaman - Date.now() + 'ms'; // yeniden çizimde baştan oynamasın
   return h('div', { class: 'sayfa bq-sayfa' },
     ust(s, `🕵️ Kehanet ${s.sira + 1}/${s.deste.length}`),
     sureCubugu(s),
-    kehanetKarti(c, k),
+    kartOgesi,
     h('h3', { class: 'kh-soru' }, 'Bunu kim yazdı?'),
     h('div', { class: 'secenekler' }, m.secenekler(s, c.ben.id).map((id) => {
       const secili = (oyum !== undefined ? oyum : secim.aday) === id;
-      const kilitli = !katilimci || oyum !== undefined;
+      const kilitli = !oynuyor || oyum !== undefined;
       return h('button', {
         type: 'button', class: 'secenek' + (secili ? ' secili' : ''), disabled: kilitli,
         onclick: kilitli ? null : () => { secim.aday = id; c.ses.tik(); c.yenidenCiz(); },
       }, avatar(kisi(c, id), { kucuk: true }), h('span', { class: 'esnek' }, kisi(c, id).ad));
     })),
-    !katilimci ? h('p', { class: 'ipucu ortali' }, 'Bu oyuna sonradan geldin, izliyorsun.')
+    !oynuyor ? h('p', { class: 'ipucu ortali' }, s.katilimcilar.includes(c.ben.id)
+      ? 'Bu turun kehanetleri yazılırken yoktun, bu turu izliyorsun.' : 'Bu oyuna sonradan geldin, izliyorsun.')
       : oyum !== undefined ? h('p', { class: 'ipucu ortali' }, 'Tahminin kilitlendi.')
         : h('button', {
           type: 'button', class: 'dugme birincil genis', disabled: !secim.aday,
@@ -274,59 +354,94 @@ function tahminEkrani(c, s) {
             c.hamleSirali((s2, d) => m.oyVer(s2, c.ben.id, aday, anahtar, kimler(c, d.oyuncular)));
           },
         }, secim.aday ? 'Tahminimi kilitle' : 'Bir isim seç'),
-    h('p', { class: 'ipucu ortali' }, 'Kendin yazdıysan da birine dokun, belli etme 🤫'),
-    bekleme(c, verenler, s.oylar),
+    oynuyor && oyum === undefined ? gecYazisi(s, 'Süre doldu, seçtiğin gönderiliyor…') : null,
+    oynuyor ? h('p', { class: 'ipucu ortali' }, 'Kendin yazdıysan da birine dokun, belli etme 🤫') : null,
+    bekleme(c, m.yazarlar(s), s.oylar),
+    h('p', { class: 'ipucu ortali' }, 'Yazarlar tur sonunda açılacak.'),
   );
 }
 
-// ---------------------------------------------------------------- açılış
+// ---------------------------------------------------------------- tur sonu açılışı
 function acilisEkrani(c, s) {
-  const son = s.gecmis[s.gecmis.length - 1];
+  const kartlar = m.turKartlari(s);
   const anahtar = m.asama(s);
-  const gecen = suan() - (s.bitis - m.ACILIS_SURESI * 1000);
+  const gecen = suan() - (s.bitis - m.acilisSuresi(s.deste.length) * 1000);
   const katilimci = s.katilimcilar.includes(c.ben.id);
-  if (calinanSon !== anahtar && katilimci) {
+  if (calinanSon !== anahtar && katilimci) { // ses yazarlar göründüğü anda
     calinanSon = anahtar;
-    if (son.yazan === c.ben.id || son.oylar[c.ben.id] === undefined) c.ses.bildirim();
-    else if (son.oylar[c.ben.id] === son.yazan) c.ses.dogru();
-    else c.ses.yanlis();
+    const oyVerdiklerim = kartlar.filter((g) => g.oylar[c.ben.id] !== undefined);
+    const tuttu = oyVerdiklerim.some((g) => g.oylar[c.ben.id] === g.yazan);
+    setTimeout(() => (!oyVerdiklerim.length ? c.ses.bildirim() : tuttu ? c.ses.dogru() : c.ses.yanlis()),
+      Math.max(0, ACILMA_MS - gecen));
   }
-  const tahminciler = Object.keys(son.oylar);
-  const bilenler = tahminciler.filter((id) => son.oylar[id] === son.yazan);
-  const yanilanlar = tahminciler.filter((id) => son.oylar[id] !== son.yazan);
-  const gecikme = (ms) => ({ animationDelay: ms - gecen + 'ms' });
-  const tutarim = son.tutar[c.ben.id];
-  const say = (deger) => Object.values(son.tutar).filter((v) => v === deger).length;
-  const oy = (deger, yazi) => h('button', {
-    type: 'button', class: 'cip' + (tutarim === deger ? ' aktif' : ''), disabled: !katilimci,
-    onclick: () => { c.ses.tik(); c.hamleSirali((s2) => m.tutarOyu(s2, c.ben.id, deger, anahtar)); },
-  }, `${yazi} ${say(deger) || ''}`);
-  const satir = (baslik, ids) => (ids.length ? h('div', { class: 'kh-satir' },
-    h('small', { class: 'soluk' }, baslik),
-    ids.map((id) => h('span', { class: 'kh-kisi' }, avatar(c.kisi(id), { kucuk: true }), ad(c, id),
-      son.kazanc[id] ? h('b', {}, `+${son.kazanc[id]}`) : null))) : null);
+  const gecikme = () => ({ animationDelay: ACILMA_MS - gecen + 'ms' });
+  const kisaKisi = (id) => h('span', { class: 'kh-kisi' }, avatar(kisi(c, id), { kucuk: true }), h('span', {}, ad(c, id)));
+
+  const acilim = (g, i) => {
+    const bilenler = g.tahminciler.filter((id) => g.oylar[id] === g.yazan);
+    const tutarim = g.tutar[c.ben.id];
+    const say = (deger) => Object.values(g.tutar).filter((v) => v === deger).length;
+    const oy = (deger, yazi) => h('button', {
+      type: 'button', class: 'cip' + (tutarim === deger ? ' aktif' : ''), disabled: !katilimci,
+      onclick: () => { c.ses.tik(); c.hamleSirali((s2) => m.tutarOyu(s2, c.ben.id, i, deger, anahtar)); },
+    }, `${yazi} ${say(deger) || ''}`);
+    return h('section', { class: 'kh-acilim' },
+      kehanetKarti(c, g),
+      h('div', { class: 'kh-sonuc kh-sonra', style: gecikme() },
+        h('div', { class: 'kh-yazan' },
+          h('small', {}, 'Yazan'),
+          avatar(kisi(c, g.yazan)),
+          h('b', {}, g.yazan === c.ben.id ? 'Sensin!' : kisi(c, g.yazan).ad),
+          g.kazanc[g.yazan] ? h('span', { class: 'kh-arti' }, `+${g.kazanc[g.yazan]}`) : null),
+        h('p', { class: 'kh-bilen' }, !g.tahminciler.length ? 'Kimse tahmin etmedi.'
+          : !bilenler.length ? 'Kimse bulamadı!' : `Bilen: ${bilenler.map((id) => ad(c, id)).join(', ')}`),
+        g.tahminciler.length ? h('ul', { class: 'kh-sanilar' }, g.tahminciler.map((id) => {
+          const sandi = g.oylar[id];
+          const dogru = sandi === g.yazan;
+          return h('li', { class: dogru ? 'dogru' : '' },
+            kisaKisi(id),
+            h('span', { class: 'soluk', 'aria-hidden': 'true' }, '→'),
+            sandi === undefined ? h('span', { class: 'kh-kisi soluk' }, 'oy vermedi') : kisaKisi(sandi),
+            h('b', {}, dogru ? `✓ +${g.kazanc[id]}` : '✗'));
+        })) : null,
+        h('div', { class: 'kh-tutar' },
+          h('span', {}, 'Tutar mı?'),
+          h('div', { class: 'cipler' }, oy(true, '👍 Tutar'), oy(false, '👎 Tutmaz')))));
+  };
+
+  const turPuani = (id) => kartlar.reduce((t, g) => t + (g.kazanc[id] || 0), 0);
   return h('div', { class: 'sayfa bq-sayfa' },
-    ust(s, `🔮 Kehanet ${s.sira + 1}/${s.deste.length}`),
-    kehanetKarti(c, son),
-    h('div', { class: 'kh-yazan kh-sonra', style: gecikme(600) },
-      h('small', {}, 'Yazan'),
-      avatar(kisi(c, son.yazan)),
-      h('b', {}, son.yazan === c.ben.id ? 'Sensin!' : kisi(c, son.yazan).ad),
-      son.kazanc[son.yazan] ? h('span', { class: 'kh-arti' }, `+${son.kazanc[son.yazan]}`) : null),
-    h('div', { class: 'kutu kh-sonra', style: gecikme(1100) },
-      satir('Bilenler', bilenler),
-      satir('Bilemeyenler', yanilanlar),
-      !tahminciler.length ? h('p', { class: 'ipucu ortali sifir' }, 'Kimse tahmin etmedi.')
-        : !bilenler.length ? h('p', { class: 'ipucu ortali sifir' }, 'Kimse bulamadı!') : null),
-    h('div', { class: 'kh-tutar kh-sonra', style: gecikme(1100) },
-      h('span', {}, 'Tutar mı?'),
-      h('div', { class: 'cipler' }, oy(true, '👍 Tutar'), oy(false, '👎 Tutmaz'))),
-    h('p', { id: 'kh-devam', class: 'ipucu ortali' }, `${sonrakiAdi(s)} birazdan…`),
-    kurucuMu(c) ? dugme('Devam ▶', () => c.hamle((s2, d) => m.sonraki(s2, anahtar, kimler(c, d.oyuncular))), 'genis') : null,
+    ust(s, '🔮 Tur sonu'),
+    h('h2', { class: 'kh-soru' }, 'Kim yazmış?'),
+    kartlar.map(acilim),
+    h('div', { class: 'puanlar kh-sonra', style: gecikme() }, m.siralama(s).map((id) =>
+      h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
+        avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek kh-ad' }, ad(c, id)),
+        h('small', { class: 'soluk' }, `+${turPuani(id)}`), h('b', {}, s.puan[id])))),
+    h('p', { id: 'kh-devam', class: 'ipucu ortali' }, devamYazisi(s)),
+    kurucuMu(c)
+      ? dugme('Devam ▶', () => c.hamle((s2, d) => m.sonraki(s2, anahtar, kimler(c, d.oyuncular))), 'birincil genis')
+      : h('p', { class: 'ipucu ortali sifir' }, 'Kurucu devam edince herkes geçer.'),
   );
 }
 
 // ---------------------------------------------------------------- bitiş
+function defterMetni(c, s) {
+  const isim = (id) => kisi(c, id).ad;
+  const bolumler = m.kisiKehanetleri(s).filter((x) => x.kehanetler.length).map(({ id, kehanetler }) =>
+    [`${isim(id)}:`, ...kehanetler.map((k) => `• 2027’de… ${m.gosterim(k.metin)} (${isim(k.yazan)})`)].join('\n'));
+  return ['✨ 2027 Kehanetleri ✨', ...bolumler].join('\n\n');
+}
+
+// Telefonda paylaşım menüsü, yoksa panoya kopyala
+function defteriPaylas(c, s) {
+  const text = defterMetni(c, s);
+  const kopyala = () => (navigator.clipboard?.writeText(text) || Promise.reject())
+    .then(() => c.toast('Kehanet defteri kopyalandı.'), () => c.toast('Kopyalanamadı, ekran görüntüsü al 🙂'));
+  if (navigator.share) navigator.share({ text }).catch((e) => { if (e.name !== 'AbortError') kopyala(); });
+  else kopyala();
+}
+
 function bitisEkrani(c, s) {
   const sira = m.siralama(s);
   const birinciler = sira.filter((id) => s.puan[id] === s.puan[sira[0]]);
@@ -343,25 +458,30 @@ function bitisEkrani(c, s) {
       const tutar = Object.values(k.tutar).filter(Boolean).length;
       const tutmaz = Object.values(k.tutar).length - tutar;
       return h('li', {},
-        h('p', {}, `2027’de ${k.metin}`),
+        h('p', {}, `2027’de… ${m.gosterim(k.metin)}`),
         h('small', {}, `— ${k.yazan === m.KURE ? '🔮 Kristal Küre' : isim(k.yazan)}`,
           tutar || tutmaz ? ` · 👍 ${tutar} 👎 ${tutmaz}` : ''));
     })) : h('p', { class: 'kh-bos' }, 'Küre sustu: 2027 sürpriz olacak.')));
+  const oynandi = s.gecmis.length > 0;
   return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
-    h('div', { class: 'sonuc-baslik iyi' }, birinciler.length > 1 ? `🤝 Berabere: ${birinciler.map(isim).join(' & ')}` : `🏆 En iyi kâhin: ${isim(sira[0])}`),
-    kazananlar(c, birinciler),
+    h('div', { class: 'sonuc-baslik iyi' }, !oynandi ? 'Oyun bitti'
+      : birinciler.length > 1 ? `🤝 Berabere: ${birinciler.map(isim).join(' & ')}` : `🏆 En iyi kâhin: ${isim(sira[0])}`),
+    s.sebep ? h('div', { class: 'kh-uyari' }, s.sebep) : null,
+    s.uyari ? h('div', { class: 'kh-uyari' }, s.uyari) : null,
+    oynandi ? kazananlar(c, birinciler) : null,
     h('div', { class: 'puanlar' }, sira.map((id) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
       h('span', {}, ['🥇', '🥈', '🥉'][m.siraNo(s, id) - 1] || `${m.siraNo(s, id)}.`), avatar(c.kisi(id), { kucuk: true }),
-      h('span', { class: 'esnek' }, isim(id)),
+      h('span', { class: 'esnek kh-ad' }, isim(id)),
       h('small', { class: 'soluk' }, `${s.dogru[id]} doğru`),
       h('b', {}, s.puan[id])))),
     h('div', { class: 'kh-defter' },
       h('h2', {}, '✨ 2027 Kehanetleri ✨'),
       h('div', { class: 'kh-isiklar', 'aria-hidden': 'true' }),
-      s.gecmis.length ? kehanetler : h('p', { class: 'kh-bos' }, 'Bu oyunda hiç kehanet açılmadı.')),
+      oynandi ? kehanetler : h('p', { class: 'kh-bos' }, 'Bu oyunda hiç kehanet açılmadı.')),
+    oynandi ? dugme(navigator.share ? 'Kehanet defterini paylaş ↗' : 'Kehanet defterini kopyala', () => defteriPaylas(c, s), 'genis') : null,
     kurucuMu(c)
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
-      : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+      : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir ya da oyunlara döndürür.'),
+    oyunlaraDon(c),
   ));
 }
