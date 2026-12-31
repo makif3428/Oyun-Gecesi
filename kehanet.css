@@ -24,18 +24,30 @@
 .kh-kart { padding: 14px 16px 16px; border-radius: 14px; background: var(--tas); color: var(--murekkep); box-shadow: 0 4px 0 var(--tas-kenar), var(--golge); text-align: center; }
 .kh-kime { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 0.85rem; overflow-wrap: anywhere; }
 .kh-kart p { margin: 10px 0 0; font-weight: 800; font-size: 1.2rem; line-height: 1.4; overflow-wrap: anywhere; }
-.kh-kart p b { color: #a3261c; font-weight: 900; }
+.kh-kart p b { display: block; color: #a3261c; font-weight: 900; font-size: 0.95rem; }
 .kh-soru { text-align: center; margin: 0; }
 
+.kh-yeni { animation: girisAnim 0.35s both; }
+.kh-uyari { padding: 10px 14px; border-radius: 10px; border: 2px solid color-mix(in srgb, var(--sari) 55%, transparent); text-align: center; font-weight: 800; }
+
+/* Tur sonu: her kartın altında yazanı, kimin kimi sandığı ve "Tutar mı?" */
 .kh-sonra { animation: girisAnim 0.4s both; }
+.kh-acilim { display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; border-bottom: 2px dashed rgba(236, 228, 210, 0.2); }
+.kh-sonuc { display: flex; flex-direction: column; gap: 8px; }
 .kh-yazan { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; font-size: 1.3rem; }
 .kh-yazan small { color: var(--soluk); font-weight: 700; font-size: 0.85rem; }
 .kh-yazan b { overflow-wrap: anywhere; min-width: 0; }
 .kh-arti { color: var(--sari); font-weight: 900; }
-.kh-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 4px 0; }
-.kh-satir > small { width: 100%; }
-.kh-kisi { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
-.kh-kisi b { color: var(--sari); }
+.kh-bilen { margin: 0; text-align: center; font-weight: 800; overflow-wrap: anywhere; }
+.kh-sanilar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.kh-sanilar li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 3.6em; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.18); font-size: 0.9rem; }
+.kh-sanilar li.dogru { background: color-mix(in srgb, var(--yesil) 18%, transparent); }
+.kh-sanilar li > b { text-align: right; }
+.kh-sanilar li.dogru > b { color: var(--yesil); }
+.kh-kisi { display: inline-flex; align-items: center; gap: 5px; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.kh-kisi span:last-child { min-width: 0; }
+.kh-kisi .avatar { flex: none; }
+.kh-ad { min-width: 0; overflow-wrap: anywhere; }
 .kh-tutar { display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 800; }
 .kh-tutar .cipler { justify-content: center; }
 
