@@ -166,8 +166,15 @@ function bitisEkrani(c, s) {
       h('h1', {}, enIyiler.map((id) => ad(c, id)).join(', ')),
       ikili[0] ? h('p', {}, `En uyumlu ikili: ${ad(c, ikili[0].ikili[0])} & ${ad(c, ikili[0].ikili[1])} (${ikili[0].n} kez) 💞`) : null);
   }
+  // Eşit puan eşit sıra: 1, 1, 3…
+  const siraNo = (id) => 1 + s.katilimcilar.filter((o) => s.puan[o] > s.puan[id]).length;
+  const sirali = [...s.katilimcilar].sort((a, b) => s.puan[b] - s.puan[a]);
   return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
     ust,
+    ikiKisi ? null : h('div', { class: 'puanlar' }, sirali.map((id) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
+      h('span', {}, ['🥇', '🥈', '🥉'][siraNo(id) - 1] || `${siraNo(id)}.`), avatar(c.kisi(id), { kucuk: true }),
+      h('span', { class: 'esnek' }, ad(c, id)),
+      h('b', {}, s.puan[id])))),
     h('div', { class: 'kutu' }, h('h3', {}, 'Neler yazdınız?'),
       s.gecmis.map((g) => h('div', { class: 'gecmis-satir' },
         h('small', {}, g.soru),

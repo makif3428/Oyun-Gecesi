@@ -1,7 +1,7 @@
 // "Hangisi Daha Olası?" ekranları.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
-import { kutlama } from '../kutlama.js?v=1';
+import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { ikon } from '../ikon.js?v=8';
 import * as m from './hangisi.js?v=3';
 
@@ -129,17 +129,115 @@ function sonucEkrani(c, s) {
     soruKarti(g.soru, true),
     h('div', { class: 'sonuc-baslik giris-anim' }, baslik),
     h('div', { class: 'kutu' }, govde),
-    dugme(sonMu ? 'Unvanları gör 🏁' : 'Sonraki soru →', () => c.hamle((s2) => m.sonraki(s2)), 'birincil genis'),
+    dugme(sonMu ? (s.ayar.mod === 'yada' ? 'Sonuçları gör 🏁' : 'Unvanları gör 🏁') : 'Sonraki soru →', () => c.hamle((s2) => m.sonraki(s2)), 'birincil genis'),
   );
+}
+
+// "Ya da" modunda kimse kimseyi seçmez, unvan çıkmaz: bitiş, oyların ne kadar tuttuğunu anlatır.
+// Oy vermeden açılan sorular olabilir; ikililer yalnız ikisinin de oy verdiği sorularda karşılaştırılır.
+function yadaIkilileri(s) {
+  const liste = [];
+  s.katilimcilar.forEach((a, i) => s.katilimcilar.slice(i + 1).forEach((b) => {
+    const ortak = s.gecmis.filter((g) => g.oylar[a] !== undefined && g.oylar[b] !== undefined);
+    liste.push({ ikili: [a, b], ortak: ortak.length, ayni: ortak.filter((g) => g.oylar[a] === g.oylar[b]).length });
+  }));
+  return liste;
+}
+
+function yadaBitisi(c, s) {
+  const ikililer = yadaIkilileri(s);
+  return s.katilimcilar.length === 2 ? yadaIkiKisi(c, s, ikililer[0]) : yadaMasa(c, s, ikililer);
+}
+
+function yadaIkiKisi(c, s, { ortak, ayni }) {
+  const yuzde = ortak ? Math.round((100 * ayni) / ortak) : 0;
+  const yorum = !ortak ? 'İkinizin de oy verdiği soru olmadı.'
+    : yuzde === 100 ? 'Her soruda aynı fikirdeydiniz! 💞'
+      : yuzde >= 70 ? 'Çoğu soruda aynı fikirdeydiniz 😄'
+        : yuzde >= 40 ? 'Bazen aynı, bazen ayrı telden 🎭'
+          : yuzde > 0 ? 'Zevkleriniz pek tutmuyor 😅' : 'Hiçbir soruda anlaşamadınız 🙃';
+  const ayrilan = s.gecmis.filter((g) => Object.keys(g.oylar).length === 2 && g.oylar[s.katilimcilar[0]] !== g.oylar[s.katilimcilar[1]]);
+  const eksik = s.gecmis.length - ortak;
+  return [
+    h('div', { class: 'uyum' },
+      kazananlar(c, s.katilimcilar),
+      h('div', { class: 'uyum-halka', style: { '--yuzde': yuzde } }, h('b', {}, `${ayni}/${ortak}`)),
+      h('h2', {}, 'Aynı seçim'), h('p', {}, yorum),
+      ortak && eksik ? h('small', { class: 'ipucu' }, `Eksik oylu ${eksik} soru sayılmadı.`) : null),
+    ayrilan.length
+      ? h('div', { class: 'kutu' }, h('h3', {}, 'Ayrıldığınız sorular'),
+        ayrilan.map((g) => h('div', { class: 'gecmis-satir' },
+          s.katilimcilar.map((id) => h('div', {}, h('small', {}, ad(c, id)), h('span', { class: 'cevap-etiket' }, g.oylar[id] === 0 ? g.soru.a : g.soru.b))))))
+      : null,
+  ];
+}
+
+function yadaMasa(c, s, ikililer) {
+  const GOSTER = 3; // beraberlikte en çok bu kadarı yazılır, kalanı sayıyla söylenir
+  const enAyni = Math.max(...ikililer.map((x) => x.ayni));
+  const uyumlular = ikililer.filter((x) => x.ayni === enAyni);
+  const hepsiEsit = uyumlular.length === ikililer.length;
+
+  const { azinlik } = m.ozet(s);
+  const enAzinlik = Math.max(...Object.values(azinlik));
+  const azinlikEsit = s.katilimcilar.every((id) => azinlik[id] === enAzinlik);
+
+  // Oy farkı oranı en küçük olan sorular masayı en çok bölmüştür; 0 = tam ikiye bölünme.
+  const bolunenler = s.gecmis.map((g) => {
+    const n = m.sayim(g.oylar);
+    const a = n[0] || 0, b = n[1] || 0;
+    return { soru: g.soru, a, b, fark: Math.abs(a - b) / (a + b) };
+  }).filter((x) => x.a && x.b);
+  const enAzFark = Math.min(...bolunenler.map((x) => x.fark));
+  const enBolen = bolunenler.filter((x) => x.fark === enAzFark);
+
+  return [
+    h('div', { class: 'ortali' }, h('div', { class: 'kupa kz-zipla' }, '⚖️'), h('h1', {}, 'Masanın özeti')),
+    enAyni > 0
+      ? h('div', { class: 'kutu ortali' }, h('p', { class: 'ipucu' }, '💞 En çok aynı şıkkı seçenler'),
+        hepsiEsit
+          ? h('h2', {}, 'Bütün ikililer eşit')
+          : [
+            uyumlular.slice(0, GOSTER).map(({ ikili }) => h('h2', {}, ikili.map((id) => ad(c, id)).join(' & '))),
+            uyumlular.length > GOSTER ? h('p', { class: 'ipucu' }, `ve ${uyumlular.length - GOSTER} ikili daha`) : null,
+          ],
+        h('p', { class: 'ipucu' }, `${s.gecmis.length} soruda ${enAyni} kez aynı seçim`))
+      : null,
+    enAzinlik === 0 || azinlikEsit
+      ? h('div', { class: 'kutu ortali' }, h('p', { class: 'ipucu' }, '🦄 En sıra dışı'),
+        h('h2', {}, enAzinlik === 0 ? 'Kimse azınlıkta kalmadı' : 'Herkes eşit'),
+        enAzinlik ? h('p', { class: 'ipucu' }, `Herkes ${enAzinlik} kez azınlıkta kaldı.`) : null)
+      : azinlikKarti(c, s, azinlik),
+    h('div', { class: 'kutu' }, h('h3', {}, '⚡ Masayı en çok bölen'),
+      enBolen.length
+        ? enBolen.slice(0, GOSTER).map(({ soru, a, b }) => h('div', { class: 'gecmis-satir' },
+          h('span', { class: 'cevap-etiket' }, `${soru.a} · ${a} oy`),
+          h('span', { class: 'cevap-etiket' }, `${soru.b} · ${b} oy`)))
+        : h('p', { class: 'ipucu' }, 'Hiçbir soru masayı bölemedi.'),
+      enBolen.length > GOSTER ? h('p', { class: 'ipucu' }, `${enBolen.length - GOSTER} soru daha masayı aynı oranda böldü.`) : null),
+  ];
+}
+
+// "Ya da" sorularında en çok azınlıkta kalan(lar)
+function azinlikKarti(c, s, azinlik) {
+  const enAzinlik = Math.max(0, ...Object.values(azinlik));
+  const siraDisi = s.katilimcilar.filter((id) => azinlik[id] === enAzinlik && enAzinlik > 0);
+  if (!siraDisi.length) return null;
+  return h('div', { class: 'kutu ortali' }, h('p', { class: 'ipucu' }, '🦄 En sıra dışı'),
+    h('h2', {}, siraDisi.map((id) => ad(c, id)).join(', ')),
+    h('p', { class: 'ipucu' }, `"Ya da" sorularında ${enAzinlik} kez azınlıkta ${!siraDisi.includes(c.ben.id) ? 'kaldı' : siraDisi.length > 1 ? 'kaldınız' : 'kaldın'}.`));
 }
 
 function bitisEkrani(c, s) {
   const anahtar = 'hg-bitti-' + s.gecmis.length + s.katilimcilar.join();
   if (calinan !== anahtar) { calinan = anahtar; c.ses.kazandi(); }
+  const altDugmeler = [
+    dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
+    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+  ];
+  if (s.ayar.mod === 'yada') return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' }, yadaBitisi(c, s), altDugmeler));
+
   const { unvan, azinlik } = m.ozet(s);
-  const yadaVar = s.gecmis.some((g) => g.soru.t === 'yada');
-  const enAzinlik = Math.max(0, ...Object.values(azinlik));
-  const siraDisi = s.katilimcilar.filter((id) => azinlik[id] === enAzinlik && enAzinlik > 0);
   const sirali = [...s.katilimcilar].sort((a, b) => unvan[b].length - unvan[a].length);
 
   return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' },
@@ -151,12 +249,7 @@ function bitisEkrani(c, s) {
         ? h('ul', { class: 'unvan-liste' }, unvan[id].map((u) => h('li', {}, u)))
         : h('p', { class: 'ipucu' }, 'Masa seni hiçbir şeyle suçlamadı. Şimdilik 😇'),
     )),
-    yadaVar && siraDisi.length
-      ? h('div', { class: 'kutu ortali' }, h('p', { class: 'ipucu' }, '🦄 En sıra dışı'),
-        h('h2', {}, siraDisi.map((id) => ad(c, id)).join(', ')),
-        h('p', { class: 'ipucu' }, `"Ya da" sorularında ${enAzinlik} kez azınlıkta ${!siraDisi.includes(c.ben.id) ? 'kaldı' : siraDisi.length > 1 ? 'kaldınız' : 'kaldın'}.`))
-      : null,
-    dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    azinlikKarti(c, s, azinlik),
+    altDugmeler,
   ));
 }
