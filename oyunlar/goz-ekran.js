@@ -9,6 +9,8 @@ import * as m from './goz.js?v=4';
 const CEVAP_BEKLE_MS = 9000;
 const YEDEK_BEKLE_MS = 4000; // yöneten telefon geçiremezse bu kadar sonra herkes dener
 const TEKRAR_MS = 6000;
+const KOPMA_BEKLE_MS = 5000; // yeni kopan bu kadar beklenir, dönerse cevaplayabilir
+const IZLEME_BOSLUGU_MS = 3000;
 let sonBaglam = null;
 let sonDurum = null;
 let sonEkran = null;
@@ -27,10 +29,30 @@ function yonetenMiyim(c, s) {
   return yoneten === c.ben.id;
 }
 
-// Beklenecek kimlikler: odada ve bağlı olanlar. Bağlı listesi daha gelmediyse odadaki herkes.
-function mevcutlar(c, oyuncular = c.oyuncular) {
+// Kim ne zamandır kopuk? Her telefon kendi görür. Süre sorular arasında da işler:
+// uzun süredir kopuk olan her soruda yeniden bekletmez.
+const kopuslar = new Map(); // kimlik → kopuk görüldüğü an
+let sonIzleme = 0;
+function kopuslariIzle(c) {
+  const simdi = Date.now();
+  const bosluk = simdi - sonIzleme;
+  sonIzleme = simdi;
+  // Kendimiz listede yoksak liste eskidir; arada boşluk varsa bu telefon uyumuştur: baştan say
+  const guvenilir = c.cevrimici.has(c.ben.id);
+  if (!guvenilir || bosluk < 0 || bosluk > IZLEME_BOSLUGU_MS) kopuslar.clear();
+  if (!guvenilir) return;
+  for (const { id } of c.oyuncular) {
+    if (c.cevrimici.has(id)) kopuslar.delete(id);
+    else if (!kopuslar.has(id)) kopuslar.set(id, simdi);
+  }
+}
+
+const yeniKoptu = (id) => !kopuslar.has(id) || Date.now() - kopuslar.get(id) < KOPMA_BEKLE_MS;
+
+// Beklenecek kimlikler: odada olup bağlı olanlar ve yeni kopanlar. Bağlı listesi daha gelmediyse odadaki herkes.
+function beklenenler(c, oyuncular = c.oyuncular) {
   const idler = oyuncular.map((o) => o.id);
-  return c.cevrimici.has(c.ben.id) ? idler.filter((id) => c.cevrimici.has(id)) : idler;
+  return c.cevrimici.has(c.ben.id) ? idler.filter((id) => c.cevrimici.has(id) || yeniKoptu(id)) : idler;
 }
 
 // Hamle yalnız ekranda görülen soruya işlesin (geç kalan istek sonraki soruya kaymasın)
@@ -49,6 +71,7 @@ setInterval(() => {
   const c = sonBaglam;
   const s = sonDurum;
   if (!c || !s || !sonEkran?.isConnected) return; // lobiye dönüldü ya da odadan çıkıldı
+  kopuslariIzle(c);
   if (s.faz === 'soru') {
     const simdi = suan();
     const geri = document.getElementById('gk-geri');
@@ -63,8 +86,8 @@ setInterval(() => {
       el.querySelector('b').textContent = Math.ceil(kalan / 1000);
       el.classList.toggle('az', kalan < 5000);
     }
-    if (simdi >= s.bitis || m.herkesBitti(s, mevcutlar(c))) {
-      gecir(c, s, simdi - s.bitis, (s2, d) => m.sureBitti(s2, mevcutlar(c, d.oyuncular)));
+    if (simdi >= s.bitis || m.herkesBitti(s, beklenenler(c))) {
+      gecir(c, s, simdi - s.bitis, (s2, d) => m.sureBitti(s2, beklenenler(c, d.oyuncular)));
     }
   } else if (s.faz === 'cevap') {
     const anahtar = soruAnahtari(s);
@@ -79,6 +102,7 @@ setInterval(() => {
 export function ciz(c, s) {
   sonBaglam = c;
   sonDurum = s;
+  kopuslariIzle(c);
   sonEkran = s.faz === 'ayar' ? ayarEkrani(c, s)
     : s.faz === 'soru' ? soruEkrani(c, s)
       : s.faz === 'cevap' ? cevapEkrani(c, s)
@@ -133,10 +157,10 @@ function ayarEkrani(c, s) {
 }
 
 // ---------------------------------------------------------------- soru
-// Beklenmeyenler (çıkan, bağlantısı kopan) sayıda görünmesin; cevap verdiyse kalsın
+// Beklenmeyenler (çıkan, bir süredir kopuk olan) sayıda görünmesin; cevap verdiyse kalsın
 function sayilanlar(c, s) {
-  const mevcut = mevcutlar(c);
-  return s.oyuncular.filter((id) => mevcut.includes(id) || s.cevaplar[id] !== undefined);
+  const beklenen = beklenenler(c);
+  return s.oyuncular.filter((id) => beklenen.includes(id) || s.cevaplar[id] !== undefined);
 }
 
 function ust(s) {
@@ -149,7 +173,7 @@ function gonder(c, s) {
   const sayi = m.sayiOku(taslak, m.ondalikliMi(m.mevcutSoru(s)));
   if (!Number.isFinite(sayi)) { c.toast('Bir sayı yaz (örn. 85,7 ya da 1.400).'); return; }
   c.ses.tik();
-  c.hamleSirali(buSoruda(s, (s2, d) => m.cevapla(s2, c.ben.id, sayi, mevcutlar(c, d.oyuncular))));
+  c.hamleSirali(buSoruda(s, (s2, d) => m.cevapla(s2, c.ben.id, sayi, beklenenler(c, d.oyuncular))));
 }
 
 // Yazılan sayının nasıl anlaşıldığı: "= 42 bin 195" ya da "= 42,195"
