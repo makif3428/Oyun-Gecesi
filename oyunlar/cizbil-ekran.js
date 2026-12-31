@@ -295,7 +295,7 @@ function ayarEkrani(c, s) {
       h('div', { class: 'cipler' }, m.TURLAR.map((n) => cip(s.ayar.tur === n, `${n} kez`, () => c.hamle((s2) => m.ayarla(s2, { tur: n }))))),
     ),
     dugme('Başla', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular)), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -465,6 +465,6 @@ function bitisEkrani(c, s) {
       s.gecmis.map((g) => h('div', { class: 'cift' }, avatar(c.kisi(g.cizen), { kucuk: true }),
         h('span', { class: 'esnek' }, g.kelime || '(geçildi)', g.zor ? ' 🔥' : ''), h('b', {}, `${g.bilenler.length} bilen`)))),
     dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   ));
 }

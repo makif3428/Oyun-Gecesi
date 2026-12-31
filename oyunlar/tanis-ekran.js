@@ -56,7 +56,7 @@ function ayarEkrani(c, s) {
         `${c.oyuncular.length} kişi × ${s.ayar.kisiBasi} = ${c.oyuncular.length * s.ayar.kisiBasi} soru`),
     ),
     dugme('Başla', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular)), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -228,6 +228,6 @@ function bitisEkrani(c, s) {
     ),
     puanTablosu(c, s),
     dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   ));
 }

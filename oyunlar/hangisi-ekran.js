@@ -46,7 +46,7 @@ function ayarEkrani(c, s) {
       h('div', { class: 'cipler' }, m.TUR_SECENEKLER.map((n) => cip(s.ayar.turSayisi === n, String(n), () => c.hamle((s2) => m.ayarla(s2, { turSayisi: n }))))),
     ),
     dugme('Başla', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular)), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -233,7 +233,7 @@ function bitisEkrani(c, s) {
   if (calinan !== anahtar) { calinan = anahtar; c.ses.kazandi(); }
   const altDugmeler = [
     dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   ];
   if (s.ayar.mod === 'yada') return kutlama(anahtar, h('div', { class: 'sayfa giris-anim' }, yadaBitisi(c, s), altDugmeler));
 

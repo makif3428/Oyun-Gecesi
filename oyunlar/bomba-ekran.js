@@ -205,7 +205,7 @@ function ayarEkrani(c, s) {
     kurucu
       ? dugme('Başla 💣', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular, suan(), mevcutlar(c, d.oyuncular))), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusunun başlatmasını bekliyoruz…'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -281,7 +281,7 @@ function patladiEkrani(c, s) {
     m.baglilar(s, mevcutlar(c)).length > 1
       ? [dugme('Devam 💣', () => c.hamle((s2, d) => m.devam(s2, suan(), mevcutlar(c, d.oyuncular))), 'birincil genis'), kategoriDegistirici(c, s)]
       : [h('p', { class: 'ipucu ortali' }, 'Bağlı tek oyuncu kaldı. Biri dönünce devam edebilirsiniz.'), bitirDugmesi(c)],
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -306,6 +306,6 @@ function bitisEkrani(c, s) {
     kurucuMu(c)
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   ));
 }
