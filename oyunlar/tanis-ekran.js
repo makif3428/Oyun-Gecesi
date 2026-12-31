@@ -227,7 +227,12 @@ function bitisEkrani(c, s) {
       )),
     ),
     puanTablosu(c, s),
-    dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
+    c.kurucu === c.ben.id
+      ? dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => {
+        if (d.kurucu !== c.ben.id) return false;
+        d.oyunDurumu = m.yeniOyun(s2.ayar);
+      }), 'birincil genis')
+      : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
     c.donusDugmesi(),
   ));
 }

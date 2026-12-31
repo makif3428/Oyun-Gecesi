@@ -464,7 +464,12 @@ function bitisEkrani(c, s) {
     h('div', { class: 'kutu' }, h('h3', {}, 'Çizilenler'),
       s.gecmis.map((g) => h('div', { class: 'cift' }, avatar(c.kisi(g.cizen), { kucuk: true }),
         h('span', { class: 'esnek' }, g.kelime || '(geçildi)', g.zor ? ' 🔥' : ''), h('b', {}, `${g.bilenler.length} bilen`)))),
-    dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => { d.oyunDurumu = m.yeniOyun(s2.ayar); }), 'birincil genis'),
+    c.kurucu === c.ben.id
+      ? dugme('Tekrar oyna 🔁', () => c.hamle((s2, d) => {
+        if (d.kurucu !== c.ben.id) return false;
+        d.oyunDurumu = m.yeniOyun(s2.ayar);
+      }), 'birincil genis')
+      : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
     c.donusDugmesi(),
   ));
 }

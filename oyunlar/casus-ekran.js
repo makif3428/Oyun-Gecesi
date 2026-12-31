@@ -234,7 +234,9 @@ function sonucEkrani(c, s) {
     ),
     h('div', { class: 'puanlar' }, sirali.map((id) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
       avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)), h('b', {}, s.puan[id] || 0)))),
-    dugme('Yeni tur 🔄', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular)), 'birincil genis'),
+    c.kurucu === c.ben.id
+      ? dugme('Yeni tur 🔄', () => c.hamle((s2, d) => (d.kurucu === c.ben.id ? m.basla(s2, d.oyuncular) : false)), 'birincil genis')
+      : h('p', { class: 'ipucu ortali' }, 'Yeni turu oda kurucusu başlatır.'),
     c.donusDugmesi(),
   ));
 }

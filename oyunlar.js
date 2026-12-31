@@ -3,17 +3,17 @@
 //   ekran: ciz(baglam, oyunDurumu) içermeli
 
 import * as tanis from './oyunlar/tanis.js?v=6';
-import * as tanisEkran from './oyunlar/tanis-ekran.js?v=18';
+import * as tanisEkran from './oyunlar/tanis-ekran.js?v=19';
 import * as casus from './oyunlar/casus.js?v=3';
-import * as casusEkran from './oyunlar/casus-ekran.js?v=17';
+import * as casusEkran from './oyunlar/casus-ekran.js?v=18';
 import * as refleks from './oyunlar/refleks.js';
-import * as refleksEkran from './oyunlar/refleks-ekran.js?v=16';
+import * as refleksEkran from './oyunlar/refleks-ekran.js?v=17';
 import * as aynikafa from './oyunlar/aynikafa.js?v=4';
-import * as aynikafaEkran from './oyunlar/aynikafa-ekran.js?v=17';
+import * as aynikafaEkran from './oyunlar/aynikafa-ekran.js?v=18';
 import * as hangisi from './oyunlar/hangisi.js?v=4';
-import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=17';
+import * as hangisiEkran from './oyunlar/hangisi-ekran.js?v=18';
 import * as cizbil from './oyunlar/cizbil.js?v=5';
-import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=20';
+import * as cizbilEkran from './oyunlar/cizbil-ekran.js?v=21';
 import * as tabu from './oyunlar/tabu.js?v=5';
 import * as tabuEkran from './oyunlar/tabu-ekran.js?v=17';
 import * as vampir from './oyunlar/vampir.js?v=3';
