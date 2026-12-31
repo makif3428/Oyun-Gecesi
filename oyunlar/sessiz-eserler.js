@@ -89,7 +89,7 @@ Hop De
 Gülümse
 Sen Ağlama
 Yalan
-Unuttun Mu Beni
+Unuttun mu Beni
 Benim Yerime
 Dünya Dönüyor
 Bu Gece
@@ -105,7 +105,7 @@ Meyhaneci
 Unutamadım
 Senden Daha Güzel
 Delikanlım
-Kalbim Çukurova
+Kalbim Çukurda
 Dudu
 Dokunma
 İstanbul İstanbul Olalı
@@ -128,7 +128,7 @@ Cambaz
 Geri Dön
 Aşkın Olayım
 Sevmek Zor
-Bilmem Mi Gerek
+Bilmem mi?
 Kalpsizsin
 Despacito
 Gangnam Style
@@ -155,8 +155,8 @@ Komşu komşunun külüne muhtaçtır
 Aç tavuk kendini darı ambarında sanır
 Atı alan Üsküdar'ı geçti
 Balık baştan kokar
-Bin ölçüp bir biç
-Çok gezen tavşan aslana çatar
+Bin ölçüp bir biçmeli
+Çok gezen çok bilir
 Dağ dağa kavuşmaz insan insana kavuşur
 Gülü seven dikenine katlanır
 İt ürür kervan yürür
@@ -188,7 +188,7 @@ Tabanları yağlamak
 Ateş pahası
 Ayvayı yemek
 Çam devirmek
-Dut yemiş bülbül
+Dut yemiş bülbüle dönmek
 Etekleri tutuşmak
 Gözünü kan bürümek
 Kendi kuyusunu kazmak
@@ -226,14 +226,14 @@ Kenan İmirzalıoğlu
 Hadise
 Mustafa Sandal
 Neşet Ertaş
-Aşık Veysel
+Âşık Veysel
 Nasreddin Hoca
 Fatih Sultan Mehmet
 Kanuni Sultan Süleyman
 Mimar Sinan
 Mevlana
 Yunus Emre
-Nazım Hikmet
+Nâzım Hikmet
 Orhan Pamuk
 Aziz Sancar
 Cristiano Ronaldo
@@ -241,7 +241,7 @@ Lionel Messi
 Michael Jackson
 Albert Einstein
 Charlie Chaplin
-Mr. Bean
+Adile Naşit
 Elon Musk
 Leonardo da Vinci
 Napolyon
@@ -261,8 +261,8 @@ Elvis Presley
 Bruce Lee
 Jackie Chan
 Acun Ilıcalı
-Şirinler
-Keloğlan
+Halit Akçatepe
+Münir Özkul
 `,
 };
 
