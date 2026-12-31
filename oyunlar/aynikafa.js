@@ -76,7 +76,7 @@ export const SORULAR = [
   'Dizilerde mutlaka olan sahne', 'Maçta bağırılan şey', 'Film izlerken yenen şey',
   'Kumandada en çok basılan tuş', 'Yeşilçam filminde mutlaka olan sahne',
   'Televizyonda sürekli tekrar gösterilen film', 'Film seçerken bakılan şey', 'Gece üçte telefonda yapılan şey',
-  'Mesajda en çok kullanılan emoji', 'Mesaj atıp cevap gelmeyince yapılan şey', 'Şarj yüzde bire düşünce yapılan şey',
+  'Mesajlaşırken en çok yazılan kelime', 'Mesaj atıp cevap gelmeyince yapılan şey', 'Şarj yüzde bire düşünce yapılan şey',
   'Ekran görüntüsü alınan şey', 'Telefonda en çok izlenen video türü', 'Hikâyede paylaşılan şey',
   'Telefonda en çok yer kaplayan şey', 'İnternet kesilince yapılan şey', 'Sosyal medyada en çok sinir bozan şey',
   'Grup sohbetinde en çok atılan şey', 'Şifre olarak en çok kullanılan şey', 'Tamam yerine yazılan şey',

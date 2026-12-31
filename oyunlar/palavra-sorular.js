@@ -14,9 +14,9 @@ Kakapo, dünyada uçamayan tek ___ türüdür.|Papağan|Baykuş|Kartal|Kaz|
 Japonya'daki Ōkunoshima adasında yüzlerce ___ serbestçe dolaşır.|Tavşan|Kedi|Geyik|Maymun|tavşanlar
 Edinburgh Hayvanat Bahçesi'ndeki kral penguen Nils Olav, Norveç ordusunda ___ rütbesine yükseldi.|Tümgeneral|Albay|Amiral|Çavuş|general;major general
 1859'da ABD ile İngiltere'yi savaşın eşiğine getiren olay, San Juan Adası'nda bir çiftçinin ___ vurmasıyla başladı.|Domuz|Köpek|At|İnek|domuzu
-Pablo Escobar'ın çiftliğinden kaçanların torunları bugün Kolombiya nehirlerinde yaşayan ___ olarak çoğalıyor.|Su aygırı|Zürafa|Zebra|Fil|aygır;hipopotam
+Pablo Escobar'ın çiftliğinden kaçanların torunları bugün Kolombiya nehirlerinde yaşayan ___ olarak çoğalıyor.|Su aygırı|Zürafa|Zebra|Fil|hipopotam
 Denizatlarında doğumu yapan ___ olur.|Baba|Anne|Yavru|Sürünün yaşlısı|erkek;erkeği;baba denizatı
-2007'de uzay boşluğuna çıkarılıp hayatta kalan minik canlı ___ idi.|Su ayısı|Hamamböceği|Karınca|Solucan|tardigrad;tardigrade
+2007'de uzay boşluğuna çıkarılıp hayatta kalan minik canlı ___ idi.|Su ayısı|Hamam böceği|Karınca|Solucan|tardigrad;tardigrade
 Uzaya gönderilen ilk hayvanlar ___ oldu.|Meyve sinekleri|Köpekler|Fareler|Maymunlar|meyve sineği;sinek
 Ahtapotun kanı ___ renktedir.|Mavi|Yeşil|Mor|Siyah|
 Parmak izleri insanınkine şaşırtıcı biçimde benzeyen Avustralya hayvanı: ___.|Koala|Kanguru|Vombat|Ornitorenk|koalalar
@@ -31,7 +31,7 @@ Rusya Çarı Büyük Petro 1698'de ___ vergisi getirdi.|Sakal|Şapka|Parmak|Kedi
 İngiltere'de 1696'dan 1851'e kadar evlerin ___ sayısına göre vergi alınırdı.|Pencere|Kapı|Perde|Merdiven|pencereleri
 1518 yazında Strasbourg'da yüzlerce kişi günlerce durmadan ___.|Dans etti|Güldü|Ağladı|Zıpladı|dans;dans etmek
 1962'de Tanganyika'da (bugünkü Tanzanya) bir okulda başlayan ___ salgını aylarca sürdü.|Kahkaha|Esneme|Hıçkırık|Ağlama|gülme
-1814'te Londra sokaklarına ___ taşan bir sel birkaç kişinin ölümüne yol açtı.|Bira|Süt|Şarap|Zeytinyağı|
+1814'te Londra sokaklarını basan bir ___ seli birkaç kişinin ölümüne yol açtı.|Bira|Süt|Şarap|Zeytinyağı|
 George Washington başkanlıktan sonra ülkenin en büyük ___ üreticilerinden biri oldu.|Viski|Peynir|Sabun|Şarap|
 Wi-Fi ve Bluetooth'un öncüsü sayılan frekans atlama yöntemini patentleyen 1940'ların film yıldızı ___ idi.|Hedy Lamarr|Greta Garbo|Audrey Hepburn|Ingrid Bergman|lamarr
 Bruce Lee 1958'de Hong Kong ___ şampiyonu oldu.|Cha-cha|Vals|Tango|Salsa|chacha;cha cha
@@ -45,26 +45,26 @@ Roma İmparatoru Vespasianus ___ vergisi koyduğu için adı dillere düştü.|�
 Oyuncak ayıya "teddy bear" denmesi, bir av gezisinde ayı vurmayı reddeden ABD başkanından gelir: ___.|Roosevelt|Lincoln|Washington|Truman|theodore roosevelt;teddy roosevelt
 Atatürk'ün kendi yazdığı bir ___ kitabı vardır.|Geometri|Fizik|Kimya|Astronomi|geometri kitabı
 Noel Baba'nın ilham kaynağı Aziz Nikolaos'un bugünkü Türkiye'de doğduğu yer: ___.|Patara|Kapadokya|Efes|Alanya|
-BM'nin New York binasında, bilinen en eski barış antlaşmalarından biri olan ___ Antlaşması'nın kopyası asılıdır.|Kadeş|Karlofça|Westfalya|Nanking|
+BM'nin New York binasında, bilinen en eski barış antlaşmalarından biri olan ___ Antlaşması'nın kopyası asılıdır.|Kadeş|Karlofça|Vestfalya|Nanking|
 Ayasofya'nın üst galerisindeki korkuluğa bir ___ savaşçısının kazıdığı isim yazısı hâlâ duruyor.|Viking|Samuray|Hun|Aztek|vikinglerden;İskandinav
-İstanbul'daki Tünel, dünyanın ___ en eski yeraltı demiryoludur.|İkinci|Birinci|Üçüncü|Beşinci|2;2.;2'nci
+İstanbul'daki Tünel, dünyanın ___ en eski yer altı demir yoludur.|İkinci|Birinci|Üçüncü|Beşinci|2;2.;2'nci
 Lale soğanları 16. yüzyılda ___ topraklarından Hollanda'ya gitti.|Osmanlı|Çin|Mısır|Japonya|osmanlı imparatorluğu;türkiye;istanbul
-1961'de Cemal Gürsel'e gösterilen ilk yerli otomobil Devrim, tam önünde ___ bitirip durdu.|Benzin|Motor yağı|Akü|Fren|yakıt
+1961'de Cemal Gürsel'e gösterilen ilk yerli otomobil Devrim, ___ bittiği için yolda kaldı.|Benzin|Motor yağı|Akü|Fren|yakıt
 1912 ile 1948 arasında olimpiyatlarda resim, heykel ve edebiyat gibi ___ yarışmaları da vardı.|Sanat|Satranç|Yemek|Moda|sanat dalları;resim;heykel
 1900'den 1920'ye kadar olimpiyat spor dalları arasında ___ vardı.|Halat çekme|Yastık kavgası|Çuval yarışı|Kaşıkla yumurta taşıma|halat çekme yarışı
-Apollo 14'ün komutanı Alan Shepard Ay yüzeyinde ___ vurdu.|Golf topu|Beyzbol topu|Tenis topu|Futbol topu|golf
+Apollo 14'ün komutanı Alan Shepard Ay yüzeyinde sopayla ___ uçurdu.|Golf topu|Beyzbol topu|Tenis topu|Futbol topu|golf
 2001'de Uluslararası Uzay İstasyonu'na ilk kez ısmarlanıp teslim edilen yemek ___ idi.|Pizza|Hamburger|Suşi|Hindi|
-Nepal bayrağı, dünyada ___ olmayan tek ulusal bayraktır.|Dikdörtgen|Bantlı|Renkli|Simetrik|dörtgen;kare
-İzlanda'da hiç ___ hattı yoktur.|Demiryolu|Otoyol|Havalimanı|Köprü|tren;demir yolu;tren yolu
+Nepal bayrağı, dünyada ___ olmayan tek ulusal bayraktır.|Dörtgen|Bantlı|Renkli|Simetrik|dikdörtgen;dört köşeli
+İzlanda'da hiç ___ hattı yoktur.|Demir yolu|Otobüs|Vapur|Telefon|tren;demir yolu;tren yolu
 Dünyada en çok saat dilimine sahip ülke: ___.|Fransa|Rusya|ABD|Çin|
 Okyanustaki Nemo Noktası'na en yakın insanlar bazen Uzay İstasyonu'ndaki ___ oluyor.|Astronotlar|Balinacılar|Denizciler|Kaşifler|astronot
 Kosta Rika 1948'de ___ kaldırıp parasını eğitime ayırdı.|Ordusunu|Hapishanelerini|Gümrük vergilerini|Resmî tatilleri|ordu
-Fransa'da cumhurbaşkanı izniyle ___ biriyle evlenmek mümkündür.|Ölmüş|Rahip|Mahkûm|Askerî|ölü;ölmüş biriyle
+Fransa'da cumhurbaşkanı izniyle ___ biriyle evlenmek mümkündür.|Ölmüş|Rahip|Mahkûm|Asker|ölü;ölmüş biriyle
 Kinder Sürpriz'in ABD'de satışı, çikolatanın içindeki ___ yüzünden yasaktır.|Oyuncak|Alkol|Fıstık|Kafein|küçük oyuncak
 Avustralya'da Burger King ___ adıyla bilinir.|Hungry Jack's|Kangaroo King|Burger Mate|Aussie Whopper|hungry jacks
 İngiltere'de her yıl Cooper's Hill'in dik yamacından aşağı koca bir ___ yuvarlanır, yarışmacılar da peşinden koşar.|Peynir|Kabak|Fıçı|Top|peynir tekeri
 1893'te ABD Yüksek Mahkemesi vergi açısından domatesin bir ___ olduğuna karar verdi.|Sebze|Meyve|Baklagil|Bitki|sebzedir
-1904 Olimpiyat maratonunu önde bitirdiğini sanan Fred Lorz yolun bir kısmını ___ gitmişti.|Arabayla|Trenle|Bisikletle|Atla|araba;otomobil
+1904 Olimpiyat maratonunu önde bitirdiği sanılan Fred Lorz yolun bir kısmını ___ gitmişti.|Arabayla|Trenle|Bisikletle|Atla|araba;otomobil
 Japonya'da bazı çiftçiler karpuzu kutuda yetiştirip ___ şeklinde satar.|Kare|Yıldız|Kalp|Piramit|küp;kübik
 Panama şapkasının asıl memleketi: ___.|Ekvador|Meksika|Küba|Brezilya|
 Olimpiyat altın madalyasının büyük kısmı aslında şu metaldir: ___.|Gümüş|Bakır|Pirinç|Bronz|gümüşten
@@ -82,8 +82,8 @@ Japonya'da milyonlarca insan Noel yemeği için ___ sipariş eder.|Kızartılmı
 İspanya'da yılbaşı gecesi çan sesine uyarak on iki tane ___ yenir.|Üzüm|Nar|Elma|Fındık|üzümler
 Danimarka'da 25. yaş gününde hâlâ bekâr olanın üzerine geleneksel olarak ___ serpilir.|Tarçın|Un|Şeker|Kakao|
 Finlandiya'daki Eş Taşıma Şampiyonası'nda birinciye, taşıdığı eşin ağırlığınca ___ verilir.|Bira|Altın|Süt|Balık|
-Venedik'te San Marco Meydanı'nda ___ para cezası gerektirir.|Güvercin beslemek|Bisiklete binmek|Şarkı söylemek|Kedi beslemek|güvercine yem vermek;güvercin
-Kanada'nın Ontario eyaletinde 2009'dan beri ___ dilemek, tek başına suçu kabul sayılmaz.|Özür|Af|Mazeret|Teşekkür|özür dilemek
+Venedik'te San Marco Meydanı'nda ___ para cezası gerektirir.|Güvercin beslemek|Islık çalmak|Şarkı söylemek|Kedi beslemek|güvercine yem vermek;güvercin
+Kanada'nın Ontario eyaletinde 2009'dan beri ___ dilemek, tek başına suçu kabul sayılmaz.|Özür|Af|Şans|İzin|özür dilemek
 Uranüs'ün bulutlarındaki gaz yüzünden gezegen ___ gibi kokar.|Çürük yumurta|Naftalin|Sarımsak|Yanık lastik|yumurta;hidrojen sülfür
 Dünyanın en pahalı kahvelerinden kopi luwak'ın çekirdekleri şu hayvanın dışkısından toplanır: ___.|Misk kedisi|Yarasa|Papağan|Kirpi|luwak;civet;misk
 Vanilya aslında bir ___ bitkisidir.|Orkide|Palmiye|Kaktüs|Asma|

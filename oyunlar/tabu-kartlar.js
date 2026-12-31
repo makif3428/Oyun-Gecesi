@@ -17,7 +17,7 @@ Künefe|Hatay|Peynir|Tel kadayıf|Şerbet|Sıcak
 Ayran|Yoğurt|Su|Tuz|İçecek|Köpük
 Kahve|Türk|Telve|Fincan|Fal|Cezve
 Sucuk|Kayseri|Et|Yumurta|Kahvaltı|Baharat
-Börek|Yufka|Peynir|Ispanak|Hamur|Su böreği
+Börek|Yufka|Peynir|Ispanak|Hamur|Kahvaltı
 Pilav|Pirinç|Tereyağı|Tabak|Bulgur|Tane
 Mercimek çorbası|Kırmızı|Limon|Kaşık|Sıcak|Kâse
 Karpuz|Yaz|Kırmızı|Çekirdek|Kavun|Meyve
@@ -69,7 +69,7 @@ Deprem|Sallanmak|Fay|Richter|Bina|Toprak
 Fırtına|Rüzgâr|Yağmur|Şimşek|Hava|Deniz
 Ay|Gece|Dolunay|Gökyüzü|Hilal|Dünya
 Yıldız|Gökyüzü|Gece|Parlamak|Kayan|Uzay
-Güneş|Sıcak|Işık|Gündüz|Yaz|Gezegen
+Güneş|Sıcak|Işık|Gündüz|Yaz|Yıldız
 Okul|Öğretmen|Ders|Sınıf|Öğrenci|Teneffüs
 Üniversite|Kampüs|Hoca|Fakülte|Vize|Final
 Sınav|Soru|Not|Kopya|Çalışmak|Kalem
@@ -92,8 +92,8 @@ Hastane|Doktor|Hemşire|Acil|Hasta|Ambulans
 Diş hekimi|Dişçi|Ağız|Dolgu|Çekmek|Ağrı
 Eczane|İlaç|Reçete|Nöbetçi|Eczacı|Hap
 Ambulans|Siren|Hastane|Acil|112|Sedye
-İtfaiye|Yangın|Su|Hortum|Kırmızı|110
-Polis|Hırsız|Karakol|Ceza|Düdük|155
+İtfaiye|Yangın|Su|Hortum|Kırmızı|112
+Polis|Hırsız|Karakol|Ceza|Düdük|112
 Avukat|Mahkeme|Dava|Hukuk|Hâkim|Savunma
 Berber|Saç|Tıraş|Makas|Sakal|Kesmek
 Kuaför|Saç|Boya|Fön|Kadın|Makas
@@ -131,8 +131,8 @@ Kulaklık|Müzik|Kulak|Dinlemek|Kablosuz|Ses
 Bilgisayar|Klavye|Ekran|Fare|İnternet|Laptop
 Klavye|Tuş|Yazmak|Bilgisayar|Harf|Basmak
 Şifre|Gizli|Giriş|Hesap|Unutmak|Harf
-WiFi|İnternet|Kablosuz|Şifre|Modem|Bağlanmak
-Modem|İnternet|Işık|WiFi|Kablo|Bağlantı
+Wi-Fi|İnternet|Kablosuz|Şifre|Modem|Bağlanmak
+Modem|İnternet|Işık|Wi-Fi|Kablo|Bağlantı
 Instagram|Fotoğraf|Hikâye|Takipçi|Beğeni|Sosyal medya
 WhatsApp|Mesaj|Grup|Yeşil|Sesli|Mavi tik
 YouTube|Video|Kanal|Abone|İzlemek|Reklam
@@ -146,7 +146,7 @@ Penaltı|Futbol|Kaleci|Gol|Faul|Nokta
 Hakem|Düdük|Maç|Kart|Faul|Ofsayt
 Kaleci|Kale|Eldiven|Gol|Futbol|Kurtarmak
 Derbi|Maç|Fenerbahçe|Galatasaray|Beşiktaş|Rakip
-Milli takım|Ay yıldız|Türkiye|Maç|Futbolcu|Forma
+Millî takım|Ay yıldız|Türkiye|Maç|Futbolcu|Forma
 Tavla|Zar|Pul|Kahvehane|Mars|Şeşbeş
 Okey|Taş|Istaka|Kahvehane|Gösterge|101
 Satranç|Şah|Vezir|At|Piyon|Mat
@@ -164,7 +164,7 @@ Kına gecesi|Gelin|Kına|Düğün|Ağlamak|Türkü
 Nişan|Yüzük|Söz|Düğün|Takmak|Kurdele
 Bayram|Şeker|El öpmek|Harçlık|Tatil|Kurban
 Yılbaşı|Çam ağacı|Noel Baba|31 Aralık|Piyango|Kutlamak
-Milli Piyango|Bilet|Yılbaşı|Büyük ikramiye|Çekiliş|Zengin
+Millî Piyango|Bilet|Yılbaşı|Büyük ikramiye|Çekiliş|Zengin
 Sevgililer Günü|14 Şubat|Aşk|Çiçek|Kalp|Hediye
 Halay|Düğün|Mendil|Dans|Davul|El ele
 Davul|Zurna|Tokmak|Ses|Düğün|Ramazan
@@ -209,7 +209,7 @@ Martı|Deniz|Kuş|Simit|Vapur|Bağırmak
 Güvercin|Kuş|Meydan|Barış|Yem|Uçmak
 Arı|Bal|Sokmak|Çiçek|Kovan|Vızıltı
 Sivrisinek|Isırmak|Kaşınmak|Yaz|Gece|Vızıltı
-Hamamböceği|Böcek|İğrenç|Mutfak|Kaçmak|İlaç
+Hamam böceği|Böcek|İğrenç|Mutfak|Kaçmak|İlaç
 Yılan|Sürüngen|Zehir|Tıslamak|Kaygan|Uzun
 Aslan|Orman|Kral|Yele|Kükremek|Galatasaray
 Kanarya|Kuş|Sarı|Ötmek|Kafes|Fenerbahçe
@@ -223,7 +223,7 @@ Vampir|Kan|Diş|Dracula|Gece|Sarımsak
 Zombi|Ölü|Yürümek|Isırmak|Film|Beyin
 Hayalet|Ruh|Korku|Beyaz|Görünmez|Ev
 Süper kahraman|Güç|Pelerin|Kurtarmak|Marvel|Kötü
-Robot|Makine|Metal|Yapay zeka|Otomatik|İnsan
+Robot|Makine|Metal|Yapay zekâ|Otomatik|İnsan
 Uzaylı|Uzay|UFO|Yeşil|Gezegen|Dünya dışı
 Astronot|Uzay|Roket|Ay|NASA|Kask
 Korsan|Gemi|Hazine|Göz bandı|Kanca|Deniz
@@ -247,7 +247,7 @@ Volkan|Lav|Patlamak|Dağ|Ateş|Kül
 Çöl|Kum|Sıcak|Deve|Vaha|Susuz
 Ada|Deniz|Su|Çevrili|Büyükada|Tatil
 Köprü|Nehir|Geçmek|Yol|Karşı|Boğaz
-Tünel|Karanlık|Dağ|Yol|Geçmek|Yeraltı
+Tünel|Karanlık|Dağ|Yol|Geçmek|Yer altı
 Merdiven|Basamak|Çıkmak|İnmek|Kat|Asansör
 Kapı|Açmak|Kapamak|Kol|Zil|Giriş
 Pencere|Cam|Perde|Açmak|Manzara|Hava almak
@@ -255,9 +255,9 @@ Perde|Pencere|Kumaş|Çekmek|Güneş|Tül
 Halı|Yer|Kilim|Desen|Süpürge|Yün
 Mum|Işık|Yanmak|Elektrik kesintisi|Fitil|Doğum günü
 Elektrik kesintisi|Karanlık|Mum|Ampul|Gitmek|Fatura
-Fatura|Ödemek|Elektrik|Su|Doğalgaz|Ay sonu
-Doğalgaz|Isınmak|Kombi|Fatura|Kış|Mutfak
-Kombi|Isınmak|Petek|Doğalgaz|Sıcak su|Arıza
+Fatura|Ödemek|Elektrik|Su|Doğal gaz|Ay sonu
+Doğal gaz|Isınmak|Kombi|Fatura|Kış|Mutfak
+Kombi|Isınmak|Petek|Doğal gaz|Sıcak su|Arıza
 Klima|Serin|Yaz|Soğuk|Kumanda|Fan
 Ampul|Işık|Lamba|Yanmak|Elektrik|Değiştirmek
 Priz|Fiş|Elektrik|Duvar|Şarj|Takmak
@@ -295,7 +295,7 @@ Fıkra|Temel|Komik|Anlatmak|Gülmek|Nasreddin Hoca
 Nasreddin Hoca|Fıkra|Eşek|Akşehir|Kazan|Ters binmek
 Keloğlan|Masal|Kel|Anadolu|Kahraman|Çizgi film
 Karagöz|Hacivat|Gölge oyunu|Perde|Bursa|Tasvir
-Hacivat|Karagöz|Gölge oyunu|Perde|Bilgiç|Ortaoyunu
+Hacivat|Karagöz|Gölge oyunu|Perde|Bilgiç|Tasvir
 Temel|Fıkra|Dursun|Karadeniz|Komik|Hamsi
 Kelebek|Kanat|Renk|Tırtıl|Uçmak|Böcek
 Çiçek|Bahçe|Koku|Yaprak|Gül|Saksı
