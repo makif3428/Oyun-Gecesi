@@ -127,7 +127,7 @@ function ust(s, yazi, ek) {
 
 function rolOzeti(s, sayi) {
   const r = m.rolListesi(s, sayi);
-  if (!r) return 'Seçili roller oyuncu sayısından fazla!';
+  if (!r) return 'roller için kişi yetmiyor';
   const say = {};
   for (const x of r) say[x] = (say[x] || 0) + 1;
   return Object.entries(say).map(([k, n]) => (n > 1 ? `${n} ${m.ROLLER[k].ad.toLocaleLowerCase('tr')}` : m.ROLLER[k].ad)).join(', ');
@@ -160,16 +160,26 @@ function ayarEkrani(c, s) {
   const kilit = !kurucu;
   const ayarla = (deg) => c.hamle((s2) => m.ayarla(s2, deg));
   const oynayan = m.oyuncuIdleri(s, c.oyuncular).length;
-  const enCokVampir = m.enCokVampir(oynayan);
-  const rolKutusu = (r, { acik, degisir }) => h(degisir && kurucu ? 'button' : 'div', {
-    type: degisir && kurucu ? 'button' : null,
-    class: 'vk-rol-secim' + (acik ? ' acik' : ''),
-    onclick: degisir && kurucu ? () => { c.ses.tik(); c.hamle((s2) => m.rolAyarla(s2, r, !acik)); } : null,
+  const acikRoller = m.etkinRoller(s, oynayan);
+  const avciVar = acikRoller.includes('avci');
+  const vampir = m.vampirSayisi(s, oynayan);
+  const enCokVampir = m.enCokVampir(oynayan, avciVar);
+  const avcisiz = m.enCokVampir(oynayan, false);
+  const avciyla = m.enCokVampir(oynayan, true);
+  const rolKutusu = (r, { acik, degisir, engel }) => h(degisir && kurucu && !engel ? 'button' : 'div', {
+    type: degisir && kurucu && !engel ? 'button' : null,
+    class: 'vk-rol-secim' + (acik ? ' acik' : '') + (engel ? ' soluk' : ''),
+    onclick: degisir && kurucu && !engel ? () => {
+      c.ses.tik();
+      c.hamle((s2, d) => m.rolAyarla(s2, r, !acik, m.oyuncuIdleri(s2, d.oyuncular).length));
+    } : null,
   },
   h('div', { class: 'satir ortala-sol' },
     h('b', { class: 'esnek' }, m.ROLLER[r].ad),
     degisir ? h('span', { class: 'vk-anahtar' + (acik ? ' acik' : '') }, acik ? 'Var' : 'Yok') : h('small', { class: 'soluk' }, r === 'koylu' ? 'kalanlar' : 'her zaman')),
-  h('small', {}, m.ROLLER[r].aciklama));
+  h('small', {}, m.ROLLER[r].aciklama),
+  engel ? h('small', {}, `🔒 ${engel}`) : null,
+  r === 'avci' && !acik && !engel && vampir > avciyla ? h('small', {}, `Açarsan vampir sayısı ${avciyla} olur.`) : null);
 
   return h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'oyun-baslik' }, h('div', { class: 'buyuk-simge' }, ikon(m.BILGI.id)), h('h1', {}, m.BILGI.ad)),
@@ -189,8 +199,10 @@ function ayarEkrani(c, s) {
         cipler(c.oyuncular.map((o) => [o.id, o.id === c.ben.id ? 'Sen' : o.ad]), s.ayar.anlatici, (v) => ayarla({ anlatici: v }), kilit),
       ] : h('p', { class: 'ipucu' }, 'Herkes oynar; site geceyi ve oylamayı kendisi yönetir.'),
       h('h3', {}, 'Vampir sayısı'),
-      cipler(Array.from({ length: enCokVampir }, (_, i) => [i + 1, `${i + 1} vampir`]), m.vampirSayisi(s, oynayan), (v) => ayarla({ vampir: v }), kilit),
-      h('p', { class: 'ipucu' }, `${oynayan} oyuncuyla en çok ${enCokVampir} vampir olabilir.`),
+      cipler(Array.from({ length: enCokVampir }, (_, i) => [i + 1, `${i + 1} vampir`]), vampir, (v) => ayarla({ vampir: v }), kilit),
+      h('p', { class: 'ipucu' }, avciVar && avcisiz > enCokVampir
+        ? `Avcı varken ${oynayan} oyuncuyla en çok ${enCokVampir} vampir olabilir. Avcıyı kapatırsan ${avcisiz} olur.`
+        : `${oynayan} oyuncuyla en çok ${enCokVampir} vampir olabilir.`),
       h('h3', {}, 'Ölenin rolü açıklansın mı?'),
       cipler([[true, 'Evet, herkes görsün'], [false, 'Hayır, oyun sonunda']], s.ayar.rolAcik, (v) => ayarla({ rolAcik: v }), kilit),
       h('h3', {}, 'Gündüz tartışma süresi'),
@@ -198,10 +210,11 @@ function ayarEkrani(c, s) {
     ),
     h('div', { class: 'kutu' },
       h('h3', {}, 'Roller'),
+      h('p', { class: 'ipucu' }, `${oynayan} oyuncuyla en çok ${m.enCokOzel(oynayan)} özel rol açılabilir (${acikRoller.length} açık).`),
       h('div', { class: 'vk-roller' },
         rolKutusu('vampir', { acik: true }),
         rolKutusu('koylu', { acik: true }),
-        m.OZEL_ROLLER.map((r) => rolKutusu(r, { acik: !!s.ayar.roller[r], degisir: true }))),
+        m.OZEL_ROLLER.map((r) => rolKutusu(r, { acik: acikRoller.includes(r), degisir: true, engel: m.rolEngeli(s, r, oynayan) }))),
       h('p', { class: 'ipucu' }, `${oynayan} oyuncu: `, h('b', {}, rolOzeti(s, oynayan))),
       kilit ? h('p', { class: 'ipucu' }, 'Ayarları oda kurucusu seçiyor.') : null,
     ),
