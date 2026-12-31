@@ -170,7 +170,7 @@ function ayarEkrani(c, s) {
     benOturdum
       ? dugme('Başla', () => c.hamle((s2) => m.basla(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali uyari' }, 'Oynamak için bir koltuğa dokun.'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -707,6 +707,6 @@ function sonucEkrani(c, s, ben) {
     bitti
       ? dugme('Yeniden oyna 🔄', () => c.hamle((s2) => m.yenidenBaslat(s2)), 'birincil genis')
       : dugme(`Sonraki el (${s.elNo + 1}/${s.ayar.el}) ▶`, () => c.hamle((s2) => m.sonrakiEl(s2)), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }

@@ -143,7 +143,7 @@ function ayarEkrani(c, s) {
     kurucu
       ? dugme('Başla', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusunun başlatmasını bekliyoruz…'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -279,7 +279,7 @@ function turSonuEkrani(c, s) {
     ),
     h('p', { class: 'ipucu ortali' }, `Sırada ${m.TAKIM_ADLARI[sonraki]} takım: ${sonrakiAnlatan === c.ben.id ? 'sen anlatacaksın' : `${sonrakiAnlatan ? ad(c, sonrakiAnlatan) : '?'} anlatacak`}.`),
     dugme('Sıradaki tur ▶', () => c.hamle((s2, d) => m.sonrakiTur(s2, d.oyuncular)), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -321,6 +321,6 @@ function bitisEkrani(c, s) {
     kurucuMu(c)
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   ), { satirlar: '.tb-skor-takim' });
 }

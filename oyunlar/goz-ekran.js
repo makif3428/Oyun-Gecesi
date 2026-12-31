@@ -152,7 +152,7 @@ function ayarEkrani(c, s) {
     kurucu
       ? dugme('Başla 🎯', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusunun başlatmasını bekliyoruz…'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -353,6 +353,6 @@ function bitisEkrani(c, s) {
     kurucuMu(c)
       ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   ));
 }

@@ -237,7 +237,9 @@ function ayrilanUyarisi(c, s) {
   return h('div', { class: 'am-uyari' },
     h('b', {}, `${gidenler.map((id) => kisiAdi(c, id)).join(', ')} odadan çıktı.`),
     h('span', {}, 'Oyun bu haliyle sürmez.'),
-    dugme('Oyunlara dön', c.lobiyeDon, 'birincil'));
+    c.kurucu === c.ben.id
+      ? dugme('Oyunlara dön', c.lobiyeDon, 'birincil')
+      : h('span', {}, 'Kurucu oyunlara dönünce yeniden kurabilirsiniz.'));
 }
 
 function sonAtisYazisi(c, s) {
@@ -307,7 +309,7 @@ function ayarEkrani(c, s) {
         onclick: () => c.hamle((s2, d) => m.basla(s2, d.oyuncular, d.kurucu, c.ben.id)),
       }, 'Başla 🚢')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusunun başlatmasını bekliyoruz…'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -339,7 +341,7 @@ function dizimEkrani(c, s) {
       tahta({ atis: s.tahta[ben].atis, gemiler: gemiKumesi(s, ben) }),
       rakipDurum,
       h('p', { class: 'ipucu ortali' }, 'Rakibin hazır olması bekleniyor. Savaş başlayınca ilk atan rastgele seçilir.'),
-      dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+      c.donusDugmesi(),
     );
   }
 
@@ -364,7 +366,7 @@ function dizimEkrani(c, s) {
     rakipDurum,
     h('button', { type: 'button', class: 'dugme birincil genis', onclick: () => hazirim(c), disabled: !hepsiTamam }, 'Hazırım ✓'),
     yerel.slotlar.some((sl) => sl.yer) ? h('div', { class: 'alt-not' }, h('button', { type: 'button', class: 'bag', onclick: () => temizle(c) }, 'Hepsini kaldır')) : null,
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -375,7 +377,7 @@ function izleyenDizim(c, s) {
     h('div', { class: 'kutu' }, s.oyuncular.map((id) => h('div', { class: 'cift' },
       avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)),
       h('b', {}, s.tahta[id].hazir ? 'hazır ✓' : '…')))),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -397,7 +399,7 @@ function savasEkrani(c, s) {
     tahta({ atis: s.tahta[rakip].atis, tikla: benimSiram ? at : null, son: sonKare(s, rakip), anim: tahtaAnimi(rakip) }),
     oyuncuBaslik(c, ben, filoSeridi(s, ben)),
     tahta({ atis: s.tahta[ben].atis, gemiler: gemiKumesi(s, ben), son: sonKare(s, ben), boyut: 'am-kucuk', anim: tahtaAnimi(ben) }),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -411,7 +413,7 @@ function izleyenSavas(c, s) {
       h('div', { class: 'am-baslik' }, avatar(c.kisi(id), { kucuk: true }), h('b', { class: 'esnek' }, `${tamlayan(kisiAdi(c, id))} filosu`), filoSeridi(s, id)),
       tahta({ atis: s.tahta[id].atis, son: sonKare(s, id), boyut: 'am-orta', anim: tahtaAnimi(id) }),
     ]),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -442,6 +444,6 @@ function bitisEkrani(c, s) {
     (kurucu || oynuyor) && c.oyuncular.length > 2
       ? dugme('Oyuncuları değiştir', () => c.hamle((s2, d) => m.ayaraDon(s2, ben, d.kurucu)), 'genis')
       : null,
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   ));
 }

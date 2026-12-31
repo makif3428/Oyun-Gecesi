@@ -80,7 +80,7 @@ function ayarEkrani(c, s) {
       az ? h('p', { class: 'ipucu uyari' }, `En az 3 kişi gerekli (şu an ${c.oyuncular.length}).`) : null,
     ),
     dugme('Başla', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular)), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   );
 }
 
@@ -235,6 +235,6 @@ function sonucEkrani(c, s) {
     h('div', { class: 'puanlar' }, sirali.map((id) => h('div', { class: 'puan' + (id === c.ben.id ? ' ben' : '') },
       avatar(c.kisi(id), { kucuk: true }), h('span', { class: 'esnek' }, ad(c, id)), h('b', {}, s.puan[id] || 0)))),
     dugme('Yeni tur 🔄', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular)), 'birincil genis'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    c.donusDugmesi(),
   ));
 }

@@ -294,8 +294,11 @@ async function baglanVeKatil(kod) {
     });
     await ag.guncelle((d) => {
       const kayit = d.oyuncular.find((o) => o.id === ben.id);
+      // Kurucu artık listede yoksa (herkes çıkmışsa) giren kişi devralır, oda kilitli kalmasın.
+      const sahipsiz = !d.oyuncular.some((o) => o.id === d.kurucu);
+      if (sahipsiz) d.kurucu = ben.id;
       if (kayit) {
-        if (kayit.ad === ben.ad && (kayit.emoji || '') === (ben.emoji || '')) return false;
+        if (!sahipsiz && kayit.ad === ben.ad && (kayit.emoji || '') === (ben.emoji || '')) return false;
         kayit.ad = ben.ad;
         if (ben.emoji) kayit.emoji = ben.emoji; else delete kayit.emoji;
         return;
@@ -390,7 +393,8 @@ async function cik(kendimSil = true) {
         const once = d.oyuncular.length;
         d.oyuncular = d.oyuncular.filter((o) => o.id !== ben.id);
         if (d.oyuncular.length === once) return false;
-        if (d.kurucu === ben.id && d.oyuncular[0]) d.kurucu = d.oyuncular[0].id;
+        // Kuruculuk bağlı olan birine geçsin; kimse bağlı değilse sıradakine (o da kopuksa devir devreye girer).
+        if (d.kurucu === ben.id) d.kurucu = siradakiKurucu(d) || d.oyuncular[0]?.id || d.kurucu;
       });
     } catch { /* yine de çık */ }
   }
@@ -422,7 +426,7 @@ function ustCubuk() {
     h('button', { type: 'button', class: 'oda-kodu', onclick: paylas, title: 'Davet et' },
       h('small', {}, 'ODA'), h('b', {}, kodTaslari(oda.kod)), h('span', { class: 'paylas-simge' }, ikon('paylas'))),
     h('div', { class: 'esnek' }),
-    oda.durum.oyun
+    oda.durum.oyun && oda.durum.kurucu === ben.id
       ? h('button', { type: 'button', class: 'simge-dugme', title: 'Oyunlara dön', 'aria-label': 'Oyunlara dön', onclick: lobiyeDon }, ikon('ev'))
       : null,
     h('button', {
@@ -445,7 +449,11 @@ function odaEkrani() {
       icerik = oyun.ekran.ciz(baglam(oyun), d.oyunDurumu);
     } catch (e) {
       console.error(e);
-      icerik = h('div', { class: 'sayfa' }, h('p', {}, 'Bu ekran çizilemedi.'), dugme('Oyunlara dön', lobiyeDon, 'genis'));
+      icerik = h('div', { class: 'sayfa' }, h('p', {}, 'Bu ekran çizilemedi.'),
+        dugme('Sayfayı yenile', () => location.reload(), 'birincil genis'),
+        d.kurucu === ben.id
+          ? dugme('Oyunlara dön', lobiyeDon, 'genis')
+          : h('p', { class: 'ipucu ortali' }, 'Düzelmezse kurucudan oyunlara dönmesini iste.'));
     }
   } else {
     icerik = lobi();
@@ -469,6 +477,7 @@ function baglam(oyun) {
       return fn(taslak.oyunDurumu, taslak) === false ? false : undefined;
     })),
     lobiyeDon,
+    donusDugmesi: () => donusDugmesi(oyun),
     yenidenCiz: ciz,
     toast,
     // Sıralı, engellemeyen hamle: hızlı art arda gelen hamleler (çizgiler, tahminler) kaybolmasın
@@ -484,11 +493,36 @@ function baglam(oyun) {
   };
 }
 
+// ------------------------------------------------------------------ oyunu değiştirme: yalnız kurucu
+const yalnizKurucu = 'Oyunu yalnız oda kurucusu değiştirebilir.';
+// Casus'un sonuç ekranı puan tablosunun durduğu bitiş ekranıdır; öteki oyunlarda bitiş 'bitti'.
+const bitisMi = (oyunId, s) => s?.faz === 'bitti' || (oyunId === 'casus' && s?.faz === 'sonuc');
+const ortadaMi = (oyunId, s) => !!s && s.faz !== 'ayar' && !bitisMi(oyunId, s);
+
+// Oyun ekranlarındaki "← Oyunlara dön". Kurucu olmayana ayar ve bitişte kısa bilgi, oyun ortasında hiçbir şey.
+function donusDugmesi(oyun) {
+  const d = oda.durum;
+  if (d.kurucu === ben.id) return dugme('← Oyunlara dön', lobiyeDon, 'hayalet genis');
+  if (ortadaMi(oyun.id, d.oyunDurumu)) return null;
+  return h('p', { class: 'ipucu ortali' }, 'Oyunlara yalnız kurucu dönebilir.');
+}
+
 async function lobiyeDon() {
-  const s = oda?.durum?.oyunDurumu;
-  const ortada = s && s.faz !== 'ayar' && s.faz !== 'bitti';
+  const d = oda?.durum;
+  if (!d?.oyun) return;
+  if (d.kurucu !== ben.id) { toast(yalnizKurucu); return; }
+  const oyunId = d.oyun;
+  const ortada = ortadaMi(oyunId, d.oyunDurumu);
   if (ortada && !(await onayla('Oyun herkes için bitecek. Oyunlara dönelim mi?', { evet: 'Dönelim' }))) return;
-  mesgulIken(() => ag.guncelle((d) => { d.oyun = null; d.oyunDurumu = null; }));
+  if (bitisMi(oyunId, d.oyunDurumu) && !(await onayla('Sonuçlar herkeste kapanacak. Oyunlara dönelim mi?', { evet: 'Dönelim' }))) return;
+  mesgulIken(() => ag.guncelle((t) => {
+    // Yetkiye yazma anındaki durumdan bakılır; onay açıkken kuruculuk ya da oyun değişmiş olabilir.
+    if (t.kurucu !== ben.id) throw new Error(yalnizKurucu);
+    if (t.oyun !== oyunId) return false;
+    if (!ortada && ortadaMi(oyunId, t.oyunDurumu)) throw new Error('Oyun bu sırada başladı, yeniden bas.');
+    t.oyun = null;
+    t.oyunDurumu = null;
+  }));
 }
 
 // "+" kartı: yeni oyun fikri yazma penceresi. Fikirler Supabase'e gider, sadece site sahibi görür.
@@ -557,6 +591,11 @@ function lobi() {
       : null,
   );
 
+  const secenKisi = () => {
+    const k = oda.durum.oyuncular.find((o) => o.id === oda.durum.kurucu);
+    return 'Oyunu kurucu seçiyor' + (k ? `: ${k.ad}` : '');
+  };
+
   return h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'kutu' },
       h('h2', {}, `Masadakiler (${d.oyuncular.length})`),
@@ -569,6 +608,7 @@ function lobi() {
         : null,
     ),
     h('h2', { class: 'bolum' }, 'Ne oynayalım?'),
+    kurucuyum ? null : h('p', { class: 'ipucu' }, secenKisi()),
     h('div', { class: 'oyun-kartlari' },
       OYUNLAR.map((o) => {
         const engel = kisiEngeli(o, d.oyuncular.length);
@@ -576,8 +616,10 @@ function lobi() {
           type: 'button', class: 'oyun-karti' + (engel ? ' kilitli' : ''), style: { '--vurgu': o.renk },
           'aria-disabled': engel ? 'true' : null,
           onclick: () => {
+            if (oda.durum.kurucu !== ben.id) { toast(secenKisi()); return; }
             if (engel) { toast(`${o.ad}: ${engel}`); return; }
             mesgulIken(() => ag.guncelle((t) => {
+              if (t.kurucu !== ben.id) throw new Error(yalnizKurucu);
               if (t.oyun) return false;
               const tEngel = kisiEngeli(o, t.oyuncular.length);
               if (tEngel) throw new Error(`${o.ad}: ${tEngel}`);
