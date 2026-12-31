@@ -3,7 +3,8 @@
 // Akış: ayar → yaz → kontrol (sütun sütun) → sonuc → yaz … → bitti
 // Bir harf gelir, herkes aynı anda sütunları doldurur. Bütün sütunları ilk dolduran "Bitirdim" derse
 // diğerlerine kısa bir son süre kalır. Sonra cevaplar sütun sütun açılır; şüpheli bulunan cevaba itiraz edilir.
-// İtiraz oydur: oy hakkı olanların yarısından FAZLASI itiraz ederse cevap düşer (eşitlikte geçerli).
+// İtiraz oy değildir: kararı oda kurucusu verir (geçerli / geçersiz) ve sütun kapanana kadar değiştirebilir.
+// Karar gelmezse kısa bir ek süreden sonra cevap geçerli sayılır.
 // Benzersiz 10, aynısını yazan varsa 5, sütunu tek başına dolduran 20, boş ya da geçersiz 0.
 
 import { suan } from '../saat.js?v=1';
@@ -15,7 +16,7 @@ export const BILGI = {
   renk: '#b8d660',
   enAz: 2,
   enCok: 8,
-  aciklama: 'Bir harf gelir, herkes aynı anda doldurur. Uydurana itiraz et, puanı site hesaplasın!',
+  aciklama: 'Bir harf gelir, herkes aynı anda doldurur. Uydurana itiraz et, kararı kurucu versin!',
 };
 
 export const SUTUNLAR = {
@@ -42,19 +43,26 @@ export const BITIRDI_SURESI = 10000;   // ms: biri bitirince diğerlerine kalan
 export const TESLIM_PAYI = 4000;       // ms: süre bitince yazılanların ulaşması için tanınan pay
 export const KONTROL_SURESI = 45;      // sn: bir sütunun kontrolü
 export const ITIRAZ_SURESI = 12000;    // ms: yeni itirazdan sonra en az bu kadar düşünülür
+export const EK_SURE = 15000;          // ms: süre bitti ama karar yoksa bir kez eklenir
+export const KARAR_GORME = 4000;       // ms: karar verilince sonucu herkes görsün diye sütun açık kalır
+export const TEK_BEKLE = 30000;        // ms: tek kalan oyunda kopan bu kadar beklenir
 export const SONUC_SURESI = 45;        // sn: tur sonu ekranında otomatik geçiş
 export const EN_COK_UZUNLUK = 24;
+const UZUN_SUTUNLAR = { dizi: 40, bahane: 60 };
+export const uzunluk = (sutun) => UZUN_SUTUNLAR[sutun] || EN_COK_UZUNLUK;
 
 export const PUAN = { tek: 20, benzersiz: 10, ortak: 5 };
 
-// Ğ ile başlayan kelime yok, J ise çok zor: hiç gelmezler. I, Ö, Ü seyrek gelir.
-export const HARFLER = 'ABCÇDEFGHIİKLMNOÖPRSŞTUÜVYZ';
-const AGIRLIK = { I: 0.3, Ö: 0.4, Ü: 0.4 };
+// Ğ ile başlayan kelime yok, J ise çok zor: hiç gelmezler. Ö, Ü seyrek gelir.
+// I ile İ tek harf sayılır: torbada yalnız İ durur, ekranda "I / İ" yazar.
+export const HARFLER = 'ABCÇDEFGHİKLMNOÖPRSŞTUÜVYZ';
+const AGIRLIK = { Ö: 0.4, Ü: 0.4 };
+export const harfAdi = (harf) => (harf === 'İ' || harf === 'I' ? 'I / İ' : harf);
 
 // ---------------------------------------------------------------- metin yardımcıları
-export function temizle(metin) {
+export function temizle(metin, sutun) {
   const t = String(metin ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
-  return Array.from(t).slice(0, EN_COK_UZUNLUK).join('').trim();
+  return Array.from(t).slice(0, uzunluk(sutun)).join('').trim();
 }
 
 // Aynı cevap mı: büyük-küçük harf, boşluk, noktalama ve Türkçe harf farkı sayılmaz (cicek = çiçek).
@@ -75,15 +83,16 @@ export function harfeUyar(metin, harf) {
   let ilk = String(metin ?? '').normalize('NFC').replace(/^[^\p{L}]+/u, '').charAt(0);
   if (!ilk) return false;
   ilk = SAPKASIZ[ilk] || ilk;
+  if (harf === 'İ' || harf === 'I') return 'ıiIİ'.includes(ilk);
   if ('çğıöşüÇĞİÖŞÜ'.includes(ilk)) return ilk.toLocaleUpperCase('tr-TR') === harf;
   return ilk.toUpperCase() === (DUZ[harf] || harf);
 }
 
-// 'bos' | 'harf' (harfe uymuyor ya da tek harf) | null (sorun yok)
+// 'bos' | 'kisa' (iki harften az: "F1", "!!!F1") | 'harf' (harfe uymuyor) | null (sorun yok)
 export function kusur(metin, harf) {
   if (!sade(metin)) return 'bos';
-  if (!harfeUyar(metin, harf) || sade(metin).length < 2) return 'harf';
-  return null;
+  if ((String(metin).normalize('NFC').match(/\p{L}/gu) || []).length < 2) return 'kisa';
+  return harfeUyar(metin, harf) ? null : 'harf';
 }
 
 // ---------------------------------------------------------------- ayar
@@ -145,6 +154,7 @@ export function basla(s, oyuncular, kimId, kurucuId, simdi = suan()) {
     gecmis: [],
     tur: -1,
   });
+  delete s.erken;
   turBaslat(s, simdi);
 }
 
@@ -161,11 +171,24 @@ function turBaslat(s, simdi) {
     cevaplar: {},
     teslim: {},
     sutunNo: -1,
-    itiraz: {},
-    tamam: {},
-    red: {},
+    kapali: {},   // kontrolü bitmiş sütunlar
+    red: {},      // sütun → geçersiz sayılan cevaplar
   });
+  sutunTemizle(s);
 }
+
+// Bakılan sütuna ait her şey
+function sutunTemizle(s) {
+  s.itiraz = {};   // cevap → itiraz edenler
+  s.karar = {};    // cevap → kurucunun kararı (true: geçerli)
+  s.uyarildi = {}; // süreyi uzatıp "Tamam"ları silmiş cevaplar (her biri bir kez)
+  s.tamam = {};
+  delete s.ek;
+  delete s.gorme;
+}
+
+// Cevap metni anahtar olarak kullanılıyor: "constructor" gibi hazır adlar karışmasın
+const al = (nesne, anahtar) => (nesne && Object.hasOwn(nesne, anahtar) ? nesne[anahtar] : undefined);
 
 // ---------------------------------------------------------------- yaz
 // an: ekranın çizildiği an { oyunId, tur, faz, sutunNo }. Bayat hamleler sessizce yok sayılır.
@@ -181,7 +204,7 @@ function yaz(s, id, cevaplar, sutunlar) {
   const eski = s.cevaplar[id] || {};
   for (const k of sutunlar) {
     if (cevaplar?.[k] === undefined) continue;
-    const t = temizle(cevaplar[k]);
+    const t = temizle(cevaplar[k], k);
     if (t) eski[k] = t; else delete eski[k];
   }
   s.cevaplar[id] = eski;
@@ -195,7 +218,7 @@ export function kaydet(s, id, cevaplar, an, simdi = suan()) {
 }
 
 export function eksikSutun(s, cevaplar) {
-  return s.ayar.sutunlar.find((k) => kusur(temizle(cevaplar?.[k]), s.harf)) || null;
+  return s.ayar.sutunlar.find((k) => kusur(temizle(cevaplar?.[k], k), s.harf)) || null;
 }
 
 export function bitir(s, id, cevaplar, an, mevcutlar, simdi = suan()) {
@@ -213,7 +236,7 @@ export function bitir(s, id, cevaplar, an, mevcutlar, simdi = suan()) {
 }
 
 // Süre bitince telefon yazabildiğini gönderir. Kontrol başladıktan sonra gelirse
-// henüz bakılmamış (ve şu an bakılan) sütunlara yine işlenir: ağ yavaşlığı kimsenin yazdığını silmesin.
+// kontrolü bitmemiş bütün sütunlara (boş sanılıp atlananlar dahil) yine işlenir.
 export function teslimEt(s, id, cevaplar, an, mevcutlar, simdi = suan()) {
   if (!ayniTur(s, an) || s.teslim[id] || (s.faz !== 'yaz' && s.faz !== 'kontrol')) return false;
   katilimciOlmali(s, id);
@@ -223,12 +246,24 @@ export function teslimEt(s, id, cevaplar, an, mevcutlar, simdi = suan()) {
     if (herkes(s, s.teslim, mevcutlar)) kontroleGec(s, mevcutlar, simdi);
     return;
   }
-  const kalanlar = s.ayar.sutunlar.slice(s.sutunNo);
-  const onceki = s.cevaplar[id]?.[kalanlar[0]];
+  const kalanlar = s.ayar.sutunlar.filter((k) => !s.kapali[k]);
+  const sutun = s.ayar.sutunlar[s.sutunNo];
+  const onceki = sade(s.cevaplar[id]?.[sutun]);
   // Geç gelen boş kutu, ara kayıtla ulaşmış cevabı silmesin
-  yaz(s, id, Object.fromEntries(Object.entries(cevaplar || {}).filter(([, v]) => temizle(v))), kalanlar);
+  yaz(s, id, Object.fromEntries(Object.entries(cevaplar || {}).filter(([k, v]) => temizle(v, k))), kalanlar);
   s.teslim[id] = true;
-  if (s.cevaplar[id][kalanlar[0]] !== onceki) s.tamam = {}; // yeni cevap: herkes bir daha baksın
+  if (sade(s.cevaplar[id][sutun]) !== onceki) cevapDegisti(s, simdi);
+}
+
+// Bakılan sütunda cevap sonradan değişti: ortadan kalkan cevabın itirazı silinir, herkes bir daha bakar
+function cevapDegisti(s, simdi) {
+  const { gruplar } = sutunCevaplari(s, s.ayar.sutunlar[s.sutunNo]);
+  const duran = new Set(gruplar.map((g) => g.anahtar));
+  for (const alan of [s.itiraz, s.karar, s.uyarildi]) {
+    for (const k of Object.keys(alan)) if (!duran.has(k)) delete alan[k];
+  }
+  s.tamam = {};
+  s.bitis = Math.max(s.bitis, simdi + ITIRAZ_SURESI);
 }
 
 // Odadakilerden (katılımcı olanların) hepsi işaretli mi? Odada kimse görünmüyorsa "hayır".
@@ -260,15 +295,17 @@ export function sutunCevaplari(s, sutun) {
   return { gruplar, uymayan, bos };
 }
 
-// Bir cevap için oy durumu: oy hakkı olanlar = odadaki, o cevabın sahibi olmayan katılımcılar
-export function oyDurumu(s, grup, mevcutlar) {
-  const hakli = s.katilimcilar.filter((k) => mevcutlar.includes(k) && !grup.sahipler.includes(k));
-  const itiraz = hakli.filter((k) => s.itiraz[grup.anahtar]?.includes(k));
-  return { hakli: hakli.length, itiraz: itiraz.length, dustu: itiraz.length * 2 > hakli.length };
+// Başkasının cevabına itiraz edilir. O cevabı odadaki herkes yazdıysa sahipleri de edebilir.
+export function itirazEdebilir(s, id, grup, mevcutlar) {
+  if (!s.katilimcilar.includes(id)) return false;
+  return !grup.sahipler.includes(id)
+    || s.katilimcilar.every((k) => !mevcutlar.includes(k) || grup.sahipler.includes(k));
 }
 
-const oylanacakVar = (s, sutun, mevcutlar) =>
-  sutunCevaplari(s, sutun).gruplar.some((g) => oyDurumu(s, g, mevcutlar).hakli > 0);
+// Kurucunun kararını bekleyen cevaplar
+export function bekleyenItirazlar(s) {
+  return Object.keys(s.itiraz || {}).filter((k) => s.itiraz[k].length && al(s.karar, k) === undefined);
+}
 
 function kontroleGec(s, mevcutlar, simdi) {
   s.faz = 'kontrol';
@@ -277,48 +314,83 @@ function kontroleGec(s, mevcutlar, simdi) {
   sonrakiSutun(s, mevcutlar, simdi);
 }
 
-// Oylanacak bir şeyi olmayan sütunlar atlanır; sütun kalmayınca puanlanır
+// Bakılacak cevabı olmayan sütunlar geçilir ama kapanmaz: geç gelen cevap olursa sıra yine onlara gelir.
 function sonrakiSutun(s, mevcutlar, simdi) {
-  s.itiraz = {};
-  s.tamam = {};
-  for (s.sutunNo += 1; s.sutunNo < s.ayar.sutunlar.length; s.sutunNo += 1) {
-    if (oylanacakVar(s, s.ayar.sutunlar[s.sutunNo], mevcutlar)) {
-      s.bitis = simdi + KONTROL_SURESI * 1000;
-      return;
-    }
-  }
-  puanla(s, simdi);
+  sutunTemizle(s);
+  const acik = s.ayar.sutunlar.filter((k) => !s.kapali[k]);
+  let sutun = acik.find((k) => sutunCevaplari(s, k).gruplar.length);
+  // Hiç cevap görünmüyor ama birinin yazdıkları henüz gelmediyse bir sütun süresince beklenir
+  const gelmeyen = s.katilimcilar.some((k) => mevcutlar.includes(k) && !s.teslim[k]);
+  if (!sutun && gelmeyen && !Object.keys(s.kapali).length) sutun = acik[0];
+  if (!sutun) { puanla(s, simdi); return; }
+  s.sutunNo = s.ayar.sutunlar.indexOf(sutun);
+  s.bitis = simdi + KONTROL_SURESI * 1000;
 }
 
 function sutunuKapat(s, mevcutlar, simdi) {
   const sutun = s.ayar.sutunlar[s.sutunNo];
-  s.red[sutun] = sutunCevaplari(s, sutun).gruplar
-    .filter((g) => oyDurumu(s, g, mevcutlar).dustu)
-    .map((g) => g.anahtar);
+  // Kararsız kalan itiraz geçerli sayılır: yalnız "geçersiz" denenler düşer
+  s.red[sutun] = Object.keys(s.karar).filter((k) => s.karar[k] === false);
+  s.kapali[sutun] = true;
   sonrakiSutun(s, mevcutlar, simdi);
+}
+
+// Herkes "Tamam" dedi, bekleyen itiraz yok ve son karar görülecek kadar durdu mu?
+export function kapanabilir(s, mevcutlar, simdi = suan()) {
+  return herkes(s, s.tamam, mevcutlar) && !bekleyenItirazlar(s).length && simdi >= (s.gorme || 0);
+}
+
+function sutunGrubu(s, anahtar) {
+  return sutunCevaplari(s, s.ayar.sutunlar[s.sutunNo]).gruplar.find((g) => g.anahtar === anahtar);
 }
 
 export function itirazEt(s, id, anahtar, deger, an, mevcutlar, simdi = suan()) {
   if (!ayniAn(s, an) || s.faz !== 'kontrol') return false;
   katilimciOlmali(s, id);
-  const grup = sutunCevaplari(s, s.ayar.sutunlar[s.sutunNo]).gruplar.find((g) => g.anahtar === anahtar);
+  const grup = sutunGrubu(s, anahtar);
   if (!grup) return false;
-  if (grup.sahipler.includes(id)) throw new Error('Kendi cevabını oylayamazsın 🙂');
-  const liste = s.itiraz[anahtar] || [];
+  if (!itirazEdebilir(s, id, grup, mevcutlar)) throw new Error('Kendi cevabına itiraz edemezsin 🙂');
+  if (al(s.karar, anahtar) !== undefined) throw new Error('Kurucu bu cevaba karar verdi.');
+  const liste = al(s.itiraz, anahtar) || [];
   if (deger === liste.includes(id)) return false;
-  s.itiraz[anahtar] = deger ? [...liste, id] : liste.filter((k) => k !== id);
-  if (deger && !liste.length) {
-    // Bu cevaba ilk itiraz: "tamam" demiş olanlar da görsün, biraz düşünme payı kalsın
+  const yeni = deger ? [...liste, id] : liste.filter((k) => k !== id);
+  if (yeni.length) s.itiraz[anahtar] = yeni; else delete s.itiraz[anahtar];
+  if (deger && !al(s.uyarildi, anahtar)) {
+    // Cevap başına yalnız bir kez: "tamam" demiş olanlar da görsün, biraz düşünme payı kalsın
+    s.uyarildi[anahtar] = true;
     for (const k of Object.keys(s.tamam)) if (k !== id && !grup.sahipler.includes(k)) delete s.tamam[k];
     s.bitis = Math.max(s.bitis, simdi + ITIRAZ_SURESI);
   }
+}
+
+// kurucuId: yazma anındaki oda kurucusu. Kurucu izleyici olsa da karar verir.
+export function kararVer(s, id, anahtar, gecerli, an, kurucuId, simdi = suan()) {
+  if (!ayniAn(s, an) || s.faz !== 'kontrol') return false;
+  if (id !== kurucuId) throw new Error('Kararı oda kurucusu verir.');
+  const onceki = al(s.karar, anahtar);
+  if (!sutunGrubu(s, anahtar) || onceki === !!gecerli) return false;
+  if (onceki === undefined) {
+    if (!al(s.itiraz, anahtar)?.length) return false; // itiraz geri alınmış
+    s.gorme = simdi + KARAR_GORME;
+    s.bitis = Math.max(s.bitis, s.gorme);
+  }
+  s.karar[anahtar] = !!gecerli;
 }
 
 export function tamamDe(s, id, an, mevcutlar, simdi = suan()) {
   if (!ayniAn(s, an) || s.faz !== 'kontrol' || s.tamam[id]) return false;
   katilimciOlmali(s, id);
   s.tamam[id] = true;
-  if (herkes(s, s.tamam, mevcutlar)) sutunuKapat(s, mevcutlar, simdi);
+  if (kapanabilir(s, mevcutlar, simdi)) sutunuKapat(s, mevcutlar, simdi);
+}
+
+// Oyunda tek kişi (ya da hiç kimse) kaldıysa oyun biter. bagliler: hâlâ beklenen kimlikler.
+export function tekKaldi(s, oyunId, bagliler) {
+  if (s.oyunId !== oyunId || !['yaz', 'kontrol', 'sonuc'].includes(s.faz)) return false;
+  if (s.katilimcilar.filter((k) => bagliler.includes(k)).length >= BILGI.enAz) return false;
+  s.faz = 'bitti';
+  s.erken = true;
+  delete s.bitis;
 }
 
 // ---------------------------------------------------------------- puan
@@ -329,15 +401,19 @@ export function turPuanlari(s) {
     const red = s.red[sutun] || [];
     const hucre = {};
     const gecerli = []; // [id, anahtar]
+    let dolduran = 0;   // geçersiz sayılanlar da sütunu doldurmuştu
     for (const id of s.katilimcilar) {
       const metin = s.cevaplar[id]?.[sutun] || '';
       let neden = kusur(metin, s.harf);
-      if (!neden && red.includes(sade(metin))) neden = 'red';
+      if (!neden) {
+        dolduran += 1;
+        if (red.includes(sade(metin))) neden = 'red';
+      }
       hucre[id] = { m: metin, p: 0 };
       if (neden) hucre[id].n = neden; else gecerli.push([id, sade(metin)]);
     }
     for (const [id, anahtar] of gecerli) {
-      const p = gecerli.length === 1 ? PUAN.tek
+      const p = dolduran === 1 ? PUAN.tek
         : gecerli.filter(([, a]) => a === anahtar).length > 1 ? PUAN.ortak : PUAN.benzersiz;
       hucre[id].p = p;
       kazanc[id] += p;
@@ -354,8 +430,7 @@ function puanla(s, simdi) {
   s.faz = 'sonuc';
   s.bitis = simdi + SONUC_SURESI * 1000;
   s.cevaplar = {}; // geçmişte duruyor, iki kez taşımayalım
-  s.itiraz = {};
-  s.tamam = {};
+  sutunTemizle(s);
 }
 
 // ---------------------------------------------------------------- ilerleme
@@ -367,7 +442,12 @@ export function ilerle(s, an, mevcutlar, simdi = suan(), zorla = false) {
     if (simdi < s.bitis + TESLIM_PAYI && !herkes(s, s.teslim, mevcutlar)) return false;
     kontroleGec(s, mevcutlar, simdi);
   } else if (s.faz === 'kontrol') {
-    if (!zorla && simdi < s.bitis && !herkes(s, s.tamam, mevcutlar)) return false;
+    const bekleyen = bekleyenItirazlar(s).length > 0;
+    if (zorla) {
+      if (bekleyen) throw new Error('Önce itirazı karara bağla.');
+    } else if (simdi >= s.bitis) {
+      if (bekleyen && !s.ek) { s.ek = true; s.bitis = simdi + EK_SURE; return; }
+    } else if (!kapanabilir(s, mevcutlar, simdi)) return false;
     sutunuKapat(s, mevcutlar, simdi);
   } else if (s.faz === 'sonuc') {
     if (!zorla && simdi < s.bitis) return false;
