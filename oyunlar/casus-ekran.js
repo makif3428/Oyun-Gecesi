@@ -111,12 +111,12 @@ function rolKarti(c, s) {
     return dondur(h('button', { type: 'button', class: 'rol-kart kapali', onclick: ac },
       h('div', { class: 'rol-simge' }, '🙈'), h('b', {}, 'Kartını görmek için dokun'), h('small', {}, 'Ekranını kimseye gösterme!')));
   }
-  return dondur(h('button', { type: 'button', class: 'rol-kart acik' + (casusum ? ' casus' : ''), onclick: ac },
-    casusum
-      ? [h('div', { class: 'rol-simge' }, '🕵️'), h('b', { class: 'rol-buyuk' }, 'SEN CASUSSUN'),
-        h('small', {}, `Kategori: ${kat.simge} ${kat.ad}`), h('small', {}, 'Kelimeyi çaktırmadan bulmaya çalış.')]
-      : [h('small', {}, 'Gizli kelime'), h('b', { class: 'rol-buyuk' }, s.kelime),
-        h('small', {}, `Kategori: ${kat.simge} ${kat.ad}`), h('small', {}, 'Casusu bul ama kelimeyi fazla belli etme!')],
+  // Casusun kartı da aynı düzende: yan bakan biri renkten, simgeden ya da boydan anlamasın
+  return dondur(h('button', { type: 'button', class: 'rol-kart acik', onclick: ac },
+    h('small', {}, casusum ? 'Gizli rolün' : 'Gizli kelime'),
+    h('b', { class: 'rol-buyuk' }, casusum ? 'Casussun' : s.kelime),
+    h('small', {}, `Kategori: ${kat.simge} ${kat.ad}`),
+    h('small', {}, casusum ? 'Kelimeyi bul ama kendini fazla belli etme!' : 'Casusu bul ama kelimeyi fazla belli etme!'),
     h('span', { class: 'rol-gizle' }, 'Gizlemek için dokun'),
   ));
 }

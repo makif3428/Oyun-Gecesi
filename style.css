@@ -387,7 +387,6 @@ button.secenek:active { transform: scale(0.98); }
 }
 .rol-kart.kapali { background: repeating-linear-gradient(45deg, #17483a, #17483a 14px, #123d31 14px, #123d31 28px); border: 2px dashed rgba(255,255,255,0.25); }
 .rol-kart.acik { background: var(--tas); color: var(--murekkep); box-shadow: var(--golge); animation: girisAnim 0.25s both; }
-.rol-kart.acik.casus { background: linear-gradient(160deg, #2b2d42, #111); color: #fff; border: 2px solid #7bdff2; }
 .rol-kart small { opacity: 0.75; font-weight: 700; }
 .rol-simge { font-size: 2.6rem; }
 .rol-buyuk { font-family: var(--f-baslik); font-size: 2.1rem; line-height: 1.1; }
@@ -732,8 +731,10 @@ h3 { font-family: var(--f-govde); font-variation-settings: 'wdth' 100; font-weig
 .secenek .harf { border-radius: 6px; }
 .soru-karti { border-radius: 14px; font-variation-settings: 'wdth' 85; box-shadow: 0 4px 0 var(--tas-kenar), var(--golge); }
 .rol-kart { border-radius: 14px; }
-.rol-kart.acik { box-shadow: 0 4px 0 var(--tas-kenar), var(--golge); }
-.rol-kart.acik.casus { background: #18211d; border-color: var(--sari); }
+/* Açık kart her rolde aynı görünür, rol yalnız yazıdan okunur: role özel renk, simge ya da boy ekleme.
+   En az boy en uzun yazıya göre; yazılar üstten başlar, "Gizlemek için dokun" hep altta kalır. */
+.rol-kart.acik { box-shadow: 0 4px 0 var(--tas-kenar), var(--golge); min-height: 240px; justify-content: flex-start; }
+.rol-kart.acik .rol-gizle { margin-top: auto; padding-top: 8px; }
 .puan { border-radius: 10px; background: rgba(0, 0, 0, 0.2); }
 .puan b { color: var(--sari); }
 .yada-dugme { border-radius: 12px; }
@@ -813,8 +814,7 @@ button.tb-uye:hover { background: rgba(0, 0, 0, 0.3); }
 .vk-kucuk-kart { min-height: 0; padding: 12px; }
 .vk-kucuk-kart b { font-size: 0.95rem; }
 .rol-kart .vk-aciklama { font-weight: 600; line-height: 1.4; max-width: 34ch; }
-.rol-kart.acik.vk-rol-vampir { background: #2a1416; color: #f6e3dc; box-shadow: 0 4px 0 #170a0b, var(--golge); border: 2px solid #c8352a; }
-.rol-kart.acik.vk-rol-vampir .rol-buyuk { color: #ff7a66; }
+.rol-kart.acik[class*='vk-rol-'] { min-height: 300px; }
 .vk-gece { position: relative; }
 .oda:has(.vk-gece) { --gece: 1; }
 body:has(.vk-gece)::before { filter: brightness(0.55) saturate(0.7); }
