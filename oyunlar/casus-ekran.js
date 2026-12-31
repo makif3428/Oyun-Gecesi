@@ -2,7 +2,7 @@
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { kutlama } from '../kutlama.js?v=1';
-import { ikon } from '../ikon.js?v=8';
+import { ikon } from '../ikon.js?v=11';
 import { suan } from '../saat.js?v=1';
 import * as m from './casus.js?v=3';
 import { KATEGORILER } from './casus-kelimeler.js?v=3';

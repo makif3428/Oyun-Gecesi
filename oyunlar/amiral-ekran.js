@@ -7,7 +7,7 @@
 
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
-import { ikon } from '../ikon.js?v=9';
+import { ikon } from '../ikon.js?v=11';
 import { depo, belirtme } from '../yardim.js';
 import * as m from './amiral.js?v=1';
 

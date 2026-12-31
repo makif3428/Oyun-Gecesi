@@ -4,7 +4,7 @@ import { h, avatar, dugme } from '../ui.js?v=4';
 import { depo } from '../yardim.js';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { suan } from '../saat.js?v=1';
-import { ikon } from '../ikon.js?v=10';
+import { ikon } from '../ikon.js?v=11';
 import * as m from './isimsehir.js?v=1';
 
 const YEDEK_BEKLE_MS = 4000;   // yöneten telefon geçiremezse bu kadar sonra herkes dener

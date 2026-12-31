@@ -4,7 +4,7 @@
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
-import { ikon } from '../ikon.js?v=8';
+import { ikon } from '../ikon.js?v=11';
 import { suan } from '../saat.js?v=1';
 import * as m from './cizbil.js?v=5';
 

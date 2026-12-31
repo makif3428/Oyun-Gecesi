@@ -3,8 +3,8 @@
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { suan } from '../saat.js?v=1';
-import { ikon } from '../ikon.js?v=8';
-import * as m from './goz.js?v=4';
+import { ikon } from '../ikon.js?v=11';
+import * as m from './goz.js?v=5';
 
 const CEVAP_BEKLE_MS = 9000;
 const YEDEK_BEKLE_MS = 4000; // yöneten telefon geçiremezse bu kadar sonra herkes dener

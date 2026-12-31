@@ -1,7 +1,7 @@
 // "101 Okey" ekranları.
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
-import { ikon } from '../ikon.js?v=8';
+import { ikon } from '../ikon.js?v=11';
 import { depo } from '../yardim.js';
 import * as m from './okey101.js?v=4';
 import * as bot from './okey101-bot.js?v=4';

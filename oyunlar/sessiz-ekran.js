@@ -2,9 +2,9 @@
 
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
-import { ikon } from '../ikon.js?v=8';
+import { ikon } from '../ikon.js?v=11';
 import { suan } from '../saat.js?v=1';
-import * as m from './sessiz.js?v=3';
+import * as m from './sessiz.js?v=4';
 
 const TAKIM_RENK = ['#ec5a45', '#5b9cf0'];
 let sonBaglam = null;

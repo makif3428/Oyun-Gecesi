@@ -2,9 +2,9 @@
 
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
-import { ikon } from '../ikon.js?v=8';
-import * as m from './wordle.js?v=2';
-import { SOZLUK } from './wordle-kelimeler.js?v=2';
+import { ikon } from '../ikon.js?v=11';
+import * as m from './wordle.js?v=3';
+import { SOZLUK } from './wordle-kelimeler.js?v=3';
 
 const KLAVYE = [
   ['e', 'r', 't', 'y', 'u', 'ı', 'o', 'p', 'ğ', 'ü'],

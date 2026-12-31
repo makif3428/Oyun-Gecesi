@@ -7,7 +7,7 @@
 
 import { karistir } from '../yardim.js';
 import { suan } from '../saat.js?v=1';
-import { SORULAR } from './palavra-sorular.js?v=3';
+import { SORULAR } from './palavra-sorular.js?v=4';
 
 export const BILGI = {
   id: 'palavra',

@@ -7,8 +7,8 @@
 
 import { karistir } from '../yardim.js';
 import { suan } from '../saat.js?v=1';
-import { takimim, takimlariDuzenle, karistirTakimlar, takimDegistir, siradakineGec } from './tabu.js?v=4';
-import { ESERLER, TURLER } from './sessiz-eserler.js?v=2';
+import { takimim, takimlariDuzenle, karistirTakimlar, takimDegistir, siradakineGec } from './tabu.js?v=5';
+import { ESERLER, TURLER } from './sessiz-eserler.js?v=3';
 
 export { takimim, takimlariDuzenle, karistirTakimlar, takimDegistir };
 

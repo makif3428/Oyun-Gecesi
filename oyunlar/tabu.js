@@ -7,7 +7,7 @@
 
 import { karistir } from '../yardim.js';
 import { suan } from '../saat.js?v=1';
-import { KARTLAR } from './tabu-kartlar.js?v=3';
+import { KARTLAR } from './tabu-kartlar.js?v=4';
 
 export const BILGI = {
   id: 'tabu',

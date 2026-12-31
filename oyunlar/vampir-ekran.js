@@ -2,10 +2,10 @@
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
-import { ikon } from '../ikon.js?v=8';
+import { ikon } from '../ikon.js?v=11';
 import { belirtme } from '../yardim.js';
 import { suan } from '../saat.js?v=1';
-import * as m from './vampir.js?v=2';
+import * as m from './vampir.js?v=3';
 
 let sonBaglam = null;
 let sonDurum = null;

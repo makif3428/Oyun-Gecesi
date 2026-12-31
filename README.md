@@ -18,6 +18,8 @@ Telefonlar elde, oyun masada. Arkadaşlarla ve sevgiliyle, herkesin kendi telefo
 - 🎯 **Göz Kararı** (1–8 kişi): Cevabı sayı olan sorular (bonservis, yıl, nüfus, metre…); herkes tahmin yazar, doğruya yakın olan çok puan alır (en fazla 1000, tam isabet +200). 7 kategori, toplam 390 soru; 5/10/20 soru, 15/30/45 sn.
 - 🚢 **Amiral Battı** (2 kişi): 10×10 tahtaya 5 gemi (5, 4, 3, 3, 2) dizilir; sırayla atış yapılır. İsabet eden tekrar atar, batan geminin çevresi kendiliğinden ıska olur. Odada ikiden fazla kişi varsa oynayacak ikiliyi kurucu seçer, kalanlar izler (gemi yerlerini görmeden).
 - 🤥 **Palavra** (3–8 kişi): Garip ama gerçek bir bilginin boşluğuna herkes inandırıcı bir yalan yazar; yalanlar ve doğru cevap karışık sıralanır, herkes doğrusunu arar. Doğruyu bulana +2, yalanına kanan her kişi için yazana +1. Aynı yalanlar birleşir, doğruyu yazanı oyun uyarır. 108 doğrulanmış soru; 5/8/12 soru, 30/45/60 sn yazma, 20/30/45 sn oylama.
+- 🔮 **2027 Kehanetleri** (3–8 kişi): Herkese gizlice biri düşer, onun için "2027'de …" diye bir kehanet yazar. Kehanetler tek tek açılır, herkes kimin yazdığını tahmin eder. Yazarı bilene +2; yazana bulamayan her kişi için +1, kimse bulamazsa +1 daha. Üç kişide Kristal Küre de araya karışır.
+- 🔤 **İsim Şehir** (2–8 kişi): Bir harf gelir, herkes aynı anda sütunları doldurur; ilk bitirince diğerlerine 10 sn kalır. Cevaplar sütun sütun açılır, oy hakkı olanların yarısından fazlası itiraz ederse cevap düşer. Benzersiz 10, ortak 5, tek dolduran 20.
 - 🀄 **101 Okey** (1–4 kişi): Tekli ya da eşli 101. Boş koltuklara bot oturur; botları masadaki ilk bağlı oyuncunun telefonu oynatır.
 
 ## Bilgisayarda denemek

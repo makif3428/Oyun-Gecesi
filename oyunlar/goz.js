@@ -6,7 +6,7 @@
 
 import { karistir } from '../yardim.js';
 import { suan } from '../saat.js?v=1';
-import { SORULAR, KATEGORILER } from './goz-sorular.js?v=4';
+import { SORULAR, KATEGORILER } from './goz-sorular.js?v=5';
 
 export const BILGI = {
   id: 'goz',

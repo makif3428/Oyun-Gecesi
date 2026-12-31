@@ -2,8 +2,8 @@
 
 import { h, avatar, dugme, onayla } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
-import { ikon } from '../ikon.js?v=8';
-import * as m from './aynikafa.js?v=3';
+import { ikon } from '../ikon.js?v=11';
+import * as m from './aynikafa.js?v=4';
 
 let taslak = { tur: -1, metin: '' };
 let secili = null; // birleştirme için seçilen grubun oyuncu kimlikleri (birleşik yazı)

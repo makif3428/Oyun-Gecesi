@@ -24,6 +24,8 @@ const YOLLAR = {
   okey101: '<rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M10 8.5l2-1.5v6"/><circle cx="12" cy="17" r="1" fill="currentColor"/>',
   amiral: '<path d="M3 14h18l-3 5H6z"/><path d="M7 14v-4h9v4"/><path d="M10 10V6.5h4V10"/><path d="M12 6.5V3"/>',
   palavra: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10h7"/><path d="M8.5 13h4"/>',
+  kehanet: '<circle cx="12" cy="10" r="7"/><path d="M7.5 15.5 6 20h12l-1.5-4.5"/><path d="M9 9.5a3.2 3.2 0 0 1 3-3"/>',
+  isimsehir: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8.5 17l3.5-10 3.5 10M9.8 13.5h4.4"/>',
 };
 
 export function ikon(ad) {

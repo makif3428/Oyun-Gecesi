@@ -7,7 +7,7 @@
 
 import { karistir } from '../yardim.js';
 import { suan } from '../saat.js?v=1';
-import { GIZLI } from './wordle-kelimeler.js?v=2';
+import { GIZLI } from './wordle-kelimeler.js?v=3';
 
 export const BILGI = {
   id: 'wordle',

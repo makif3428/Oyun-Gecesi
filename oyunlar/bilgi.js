@@ -6,7 +6,7 @@
 
 import { karistir } from '../yardim.js';
 import { suan } from '../saat.js?v=1';
-import { SORULAR, KATEGORILER, ZORLUKLAR } from './bilgi-sorular.js?v=6';
+import { SORULAR, KATEGORILER, ZORLUKLAR } from './bilgi-sorular.js?v=7';
 
 export const BILGI = {
   id: 'bilgi',

@@ -3,8 +3,8 @@
 import { h, avatar, dugme } from '../ui.js?v=4';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { suan } from '../saat.js?v=1';
-import { ikon } from '../ikon.js?v=10';
-import * as m from './palavra.js?v=3';
+import { ikon } from '../ikon.js?v=11';
+import * as m from './palavra.js?v=4';
 
 const HARFLER = ['A', 'B', 'C', 'Ç', 'D', 'E', 'F', 'G', 'H', 'I'];
 const YEDEK_BEKLE_MS = 4000; // yönetici telefon yoksa bitişten bu kadar sonra herkes aşamayı ilerletmeyi dener
