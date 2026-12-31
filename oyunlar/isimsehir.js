@@ -282,7 +282,7 @@ export function sutunCevaplari(s, sutun) {
     const metin = s.cevaplar[id]?.[sutun] || '';
     const k = kusur(metin, s.harf);
     if (k === 'bos') bos.push(id);
-    else if (k === 'harf') uymayan.push({ id, metin });
+    else if (k) uymayan.push({ id, metin });
     else {
       const anahtar = sade(metin);
       const g = gruplar.find((x) => x.anahtar === anahtar);

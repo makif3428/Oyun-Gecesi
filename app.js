@@ -3,7 +3,7 @@
 import { h, toast, serit, avatar, dugme, onayla } from './ui.js?v=4';
 import { depo } from './yardim.js';
 import * as ag from './ag.js?v=5';
-import { OYUNLAR, oyunBul } from './oyunlar.js?v=35';
+import { OYUNLAR, oyunBul } from './oyunlar.js?v=36';
 import { ses } from './ses.js';
 import { ikon, logoIsareti, kodTaslari } from './ikon.js?v=11';
 

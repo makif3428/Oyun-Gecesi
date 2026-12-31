@@ -5,8 +5,8 @@ import { depo } from '../yardim.js';
 import { kutlama, kazananlar } from '../kutlama.js?v=1';
 import { suan } from '../saat.js?v=1';
 import { ikon } from '../ikon.js?v=11';
-import * as m from './kehanet.js?v=1';
-import { IPUCLARI } from './kehanet-ipuclari.js?v=1';
+import * as m from './kehanet.js?v=2';
+import { IPUCLARI } from './kehanet-ipuclari.js?v=2';
 
 const YEDEK_BEKLE_MS = 4000;  // yöneten telefon geçiremezse bu kadar sonra herkes dener
 const TEKRAR_MS = 3000;

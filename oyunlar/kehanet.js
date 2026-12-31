@@ -9,7 +9,7 @@
 
 import { karistir } from '../yardim.js';
 import { suan } from '../saat.js?v=1';
-import { IPUCLARI } from './kehanet-ipuclari.js?v=1';
+import { IPUCLARI } from './kehanet-ipuclari.js?v=2';
 
 export const BILGI = {
   id: 'kehanet',
