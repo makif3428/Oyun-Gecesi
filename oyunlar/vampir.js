@@ -74,9 +74,14 @@ export function oyuncuIdleri(s, oyuncular) {
   return oyuncular.map((o) => o.id).filter((id) => !(s.ayar.yonetim === 'anlatici' && id === s.ayar.anlatici));
 }
 
+// İlk gece biri ölse bile oyun gündüze kalsın: vampir < (kişi - 1 - vampir)
+export const enCokVampir = (kisi) => Math.max(1, Math.floor((kisi - 2) / 2));
+// Seçilen sayı o anki kişi sayısına fazlaysa sınıra iner
+export const vampirSayisi = (s, kisi) => Math.min(s.ayar.vampir, enCokVampir(kisi));
+
 export function rolListesi(s, kisi) {
   const roller = [];
-  for (let i = 0; i < s.ayar.vampir; i++) roller.push('vampir');
+  for (let i = 0; i < vampirSayisi(s, kisi); i++) roller.push('vampir');
   for (const r of OZEL_ROLLER) if (s.ayar.roller[r]) roller.push(r);
   if (roller.length > kisi) return null;
   while (roller.length < kisi) roller.push('koylu');
@@ -90,7 +95,6 @@ export function basla(s, oyuncular) {
   if (idler.length < 4) throw new Error('Oynamak için en az 4 oyuncu gerekli (anlatıcı hariç).');
   const roller = rolListesi(s, idler.length);
   if (!roller) throw new Error('Seçili roller oyuncu sayısından fazla.');
-  if (s.ayar.vampir * 2 >= idler.length) throw new Error('Vampir sayısı çok fazla, oyun başlar başlamaz biter.');
   const dagit = karistir(roller);
   Object.assign(s, {
     faz: 'rol',
@@ -150,6 +154,17 @@ export function atla(s, beklenen) {
   if (s.faz === 'gece') return geceyiBitir(s);
   if (s.faz === 'oylama') return oylamayiBitir(s);
   return false;
+}
+
+// Anlatıcı gidince oyun otomatik moda geçer; kimse yeni anlatıcı olup rolleri görmez.
+// giden: düğmeye basıldığı andaki anlatıcı. İki kişi basarsa ikincisi bir şey yapmaz.
+export function anlaticisizDevam(s, giden) {
+  if (s.anlatici == null || s.anlatici !== giden || s.faz === 'bitti') return false;
+  s.eskiAnlatici = s.anlatici;
+  s.anlatici = null;
+  s.ayar.yonetim = 'otomatik';
+  // Herkes işini bitirmiş, yalnız anlatıcı bekleniyorduysa adımı hemen kapat
+  if (!beklenenler(s).length) atla(s, adim(s));
 }
 
 // ---------------------------------------------------------------- rol kartı
@@ -279,9 +294,10 @@ export function oyVer(s, id, hedef) {
   if (otomatik(s) && canlilar(s).every((o) => s.oylar[o.id])) oylamayiBitir(s);
 }
 
+// "Kimse" (pas) da bir aday gibi sayılır
 export function oySayilari(s) {
   const sayi = {};
-  for (const h of Object.values(s.oylar)) if (h !== 'pas') sayi[h] = (sayi[h] || 0) + 1;
+  for (const h of Object.values(s.oylar)) sayi[h] = (sayi[h] || 0) + 1;
   return sayi;
 }
 
@@ -291,7 +307,7 @@ export function oylamayiBitir(s, id) {
   const sayi = oySayilari(s);
   const enCok = Math.max(0, ...Object.values(sayi));
   const liderler = Object.keys(sayi).filter((k) => sayi[k] === enCok);
-  const asilan = enCok > 0 && liderler.length === 1 ? liderler[0] : null;
+  const asilan = liderler.length === 1 && liderler[0] !== 'pas' ? liderler[0] : null;
   s.asilma = { gun: s.gun, asilan, oylar: { ...s.oylar }, berabere: liderler.length > 1 };
   s.faz = 'asildi';
   if (!asilan) {
