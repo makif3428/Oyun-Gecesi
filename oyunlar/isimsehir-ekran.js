@@ -9,7 +9,10 @@ import * as m from './isimsehir.js?v=1';
 
 const YEDEK_BEKLE_MS = 4000;   // yöneten telefon geçiremezse bu kadar sonra herkes dener
 const TEKRAR_MS = 3000;
-const ARA_KAYIT_MS = 5000;     // süre bitmeden bu kadar önce yazılanlar bir kez kaydedilir
+// Telefonlar aynı anda yazmasın diye ara kayıt ve teslim sırayla dağıtılır (teslim payı 4 sn)
+const ARA_KAYIT_MS = 6000;     // süre bitmeden en erken bu kadar önce yazılanlar bir kez kaydedilir
+const ARA_KAYIT_ARASI = 400;   // ms: bir sonraki telefon bu kadar sonra (8. telefon: 3,2 sn kala)
+const TESLIM_ARASI = 250;      // ms: süre bitince teslimler arası (8. telefon: 1,75 sn sonra)
 const KOPMA_BEKLE_MS = 5000;   // yeni kopan bu kadar beklenir
 const IZLEME_BOSLUGU_MS = 3000;
 const TASLAK_KAYDI = 'og_isimsehir';
@@ -24,6 +27,8 @@ let taslak = null;              // { anahtar, metin: { sutun: yazı } }
 let calinanSon = '';
 let gorunenSutun = '';
 let uyarilanTur = '';
+const duyulanItirazlar = new Set(); // kurucuya sesi bir kez çalınan itirazlar
+let tekDeneme = 0;
 const acikTurlar = new Set();   // bitişte açılan cevap tabloları
 
 // Taslak oyuna ve tura bağlıdır: yeni tura sızmaz, sayfa yenilenirse geri gelir
@@ -48,6 +53,7 @@ const katilimciMi = (c, s) => s.katilimcilar.includes(c.ben.id);
 const kurucuMu = (c) => c.kurucu === c.ben.id;
 const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
 const sutunAdi = (k) => `${m.SUTUNLAR[k].simge} ${m.SUTUNLAR[k].ad}`;
+const sira = (c, s) => Math.max(0, s.katilimcilar.indexOf(c.ben.id));
 
 // ---------------------------------------------------------------- kopanlar
 const kopuslar = new Map(); // kimlik → kopuk görüldüğü an
@@ -73,6 +79,14 @@ function beklenenler(c, oyuncular = c.oyuncular) {
   return c.cevrimici.has(c.ben.id) ? idler.filter((id) => c.cevrimici.has(id) || yeniKoptu(id)) : idler;
 }
 
+// Oyunda kalanlar: odadan çıkmamış, bağlı ya da kopalı TEK_BEKLE dolmamış katılımcılar.
+// Bağlı listesi güvenilir değilse null.
+function kalanlar(c, s, oyuncular = c.oyuncular) {
+  if (!c.cevrimici.has(c.ben.id)) return null;
+  return s.katilimcilar.filter((id) => oyuncular.some((o) => o.id === id)
+    && (c.cevrimici.has(id) || !kopuslar.has(id) || Date.now() - kopuslar.get(id) < m.TEK_BEKLE));
+}
+
 // Geçişleri tek telefon yazar: kurucu (bağlı değilse ilk bağlı katılımcı)
 function yonetenMiyim(c, s) {
   const yoneten = c.cevrimici.has(c.kurucu) ? c.kurucu : s.katilimcilar.find((id) => c.cevrimici.has(id));
@@ -88,7 +102,7 @@ const cevaplarim = (c, s) => {
 // Süre bitti (ya da kontrole geçildi) ve yazdıklarımız henüz ulaşmadıysa gönder, ulaşana kadar dene
 function teslimiDene(c, s) {
   if (!katilimciMi(c, s) || s.teslim?.[c.ben.id]) return;
-  if (!(s.faz === 'kontrol' || (s.faz === 'yaz' && suan() >= s.bitis))) return;
+  if (!(s.faz === 'kontrol' || (s.faz === 'yaz' && suan() >= s.bitis + sira(c, s) * TESLIM_ARASI))) return;
   const anahtar = turAnahtari(c, s);
   if (teslimDeneme.anahtar === anahtar && Date.now() - teslimDeneme.zaman < TEKRAR_MS) return;
   teslimDeneme = { anahtar, zaman: Date.now() };
@@ -144,19 +158,33 @@ setInterval(() => {
   }
   if (s.faz === 'yaz') {
     if (kalan <= 0) document.querySelectorAll('.is-girdi').forEach((g) => { g.readOnly = true; });
-    else if (kalan <= ARA_KAYIT_MS && araKayit !== turAnahtari(c, s)) { araKayit = turAnahtari(c, s); araKaydet(c, s); }
+    else if (kalan <= ARA_KAYIT_MS - sira(c, s) * ARA_KAYIT_ARASI && araKayit !== turAnahtari(c, s)) { araKayit = turAnahtari(c, s); araKaydet(c, s); }
   }
   teslimiDene(c, s);
 
+  // Oyunda tek kişi kaldıysa bitir
+  const kalanIdler = kalanlar(c, s);
+  if (kalanIdler && kalanIdler.length < m.BILGI.enAz) {
+    if (Date.now() - tekDeneme >= TEKRAR_MS) {
+      tekDeneme = Date.now();
+      const { oyunId } = s;
+      c.hamleSirali((s2, d) => {
+        const simdikiler = kalanlar(c, s2, d.oyuncular);
+        return simdikiler ? m.tekKaldi(s2, oyunId, simdikiler) : false;
+      });
+    }
+    return;
+  }
+
   const beklenen = beklenenler(c);
   const ilgili = s.katilimcilar.filter((id) => beklenen.includes(id));
-  const alan = s.faz === 'yaz' ? s.teslim : s.faz === 'kontrol' ? s.tamam : null;
-  const herkesTamam = !!alan && ilgili.length > 0 && ilgili.every((id) => alan[id]);
+  const herkesTamam = s.faz === 'kontrol' ? m.kapanabilir(s, beklenen)
+    : s.faz === 'yaz' && ilgili.length > 0 && ilgili.every((id) => s.teslim[id]);
   const sinir = s.faz === 'yaz' ? s.bitis + m.TESLIM_PAYI : s.bitis;
   if (!herkesTamam && simdi < sinir) return;
   // Yedek telefonlar: süre dolmadan "herkes tamam" olduysa da biraz sonra onlar dener
   const an = m.anOf(s);
-  const anahtar = `${an.oyunId}|${an.tur}|${an.faz}|${an.sutunNo}`;
+  const anahtar = `${an.oyunId}|${an.tur}|${an.faz}|${an.sutunNo}|${s.ek ? 'ek' : ''}`;
   if (tetik.anahtar !== anahtar) tetik = { anahtar, zaman: 0, hazir: Date.now() };
   if (!yonetenMiyim(c, s) && Date.now() - tetik.hazir < YEDEK_BEKLE_MS) return;
   if (Date.now() - tetik.zaman < TEKRAR_MS) return;
@@ -202,8 +230,10 @@ function ayarEkrani(c, s) {
       h('ol', { class: 'kurallar' },
         h('li', {}, 'Bir harf gelir, herkes aynı anda kutuları doldurur.'),
         h('li', {}, 'Hepsini dolduran ', h('b', {}, '"Bitirdim"'), ' derse diğerlerine ', h('b', {}, '10 saniye'), ' kalır.'),
-        h('li', {}, 'Cevaplar sütun sütun açılır. Uydurma bulduğuna ', h('b', {}, 'itiraz et'), ': oy hakkı olanların yarısından fazlası itiraz ederse cevap düşer.'),
+        h('li', {}, 'Cevaplar sütun sütun açılır. Uydurma bulduğuna ', h('b', {}, 'itiraz et'), '.'),
+        h('li', {}, 'İtirazı ', h('b', {}, 'oda kurucusu'), ' karara bağlar: ', h('b', {}, 'Geçerli'), ' ya da ', h('b', {}, 'Geçersiz'), '. Karar gelmezse cevap geçerli sayılır.'),
         h('li', {}, 'Benzersiz ', h('b', {}, '10'), ', aynısını yazan varsa ', h('b', {}, '5'), ', sütunu tek dolduran ', h('b', {}, '20'), ', boş ya da geçersiz 0.'),
+        h('li', {}, 'I ile İ aynı harf sayılır.'),
       ),
     ),
     h('div', { class: 'kutu' },
@@ -219,11 +249,16 @@ function ayarEkrani(c, s) {
     kurucu
       ? dugme('Başla 🔤', () => c.hamle((s2, d) => m.basla(s2, d.oyuncular, c.ben.id, d.kurucu)), 'birincil genis')
       : h('p', { class: 'ipucu ortali' }, 'Oda kurucusunun başlatmasını bekliyoruz…'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
+    oyunlaraDon(c),
   );
 }
 
 // ---------------------------------------------------------------- ortak parçalar
+// Oyunu yalnız oda kurucusu değiştirir
+const oyunlaraDon = (c) => (kurucuMu(c)
+  ? dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis')
+  : h('p', { class: 'ipucu ortali' }, 'Kurucu devam edince başka oyuna geçebilirsiniz.'));
+
 function ust(s, sag) {
   return h('div', { class: 'ilerleme' },
     h('span', {}, `Tur ${s.tur + 1}/${s.ayar.turSayisi}`), h('div', { class: 'esnek' }), h('span', {}, sag));
@@ -259,8 +294,8 @@ function yazEkrani(c, s) {
     h('span', { class: 'is-etiket' }, sutunAdi(k)),
     h('input', {
       id: 'is-g-' + k, class: 'girdi is-girdi', type: 'text', value: degerler[k] || '', readonly: kilitli,
-      maxlength: String(m.EN_COK_UZUNLUK), autocomplete: 'off', autocorrect: 'off', autocapitalize: 'words', spellcheck: 'false',
-      enterkeyhint: i + 1 < sutunlar.length ? 'next' : 'done', placeholder: s.harf + '…',
+      maxlength: String(m.uzunluk(k)), autocomplete: 'off', autocorrect: 'off', autocapitalize: 'words', spellcheck: 'false',
+      enterkeyhint: i + 1 < sutunlar.length ? 'next' : 'done', placeholder: m.harfAdi(s.harf) + '…',
       oninput: (e) => taslakYaz(c, s, k, e.target.value),
       onkeydown: (e) => {
         if (e.key !== 'Enter') return;
@@ -274,7 +309,7 @@ function yazEkrani(c, s) {
     const cevaplar = cevaplarim(c, s);
     const eksik = m.eksikSutun(s, cevaplar);
     if (eksik) {
-      c.toast(`${m.SUTUNLAR[eksik].ad} kutusunu "${s.harf}" ile doldurmadan bitiremezsin.`);
+      c.toast(`${m.SUTUNLAR[eksik].ad} kutusunu "${m.harfAdi(s.harf)}" ile doldurmadan bitiremezsin.`);
       document.getElementById('is-g-' + eksik)?.focus();
       return;
     }
@@ -285,7 +320,7 @@ function yazEkrani(c, s) {
 
   return h('div', { class: 'sayfa is-sayfa' },
     ust(s, '✍️ Doldur'),
-    h('div', { class: 'is-bas' }, h('div', { class: 'is-harf' }, s.harf), h('div', { class: 'esnek' }, sureCubugu(s))),
+    h('div', { class: 'is-bas' }, h('div', { class: 'is-harf' + (m.harfAdi(s.harf).length > 1 ? ' cift' : '') }, m.harfAdi(s.harf)), h('div', { class: 'esnek' }, sureCubugu(s))),
     s.bitiren
       ? h('div', { class: 'is-bitiren' }, s.bitiren === c.ben.id ? 'İlk sen bitirdin! 🏁' : `🏁 ${c.kisi(s.bitiren).ad} bitirdi, acele et!`)
       : null,
@@ -301,55 +336,96 @@ function yazEkrani(c, s) {
 }
 
 // ---------------------------------------------------------------- kontrol
+const adlar = (c, idler) => idler.map((id) => ad(c, id)).join(', ');
+const sonucYazisi = (gecerli) => (gecerli ? '✓ Kurucu: geçerli' : '✕ Kurucu: geçersiz');
+
+function kararDugmeleri(c, s, anahtar) {
+  const an = m.anOf(s);
+  const secili = Object.hasOwn(s.karar, anahtar) ? s.karar[anahtar] : null;
+  return h('div', { class: 'is-karar' }, [[true, 'Geçerli'], [false, 'Geçersiz']].map(([deger, yazi]) => h('button', {
+    type: 'button', id: `is-k-${deger ? 'e' : 'h'}-${anahtar}`, class: (deger ? 'gecerli' : 'gecersiz') + (secili === deger ? ' aktif' : ''),
+    'aria-pressed': String(secili === deger),
+    onclick: () => { c.ses.tik(); c.hamleSirali((s2, d) => m.kararVer(s2, c.ben.id, anahtar, deger, an, d.kurucu)); },
+  }, yazi)));
+}
+
 function kontrolEkrani(c, s) {
   const sutun = s.ayar.sutunlar[s.sutunNo];
   const { gruplar, uymayan, bos } = m.sutunCevaplari(s, sutun);
   const katilimci = katilimciMi(c, s);
+  const kurucu = kurucuMu(c);
   const mevcutlar = beklenenler(c);
   const an = m.anOf(s);
+  const bekleyenler = m.bekleyenItirazlar(s);
+  const itirazEdenler = (g) => (Object.hasOwn(s.itiraz, g.anahtar) ? s.itiraz[g.anahtar] : []);
+  const baslik = (g) => `“${g.metin}” cevabına itiraz edildi`;
+  const kimden = (g) => `İtiraz: ${adlar(c, itirazEdenler(g))} · Yazan: ${adlar(c, g.sahipler)}`;
 
   const kartlar = gruplar.map((g) => {
-    const benim = g.sahipler.includes(c.ben.id);
-    const oy = m.oyDurumu(s, g, mevcutlar);
-    const ettim = !!s.itiraz[g.anahtar]?.includes(c.ben.id);
-    return h('div', { class: 'is-kart' + (oy.dustu ? ' dustu' : '') },
-      h('div', { class: 'esnek' },
-        h('b', { class: 'is-metin' }, g.metin),
-        h('div', { class: 'is-kimler' }, g.sahipler.map((id) => avatar(c.kisi(id), { kucuk: true })),
-          h('small', {}, g.sahipler.map((id) => ad(c, id)).join(', '))),
-        oy.itiraz ? h('small', { class: 'is-oy' }, `✋ ${oy.itiraz}/${oy.hakli}` + (oy.dustu ? ' · düşüyor' : ' · şimdilik geçerli')) : null),
-      katilimci && !benim
-        ? h('button', {
-          type: 'button', id: 'is-i-' + g.anahtar, class: 'is-itiraz' + (ettim ? ' aktif' : ''), 'aria-pressed': String(ettim),
-          onclick: () => { c.ses.tik(); c.hamleSirali((s2, d) => m.itirazEt(s2, c.ben.id, g.anahtar, !ettim, an, beklenenler(c, d.oyuncular))); },
-        }, ettim ? 'İtiraz ettin' : 'İtiraz')
-        : null);
+    const kararli = Object.hasOwn(s.karar, g.anahtar);
+    const gecerli = s.karar[g.anahtar] === true;
+    const bekliyor = bekleyenler.includes(g.anahtar);
+    const ettim = itirazEdenler(g).includes(c.ben.id);
+    return h('div', { class: 'is-kart' + (kararli ? (gecerli ? ' kabul' : ' dustu') : bekliyor ? ' itirazli' : '') },
+      h('div', { class: 'is-kart-ust' },
+        h('div', { class: 'esnek' },
+          h('b', { class: 'is-metin' }, g.metin),
+          h('div', { class: 'is-kimler' }, g.sahipler.map((id) => avatar(c.kisi(id), { kucuk: true })),
+            h('small', {}, adlar(c, g.sahipler)))),
+        !kararli && m.itirazEdebilir(s, c.ben.id, g, mevcutlar)
+          ? h('button', {
+            type: 'button', id: 'is-i-' + g.anahtar, class: 'is-itiraz' + (ettim ? ' aktif' : ''), 'aria-pressed': String(ettim),
+            onclick: () => { c.ses.tik(); c.hamleSirali((s2, d) => m.itirazEt(s2, c.ben.id, g.anahtar, !ettim, an, beklenenler(c, d.oyuncular))); },
+          }, ettim ? 'İtiraz ettin' : 'İtiraz')
+          : null),
+      bekliyor ? h('small', { class: 'is-durum' }, `✋ ${baslik(g)} (${adlar(c, itirazEdenler(g))}). ${kurucu ? 'Karar sende, aşağıda.' : 'Kurucu karar veriyor…'}`) : null,
+      kararli ? h('small', { class: 'is-durum' }, sonucYazisi(gecerli)) : null,
+      kararli && kurucu ? kararDugmeleri(c, s, g.anahtar) : null);
   });
+
+  // Kurucunun karar kutusu: ekranın altında sabit durur
+  const bekleyenGruplar = gruplar.filter((g) => bekleyenler.includes(g.anahtar));
+  if (kurucu) {
+    for (const g of bekleyenGruplar) {
+      const kimlik = `${turAnahtari(c, s)}|${s.sutunNo}|${g.anahtar}`;
+      if (!duyulanItirazlar.has(kimlik)) { duyulanItirazlar.add(kimlik); c.ses.bildirim(); }
+    }
+  }
+  const kararKutusu = kurucu && bekleyenGruplar.length
+    ? h('div', { class: 'is-hakem', role: 'alert' }, bekleyenGruplar.map((g) => h('div', {},
+      h('b', {}, baslik(g)),
+      h('small', {}, kimden(g)),
+      kararDugmeleri(c, s, g.anahtar))))
+    : null;
 
   const sifirlar = [
     ...uymayan.map((u) => h('div', { class: 'is-sifir' }, avatar(c.kisi(u.id), { kucuk: true }),
-      h('span', { class: 'esnek' }, h('s', {}, u.metin)), h('small', {}, 'harfe uymuyor · 0'))),
+      h('span', { class: 'esnek' }, `${ad(c, u.id)}: `, h('s', {}, u.metin)), h('small', {}, `${NEDEN[m.kusur(u.metin, s.harf)]} · 0`))),
     bos.length ? h('div', { class: 'is-sifir' }, bos.map((id) => avatar(c.kisi(id), { kucuk: true })),
-      h('span', { class: 'esnek' }), h('small', {}, 'boş · 0')) : null,
+      h('span', { class: 'esnek' }, adlar(c, bos)), h('small', {}, 'boş · 0')) : null,
   ];
 
   return h('div', { class: 'sayfa is-sayfa' },
-    ust(s, `Harf ${s.harf} · sütun ${s.sutunNo + 1}/${s.ayar.sutunlar.length}`),
+    ust(s, `Harf ${m.harfAdi(s.harf)} · sütun ${s.sutunNo + 1}/${s.ayar.sutunlar.length}`),
     h('h2', { class: 'is-sutun' }, sutunAdi(sutun)),
     sureCubugu(s),
-    h('p', { class: 'ipucu ortali sifir' }, 'İtiraz etmediğin cevabı kabul etmiş sayılırsın.'),
+    h('p', { id: 'is-ek', class: 'ipucu ortali sifir uyari', hidden: !s.ek }, 'Ek süre: karar gelmezse cevap geçerli sayılır.'),
+    h('p', { class: 'ipucu ortali sifir' }, 'Uydurma bulduğuna itiraz et, kararı kurucu verir.'),
     h('div', { class: 'is-liste' }, kartlar),
     h('div', { class: 'is-liste' }, sifirlar),
     !katilimci ? h('p', { class: 'ipucu ortali' }, 'Bu oyuna sonradan geldin, izliyorsun.')
       : s.tamam[c.ben.id] ? h('p', { class: 'ipucu ortali' }, 'Diğerleri bekleniyor…')
         : dugme('Tamam ✓', () => { c.ses.tik(); c.hamleSirali((s2, d) => m.tamamDe(s2, c.ben.id, an, beklenenler(c, d.oyuncular))); }, 'birincil genis'),
     bekleme(c, s, s.tamam),
-    kurucuMu(c) ? dugme('Beklemeden geç ▶', () => c.hamle((s2, d) => m.ilerle(s2, an, beklenenler(c, d.oyuncular), suan(), true)), 'hayalet genis') : null,
+    kurucu && !bekleyenler.length
+      ? dugme('Beklemeden geç ▶', () => c.hamle((s2, d) => (d.kurucu === c.ben.id ? m.ilerle(s2, an, beklenenler(c, d.oyuncular), suan(), true) : false)), 'hayalet genis')
+      : null,
+    kararKutusu,
   );
 }
 
 // ---------------------------------------------------------------- cevap tablosu
-const NEDEN = { bos: 'boş', harf: 'harfe uymuyor', red: 'itirazla düştü' };
+const NEDEN = { bos: 'boş', harf: 'harfe uymuyor', kisa: 'çok kısa', red: 'kurucu geçersiz dedi' };
 
 // Telefonda yana taşmasın diye geniş tablo yerine: her sütun bir kutu, her oyuncu bir satır
 function cevapTablosu(c, s, kayit) {
@@ -360,6 +436,7 @@ function cevapTablosu(c, s, kayit) {
       return h('div', { class: 'is-hucre' + (id === c.ben.id ? ' ben' : '') },
         avatar(c.kisi(id), { kucuk: true }),
         h('span', { class: 'esnek' },
+          h('small', { class: 'is-ad' }, ad(c, id)),
           x.m ? h(x.n ? 's' : 'span', {}, x.m) : h('span', { class: 'soluk' }, '—'),
           x.n && x.n !== 'bos' ? h('small', {}, ' ' + NEDEN[x.n]) : null),
         h('b', { class: x.p ? '' : 'sifir-puan' }, x.p));
@@ -383,42 +460,46 @@ function sonucEkrani(c, s) {
     calinanSon = anahtar;
     son.kazanc[c.ben.id] ? c.ses.dogru() : c.ses.yanlis();
     // Süre sonunda yazdıkları ulaşamayan varsa sessiz kalmasın
-    const yazdi = taslak?.anahtar === turAnahtari(c, s) && s.ayar.sutunlar.some((k) => m.temizle(taslak.metin[k]) && !son.tablo[k][c.ben.id].m);
+    const yazdi = taslak?.anahtar === turAnahtari(c, s) && s.ayar.sutunlar.some((k) => m.temizle(taslak.metin[k], k) && !son.tablo[k][c.ben.id].m);
     if (yazdi && uyarilanTur !== anahtar) { uyarilanTur = anahtar; c.toast('Son yazdıkların bağlantı yüzünden bu tura yetişmedi.'); }
   }
   const an = m.anOf(s);
   return h('div', { class: 'sayfa is-sayfa giris-anim' },
-    ust(s, `Harf ${son.harf} · tur bitti`),
+    ust(s, `Harf ${m.harfAdi(son.harf)} · tur bitti`),
     puanListesi(c, s, son.kazanc),
     cevapTablosu(c, s, son),
-    h('p', { id: 'is-devam', class: 'ipucu ortali' }, s.tur + 1 >= s.ayar.turSayisi ? 'Sonuçlar birazdan…' : 'Sonraki harf birazdan…'),
-    kurucuMu(c)
-      ? dugme(s.tur + 1 >= s.ayar.turSayisi ? 'Sonuçlara geç ▶' : 'Sonraki tur ▶', () => c.hamle((s2, d) => m.ilerle(s2, an, beklenenler(c, d.oyuncular), suan(), true)), 'birincil genis')
-      : null,
+    h('div', { class: 'is-alt' },
+      h('p', { id: 'is-devam', class: 'ipucu ortali sifir' }, s.tur + 1 >= s.ayar.turSayisi ? 'Sonuçlar birazdan…' : 'Sonraki harf birazdan…'),
+      kurucuMu(c)
+        ? dugme(s.tur + 1 >= s.ayar.turSayisi ? 'Sonuçlara geç ▶' : 'Sonraki tur ▶', () => c.hamle((s2, d) => (d.kurucu === c.ben.id ? m.ilerle(s2, an, beklenenler(c, d.oyuncular), suan(), true) : false)), 'birincil genis')
+        : null),
   );
 }
 
 // ---------------------------------------------------------------- bitiş
 function bitisEkrani(c, s) {
-  const sira = m.siralama(s);
-  const ilk = sira[0];
-  const birinciler = sira.filter((id) => s.puan[id] === s.puan[ilk]);
+  const dizilis = m.siralama(s);
+  const ilk = dizilis[0];
+  const birinciler = dizilis.filter((id) => s.puan[id] === s.puan[ilk]);
   const anahtar = 'is-bitti-' + s.oyunId;
-  if (calinanSon !== anahtar && katilimciMi(c, s)) { calinanSon = anahtar; s.puan[c.ben.id] === s.puan[ilk] ? c.ses.kazandi() : c.ses.bildirim(); }
-  return kutlama(anahtar, h('div', { class: 'sayfa is-sayfa giris-anim' },
-    h('div', { class: 'sonuc-baslik iyi' }, birinciler.length > 1 ? `🤝 Berabere: ${birinciler.map((id) => ad(c, id)).join(' & ')}` : ilk === c.ben.id ? '🏆 Sen kazandın!' : `🏆 ${ad(c, ilk)} kazandı!`),
-    kazananlar(c, birinciler),
-    puanListesi(c, s, null, true),
-    h('h3', { class: 'bolum' }, 'Cevap tabloları'),
+  if (!s.erken && calinanSon !== anahtar && katilimciMi(c, s)) { calinanSon = anahtar; s.puan[c.ben.id] === s.puan[ilk] ? c.ses.kazandi() : c.ses.bildirim(); }
+  const sayfa = h('div', { class: 'sayfa is-sayfa giris-anim' },
+    s.erken
+      ? [h('div', { class: 'sonuc-baslik' }, '⏹️ Oyun yarıda bitti'),
+        h('p', { class: 'ipucu ortali sifir' }, 'Oyunda tek kişi kaldı. Buraya kadarki puanlar aşağıda.')]
+      : [h('div', { class: 'sonuc-baslik iyi' }, birinciler.length > 1 ? `🤝 Berabere: ${adlar(c, birinciler).replaceAll(', ', ' & ')}` : ilk === c.ben.id ? '🏆 Sen kazandın!' : `🏆 ${ad(c, ilk)} kazandı!`),
+        kazananlar(c, birinciler)],
+    puanListesi(c, s, null, !s.erken),
+    s.gecmis.length ? h('h3', { class: 'bolum' }, 'Cevap tabloları') : null,
     s.gecmis.map((kayit, i) => {
       const no = `${s.oyunId}-${i}`;
       return h('details', { class: 'is-tur', open: acikTurlar.has(no), ontoggle: (e) => { e.target.open ? acikTurlar.add(no) : acikTurlar.delete(no); } },
-        h('summary', {}, `Tur ${i + 1} · harf ${kayit.harf}`),
+        h('summary', {}, `Tur ${i + 1} · harf ${m.harfAdi(kayit.harf)}`),
         cevapTablosu(c, s, kayit));
     }),
     kurucuMu(c)
-      ? dugme('Tekrar oyna 🔄', () => c.hamle((s2) => m.ayaraDon(s2)), 'birincil genis')
-      : h('p', { class: 'ipucu ortali' }, 'Oda kurucusu yeni oyunu başlatabilir.'),
-    dugme('← Oyunlara dön', c.lobiyeDon, 'hayalet genis'),
-  ));
+      ? [dugme('Tekrar oyna 🔄', () => c.hamle((s2, d) => (d.kurucu === c.ben.id ? m.ayaraDon(s2) : false)), 'birincil genis'), oyunlaraDon(c)]
+      : h('p', { class: 'ipucu ortali' }, 'Kurucu devam edince yeni oyun başlar.'),
+  );
+  return s.erken ? sayfa : kutlama(anahtar, sayfa);
 }
