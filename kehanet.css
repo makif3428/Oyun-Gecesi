@@ -1,0 +1,52 @@
+/* 2027 Kehanetleri. Yazma kutusu ve kilitli yazı görünümü style.css'teki .pl-* sınıflarından gelir. */
+
+/* Yılbaşı dokunuşu: sabit küçük ışıklar */
+.kh-isiklar {
+  flex: none; width: 100%; max-width: 220px; height: 10px; margin: 6px auto 0;
+  background:
+    radial-gradient(circle at 6px 5px, #ff7a66 3px, transparent 3.5px) 0 0 / 44px 10px repeat-x,
+    radial-gradient(circle at 17px 6px, #f3b53a 3px, transparent 3.5px) 0 0 / 44px 10px repeat-x,
+    radial-gradient(circle at 28px 5px, #6fdc9a 3px, transparent 3.5px) 0 0 / 44px 10px repeat-x,
+    radial-gradient(circle at 39px 4px, #9fc8ff 3px, transparent 3.5px) 0 0 / 44px 10px repeat-x;
+}
+
+.kh-hedef { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.kh-hedef small { color: var(--soluk); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; }
+.kh-hedef b { font-family: var(--f-baslik); font-size: 1.35rem; overflow-wrap: anywhere; }
+.kh-on { font-family: var(--f-baslik); font-weight: 900; font-size: 1.4rem; color: var(--sari); }
+.kh-girdi { resize: none; line-height: 1.4; }
+.kh-oneriler { display: flex; flex-direction: column; gap: 6px; }
+.kh-oneri {
+  text-align: left; padding: 10px 12px; border-radius: 10px; font: inherit; font-size: 0.9rem; color: inherit;
+  border: 1px dashed rgba(236, 228, 210, 0.3); background: rgba(0, 0, 0, 0.16);
+}
+
+.kh-kart { padding: 14px 16px 16px; border-radius: 14px; background: var(--tas); color: var(--murekkep); box-shadow: 0 4px 0 var(--tas-kenar), var(--golge); text-align: center; }
+.kh-kime { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 0.85rem; overflow-wrap: anywhere; }
+.kh-kart p { margin: 10px 0 0; font-weight: 800; font-size: 1.2rem; line-height: 1.4; overflow-wrap: anywhere; }
+.kh-kart p b { color: #a3261c; font-weight: 900; }
+.kh-soru { text-align: center; margin: 0; }
+
+.kh-sonra { animation: girisAnim 0.4s both; }
+.kh-yazan { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; font-size: 1.3rem; }
+.kh-yazan small { color: var(--soluk); font-weight: 700; font-size: 0.85rem; }
+.kh-yazan b { overflow-wrap: anywhere; min-width: 0; }
+.kh-arti { color: var(--sari); font-weight: 900; }
+.kh-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 4px 0; }
+.kh-satir > small { width: 100%; }
+.kh-kisi { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.kh-kisi b { color: var(--sari); }
+.kh-tutar { display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 800; }
+.kh-tutar .cipler { justify-content: center; }
+
+/* Bitiş: ekran görüntüsü alınacak kehanet defteri */
+.kh-defter { display: flex; flex-direction: column; gap: 12px; padding: 16px 14px; border-radius: 14px; background: var(--tas); color: var(--murekkep); box-shadow: 0 4px 0 var(--tas-kenar), var(--golge); }
+.kh-defter h2 { margin: 0; text-align: center; }
+.kh-defter .kh-isiklar { align-self: center; margin-top: -8px; }
+.kh-ozet { border-top: 2px dashed rgba(0, 0, 0, 0.18); padding-top: 10px; }
+.kh-ozet h3 { color: var(--murekkep); display: flex; align-items: center; gap: 8px; margin: 0 0 6px; overflow-wrap: anywhere; }
+.kh-ozet h3 span:last-child { min-width: 0; }
+.kh-ozet ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.kh-ozet p { margin: 0; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.kh-ozet small { display: block; opacity: 0.7; font-weight: 700; }
+.kh-bos { margin: 0; text-align: center; opacity: 0.7; }
