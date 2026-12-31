@@ -64,9 +64,14 @@ export function ayarla(s, degisiklik) {
   Object.assign(s.ayar, degisiklik);
 }
 
-export function rolAyarla(s, rol, acik) {
+// kisi: oynayan sayısı (anlatıcı hariç)
+export function rolAyarla(s, rol, acik, kisi) {
   if (s.faz !== 'ayar') return false;
-  s.ayar.roller = { ...s.ayar.roller, [rol]: acik };
+  const engel = acik && rolEngeli(s, rol, kisi);
+  if (engel) throw new Error(`${ROLLER[rol].ad}: ${engel}`);
+  // Sınır yüzünden kapanmış roller, başka bir rol kapatılınca kendiliğinden geri gelmesin
+  const acikRoller = etkinRoller(s, kisi);
+  s.ayar.roller = Object.fromEntries(OZEL_ROLLER.map((r) => [r, r === rol ? acik : acikRoller.includes(r)]));
 }
 
 // Oynayanlar (anlatıcı hariç)
@@ -74,10 +79,33 @@ export function oyuncuIdleri(s, oyuncular) {
   return oyuncular.map((o) => o.id).filter((id) => !(s.ayar.yonetim === 'anlatici' && id === s.ayar.anlatici));
 }
 
+// ---------------------------------------------------------------- kişi sayısına göre sınırlar
+// Ayardaki seçim olduğu gibi durur; o anki kişi sayısına sığmayan kısmı oyuna girmez.
+export const AVCI_EN_AZ = 5; // 4 kişide avcı birini götürünce 1 vampir + 1 kişi kalır, oyun biter
+export const enCokOzel = (kisi) => (kisi <= 5 ? 2 : kisi === 6 ? 3 : 4);
+const rolAcilir = (rol, kisi) => rol !== 'avci' || kisi >= AVCI_EN_AZ;
+
+// Oyuna girecek özel roller. Fazlaysa OZEL_ROLLER sırasında sonda olan çıkar.
+export const etkinRoller = (s, kisi) =>
+  OZEL_ROLLER.filter((r) => s.ayar.roller[r] && rolAcilir(r, kisi)).slice(0, enCokOzel(kisi));
+
+// Kapalı bir rol neden açılamıyor? Açılabiliyorsa null.
+export function rolEngeli(s, rol, kisi) {
+  const acik = etkinRoller(s, kisi);
+  if (acik.includes(rol)) return null;
+  if (!rolAcilir(rol, kisi)) return `${AVCI_EN_AZ} oyuncuyla açılır`;
+  return acik.length >= enCokOzel(kisi) ? `En çok ${enCokOzel(kisi)} özel rol, önce birini kapat` : null;
+}
+
+// İlk gece vampirler kazanamasın: o gece 1 kişi, avcı varsa 2 kişi ölür; vampir kalan diğerlerinden az olmalı
+export const enCokVampir = (kisi, avci) => Math.max(1, Math.floor((kisi - (avci ? 2 : 1) - 1) / 2));
+export const vampirSayisi = (s, kisi) => Math.min(s.ayar.vampir, enCokVampir(kisi, etkinRoller(s, kisi).includes('avci')));
+
+// Kişi yetmiyorsa null
 export function rolListesi(s, kisi) {
   const roller = [];
-  for (let i = 0; i < s.ayar.vampir; i++) roller.push('vampir');
-  for (const r of OZEL_ROLLER) if (s.ayar.roller[r]) roller.push(r);
+  for (let i = 0; i < vampirSayisi(s, kisi); i++) roller.push('vampir');
+  roller.push(...etkinRoller(s, kisi));
   if (roller.length > kisi) return null;
   while (roller.length < kisi) roller.push('koylu');
   return roller;
@@ -89,8 +117,6 @@ export function basla(s, oyuncular) {
   const idler = oyuncuIdleri(s, oyuncular);
   if (idler.length < 4) throw new Error('Oynamak için en az 4 oyuncu gerekli (anlatıcı hariç).');
   const roller = rolListesi(s, idler.length);
-  if (!roller) throw new Error('Seçili roller oyuncu sayısından fazla.');
-  if (s.ayar.vampir * 2 >= idler.length) throw new Error('Vampir sayısı çok fazla, oyun başlar başlamaz biter.');
   const dagit = karistir(roller);
   Object.assign(s, {
     faz: 'rol',
@@ -150,6 +176,17 @@ export function atla(s, beklenen) {
   if (s.faz === 'gece') return geceyiBitir(s);
   if (s.faz === 'oylama') return oylamayiBitir(s);
   return false;
+}
+
+// Anlatıcı gidince oyun otomatik moda geçer; kimse yeni anlatıcı olup rolleri görmez.
+// giden: düğmeye basıldığı andaki anlatıcı. İki kişi basarsa ikincisi bir şey yapmaz.
+export function anlaticisizDevam(s, giden) {
+  if (s.anlatici == null || s.anlatici !== giden || s.faz === 'bitti') return false;
+  s.eskiAnlatici = s.anlatici;
+  s.anlatici = null;
+  s.ayar.yonetim = 'otomatik';
+  // Herkes işini bitirmiş, yalnız anlatıcı bekleniyorduysa adımı hemen kapat
+  if (!beklenenler(s).length) atla(s, adim(s));
 }
 
 // ---------------------------------------------------------------- rol kartı
@@ -279,9 +316,10 @@ export function oyVer(s, id, hedef) {
   if (otomatik(s) && canlilar(s).every((o) => s.oylar[o.id])) oylamayiBitir(s);
 }
 
+// "Kimse" (pas) da bir aday gibi sayılır
 export function oySayilari(s) {
   const sayi = {};
-  for (const h of Object.values(s.oylar)) if (h !== 'pas') sayi[h] = (sayi[h] || 0) + 1;
+  for (const h of Object.values(s.oylar)) sayi[h] = (sayi[h] || 0) + 1;
   return sayi;
 }
 
@@ -291,7 +329,7 @@ export function oylamayiBitir(s, id) {
   const sayi = oySayilari(s);
   const enCok = Math.max(0, ...Object.values(sayi));
   const liderler = Object.keys(sayi).filter((k) => sayi[k] === enCok);
-  const asilan = enCok > 0 && liderler.length === 1 ? liderler[0] : null;
+  const asilan = liderler.length === 1 && liderler[0] !== 'pas' ? liderler[0] : null;
   s.asilma = { gun: s.gun, asilan, oylar: { ...s.oylar }, berabere: liderler.length > 1 };
   s.faz = 'asildi';
   if (!asilan) {

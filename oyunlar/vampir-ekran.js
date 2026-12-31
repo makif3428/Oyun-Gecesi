@@ -57,11 +57,16 @@ export function ciz(c, s) {
   sonBaglam = c;
   sonDurum = s;
   if (s.faz === 'ayar') return ayarEkrani(c, s);
-  const anlatici = s.anlatici === c.ben.id;
   if (s.faz === 'bitti') return bitisEkrani(c, s);
-  if (anlatici) return anlaticiEkrani(c, s);
+  if (s.anlatici === c.ben.id) return anlaticiEkrani(c, s);
+  const el = oyuncuEkrani(c, s);
+  if (anlaticiGitti(c, s)) el.prepend(anlaticiNotu(c, s));
+  return el;
+}
+
+function oyuncuEkrani(c, s) {
   const ben = m.kim(s, c.ben.id);
-  if (!ben) return izleyiciEkrani(c, s, 'Bu oyuna sonradan geldin, izliyorsun.');
+  if (!ben) return izleyiciEkrani(c, s, s.eskiAnlatici === c.ben.id ? 'Sen yokken oyun anlatıcısız devam etti, izliyorsun.' : 'Bu oyuna sonradan geldin, izliyorsun.');
   if (s.faz === 'rol') return rolEkrani(c, s, ben);
   if (!ben.canli) return izleyiciEkrani(c, s, null);
   if (s.faz === 'gece') return geceEkrani(c, s, ben);
@@ -75,6 +80,33 @@ const ad = (c, id) => (id === c.ben.id ? 'Sen' : c.kisi(id).ad);
 const kurucuMu = (c) => c.kurucu === c.ben.id;
 // Otomatik modda sıradaki adıma herkes geçebilir; anlatıcı modunda sadece anlatıcı
 const gecebilirim = (c, s) => !s.anlatici;
+
+// ---------------------------------------------------------------- anlatıcı gidince
+// Odadan çıkmış ya da çevrimdışı. Kendimizi listede görmüyorsak liste eskidir, kimseye "gitti" deme.
+function anlaticiGitti(c, s) {
+  if (!s.anlatici) return false;
+  if (!c.oyuncular.some((o) => o.id === s.anlatici)) return true;
+  return c.cevrimici.has(c.ben.id) && !c.cevrimici.has(s.anlatici);
+}
+
+// Düğme kurucuda, o da yoksa bağlı ilk oyuncuda çıkar
+function anlaticiNotu(c, s) {
+  const giden = s.anlatici;
+  const yetkili = c.cevrimici.has(c.kurucu) ? c.kurucu : c.oyuncular.find((o) => c.cevrimici.has(o.id))?.id || c.kurucu;
+  if (yetkili !== c.ben.id) {
+    return h('div', { class: 'kutu ortali' }, h('p', { class: 'ipucu' }, `Anlatıcı gitti. ${c.kisi(yetkili).ad} oyunu anlatıcısız devam ettirebilir.`));
+  }
+  return h('div', { class: 'kutu ortali' },
+    h('p', { class: 'ipucu' }, 'Anlatıcı gitti. Biraz bekleyebilirsin, dönerse kaldığı yerden sürdürür.'),
+    dugme('Anlatıcısız devam et', async () => {
+      if (!(await onayla('Oyunu bundan sonra site yönetsin mi? Anlatıcı geri gelirse sadece izler.', { evet: 'Devam et' }))) return;
+      c.hamle((s2) => {
+        // Onay açıkken dönmüş olabilir: en güncel çevrimiçi listesine bak
+        if (s2.anlatici === giden && !anlaticiGitti(sonBaglam, s2)) throw new Error('Anlatıcı geri döndü.');
+        return m.anlaticisizDevam(s2, giden);
+      });
+    }, 'birincil genis'));
+}
 
 function cipler(liste, aktif, sec, kilitli) {
   return h('div', { class: 'cipler' }, liste.map(([id, yazi]) =>
@@ -95,7 +127,7 @@ function ust(s, yazi, ek) {
 
 function rolOzeti(s, sayi) {
   const r = m.rolListesi(s, sayi);
-  if (!r) return 'Seçili roller oyuncu sayısından fazla!';
+  if (!r) return 'roller için kişi yetmiyor';
   const say = {};
   for (const x of r) say[x] = (say[x] || 0) + 1;
   return Object.entries(say).map(([k, n]) => (n > 1 ? `${n} ${m.ROLLER[k].ad.toLocaleLowerCase('tr')}` : m.ROLLER[k].ad)).join(', ');
@@ -128,15 +160,26 @@ function ayarEkrani(c, s) {
   const kilit = !kurucu;
   const ayarla = (deg) => c.hamle((s2) => m.ayarla(s2, deg));
   const oynayan = m.oyuncuIdleri(s, c.oyuncular).length;
-  const rolKutusu = (r, { acik, degisir }) => h(degisir && kurucu ? 'button' : 'div', {
-    type: degisir && kurucu ? 'button' : null,
-    class: 'vk-rol-secim' + (acik ? ' acik' : ''),
-    onclick: degisir && kurucu ? () => { c.ses.tik(); c.hamle((s2) => m.rolAyarla(s2, r, !acik)); } : null,
+  const acikRoller = m.etkinRoller(s, oynayan);
+  const avciVar = acikRoller.includes('avci');
+  const vampir = m.vampirSayisi(s, oynayan);
+  const enCokVampir = m.enCokVampir(oynayan, avciVar);
+  const avcisiz = m.enCokVampir(oynayan, false);
+  const avciyla = m.enCokVampir(oynayan, true);
+  const rolKutusu = (r, { acik, degisir, engel }) => h(degisir && kurucu && !engel ? 'button' : 'div', {
+    type: degisir && kurucu && !engel ? 'button' : null,
+    class: 'vk-rol-secim' + (acik ? ' acik' : '') + (engel ? ' soluk' : ''),
+    onclick: degisir && kurucu && !engel ? () => {
+      c.ses.tik();
+      c.hamle((s2, d) => m.rolAyarla(s2, r, !acik, m.oyuncuIdleri(s2, d.oyuncular).length));
+    } : null,
   },
   h('div', { class: 'satir ortala-sol' },
     h('b', { class: 'esnek' }, m.ROLLER[r].ad),
     degisir ? h('span', { class: 'vk-anahtar' + (acik ? ' acik' : '') }, acik ? 'Var' : 'Yok') : h('small', { class: 'soluk' }, r === 'koylu' ? 'kalanlar' : 'her zaman')),
-  h('small', {}, m.ROLLER[r].aciklama));
+  h('small', {}, m.ROLLER[r].aciklama),
+  engel ? h('small', {}, `🔒 ${engel}`) : null,
+  r === 'avci' && !acik && !engel && vampir > avciyla ? h('small', {}, `Açarsan vampir sayısı ${avciyla} olur.`) : null);
 
   return h('div', { class: 'sayfa giris-anim' },
     h('div', { class: 'oyun-baslik' }, h('div', { class: 'buyuk-simge' }, ikon(m.BILGI.id)), h('h1', {}, m.BILGI.ad)),
@@ -156,7 +199,10 @@ function ayarEkrani(c, s) {
         cipler(c.oyuncular.map((o) => [o.id, o.id === c.ben.id ? 'Sen' : o.ad]), s.ayar.anlatici, (v) => ayarla({ anlatici: v }), kilit),
       ] : h('p', { class: 'ipucu' }, 'Herkes oynar; site geceyi ve oylamayı kendisi yönetir.'),
       h('h3', {}, 'Vampir sayısı'),
-      cipler([1, 2, 3].map((n) => [n, `${n} vampir`]), s.ayar.vampir, (v) => ayarla({ vampir: v }), kilit),
+      cipler(Array.from({ length: enCokVampir }, (_, i) => [i + 1, `${i + 1} vampir`]), vampir, (v) => ayarla({ vampir: v }), kilit),
+      h('p', { class: 'ipucu' }, avciVar && avcisiz > enCokVampir
+        ? `Avcı varken ${oynayan} oyuncuyla en çok ${enCokVampir} vampir olabilir. Avcıyı kapatırsan ${avcisiz} olur.`
+        : `${oynayan} oyuncuyla en çok ${enCokVampir} vampir olabilir.`),
       h('h3', {}, 'Ölenin rolü açıklansın mı?'),
       cipler([[true, 'Evet, herkes görsün'], [false, 'Hayır, oyun sonunda']], s.ayar.rolAcik, (v) => ayarla({ rolAcik: v }), kilit),
       h('h3', {}, 'Gündüz tartışma süresi'),
@@ -164,10 +210,11 @@ function ayarEkrani(c, s) {
     ),
     h('div', { class: 'kutu' },
       h('h3', {}, 'Roller'),
+      h('p', { class: 'ipucu' }, `${oynayan} oyuncuyla en çok ${m.enCokOzel(oynayan)} özel rol açılabilir (${acikRoller.length} açık).`),
       h('div', { class: 'vk-roller' },
         rolKutusu('vampir', { acik: true }),
         rolKutusu('koylu', { acik: true }),
-        m.OZEL_ROLLER.map((r) => rolKutusu(r, { acik: !!s.ayar.roller[r], degisir: true }))),
+        m.OZEL_ROLLER.map((r) => rolKutusu(r, { acik: acikRoller.includes(r), degisir: true, engel: m.rolEngeli(s, r, oynayan) }))),
       h('p', { class: 'ipucu' }, `${oynayan} oyuncu: `, h('b', {}, rolOzeti(s, oynayan))),
       kilit ? h('p', { class: 'ipucu' }, 'Ayarları oda kurucusu seçiyor.') : null,
     ),
@@ -375,11 +422,11 @@ function oylamaEkrani(c, s, ben) {
       h('button', {
         type: 'button', class: 'secenek' + (oyum === 'pas' ? ' secili' : ''),
         onclick: () => { c.ses.tik(); c.hamle((s2) => m.oyVer(s2, c.ben.id, 'pas')); },
-      }, h('span', { class: 'esnek' }, 'Kimse (oy kullanmıyorum)')),
+      }, h('span', { class: 'esnek' }, 'Kimse asılmasın')),
     ),
     h('div', { class: 'bekleme' }, canli.map((o) => h('div', { class: 'bekleyen' + (s.oylar[o.id] ? ' tamam' : '') },
       avatar(c.kisi(o.id), { kucuk: true }), s.oylar[o.id] ? '✓' : '…'))),
-    h('p', { class: 'ipucu ortali' }, 'Herkes oy verince sonuç açıklanır. Eşitlikte kimse asılmaz.'),
+    h('p', { class: 'ipucu ortali' }, `${s.anlatici ? 'Sonucu anlatıcı açıklar.' : 'Herkes oy verince sonuç açıklanır.'} En çok oyu “Kimse” alırsa ya da eşitlik olursa kimse asılmaz.`),
     atlaNotu(c, s),
   );
 }
@@ -474,7 +521,8 @@ function anlaticiEkrani(c, s) {
       h('div', { class: 'kutu' }, h('h3', {}, `Oylar (${canli.filter((o) => s.oylar[o.id]).length}/${canli.length})`),
         canli.map((o) => h('div', { class: 'cift' }, h('span', { class: 'esnek' }, ad(c, o.id)),
           h('small', { class: 'soluk' }, s.oylar[o.id] ? `→ ${s.oylar[o.id] === 'pas' ? 'kimse' : ad(c, s.oylar[o.id])}` : 'bekleniyor'),
-          h('b', {}, sayi[o.id] || '')))),
+          h('b', {}, sayi[o.id] || ''))),
+        sayi.pas ? h('div', { class: 'cift' }, h('span', { class: 'esnek' }, 'Kimse'), h('b', {}, sayi.pas)) : null),
       dugme('Oylamayı kapat ⚖️', () => c.hamle((s2) => m.oylamayiBitir(s2, c.ben.id)), 'birincil genis')];
   } else if (s.faz === 'asildi') {
     dugmeler = [oyDokumu(c, s), avciPaneli(c, s), avciSonucu(c, s),
